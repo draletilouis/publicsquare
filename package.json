@@ -1,0 +1,11 @@
+{
+  "name": "public-square-ea",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs",
+    "build": "node build.mjs"
+  }
+}

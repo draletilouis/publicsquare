@@ -5,7 +5,15 @@
 <p class="deck">Reach the team about research, editorial work or partnerships.</p>
 </div>
 <section class="copy"><h2>General enquiries</h2>
-<a class="cta" href="mailto:info@publicsquareea.org">Email the team</a><p><a class="" href="https://www.publicsquareea.org/contact-3" target="_blank" rel="noopener noreferrer">Contact form</a></p></section><section class="copy"><h2>Media and partnerships</h2>
+<p><a href="mailto:info@publicsquareea.org">Email the team</a></p>
+<form class="inquiry" action="../api/inquiries" method="post" hidden>
+  <p>Use this form to save an enquiry in the local project inbox. To reach the team directly, use the email link above.</p>
+  <label>Name <input name="name" autocomplete="name" maxlength="120" required></label>
+  <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+  <label>Message <textarea name="message" rows="5" maxlength="5000" required></textarea></label>
+  <button class="cta" type="submit">Save enquiry</button>
+  <p role="status" aria-live="polite"></p>
+</form></section><section class="copy"><h2>Media and partnerships</h2>
 <p><a class="" href="mailto:info@publicsquareea.org?subject=Media%20enquiry">Send a media enquiry</a> · <a class="" href="mailto:info@publicsquareea.org?subject=Research%20partnership">Discuss a research partnership</a></p></section><section class="copy"><h2>Support our work</h2>
 <p>Contact the team to discuss how to support Public Square.</p>
 <a class="cta" href="mailto:info@publicsquareea.org?subject=Supporting%20Public%20Square">Email about supporting our work</a></section></main>

@@ -1,3 +1,19 @@
+.inquiry label {
+  display: grid;
+  gap: .3rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+.inquiry input, .inquiry textarea {
+  width: 100%;
+  padding: .65rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #827889;
+  border-radius: 3px;
+}
+.inquiry button { border: 0; cursor: pointer; font: inherit; }
+.inquiry button:disabled { opacity: .65; }
 * {
   box-sizing:border-box
 }

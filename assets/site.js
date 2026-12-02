@@ -20,6 +20,31 @@ document.addEventListener("keydown", event => {
 });
 
 const pagination = document.querySelector(".feed-pages");
+const inquiry = document.querySelector(".inquiry");
+if (inquiry && location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+  inquiry.hidden = false;
+  inquiry.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = inquiry.querySelector("button");
+    const status = inquiry.querySelector("[role=status]");
+    button.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      const response = await fetch(inquiry.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(inquiry)))
+      });
+      const result = await response.json();
+      status.textContent = result.message;
+      if (response.ok) inquiry.reset();
+    } catch {
+      status.textContent = "The local server could not save the enquiry. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
 if (pagination) {
   const items = [...document.querySelectorAll(".feed-item")];
   const pageSize = 6;
