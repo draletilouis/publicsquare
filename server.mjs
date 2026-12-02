@@ -2,6 +2,8 @@ import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname } from "node:path";
+import { gzip } from "node:zlib";
+import { promisify } from "node:util";
 import { loadTemplates, project } from "./render.mjs";
 
 const port = Number(process.env.PORT || 4173);
@@ -12,6 +14,7 @@ const types = {
   ".webp": "image/webp", ".pdf": "application/pdf",
 };
 const inbox = new URL("var/inquiries/", project);
+const compress = promisify(gzip);
 
 async function saveInquiry(request, response) {
   const reply = (status, message) => {
@@ -75,7 +78,16 @@ const server = createServer(async (request, response) => {
       response.writeHead(404).end("Page not found");
       return;
     }
-    response.writeHead(200, { "Content-Type": type });
+    if (type.startsWith("text/")) {
+      response.setHeader("Vary", "Accept-Encoding");
+      const encodings = (request.headers["accept-encoding"] || "").split(",");
+      const gzipAllowed = encodings.some(value => /^\s*gzip\s*(?:;\s*q=(?:1(?:\.0+)?|0\.\d*[1-9]\d*))?\s*$/i.test(value));
+      if (gzipAllowed) {
+        body = await compress(body);
+        response.setHeader("Content-Encoding", "gzip");
+      }
+    }
+    response.writeHead(200, { "Content-Type": type, "Content-Length": Buffer.byteLength(body) });
     response.end(request.method === "HEAD" ? undefined : body);
   } catch (error) {
     if (error.code === "ENOENT") response.writeHead(404).end("Page not found");

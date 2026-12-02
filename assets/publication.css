@@ -2,6 +2,31 @@
   --ink:#192b26; --forest:#193e32; --moss:#cbe695; --paper:#faf9f4; --line:#d4d8cc; --plum:#633885;
   --sans:"Segoe UI",Arial,sans-serif; --serif:Georgia,"Times New Roman",serif;
 }
+.phone-shortcuts {display:none;}
+.cover picture {position:absolute;inset:0;z-index:-2;}
+.cover picture .cover-image {z-index:0;}
+.borrow-steps {max-width:65ch;}
+.borrow-steps li {margin-block:.5rem;}
+.article-tools,.report-actions {display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 20px;}
+.article-tools {margin:0 0 20px;font:600 .95rem/1.5 var(--sans);}
+.article-tools>a,.report-actions>a,.article-links summary {min-height:44px;display:inline-flex;align-items:center;}
+.article-tools .article-links {display:block;position:static;}
+.article-links summary {cursor:pointer;text-decoration:underline;text-underline-offset:4px;}
+.article-links summary::after {content:"＋";margin-left:.4em;}
+.article-links[open] summary::after {content:"−";}
+.article-links ul {margin:0 0 12px;padding-inline-start:1.2rem;overflow-wrap:anywhere;}
+.article-links li a {display:inline-block;padding:6px 0;}
+@media(max-width:700px){
+  nav.phone-shortcuts {display:flex;gap:8px 22px;flex-wrap:wrap;border-bottom:1px solid var(--line);}
+  .phone-shortcuts a {display:inline-flex;align-items:center;min-height:44px;color:var(--forest);font:650 .9rem var(--sans);}
+  .front .front-heading {display:none;}
+  .front .phone-shortcuts {margin-bottom:12px;}
+  .layout-weekly-air .metric a,.dispatch h3 a {display:inline-flex;align-items:center;min-height:44px;}
+  .mast .small-nav summary,.mast a.find-link {min-height:44px;display:inline-flex;align-items:center;}
+  .mast .small-nav summary {padding-inline:6px;}
+  body nav a,body nav summary,body .byline,body .meta,body small,body main .story .prose :is(p,li,blockquote) {font-family:var(--sans);}
+  body main :is(h1,h2,h3,h4) {font-family:var(--serif);}
+}
 body {color:var(--ink); background:var(--paper); font-family:var(--sans);}
 .frame {width:min(1340px,calc(100% - clamp(36px,8vw,120px))); margin-inline:auto;}
 .mast {background:white; position:relative; z-index:8; border-bottom:1px solid var(--line); flex:none;}
