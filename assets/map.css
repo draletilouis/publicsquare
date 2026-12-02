@@ -1,0 +1,41 @@
+:root { font: 16px/1.5 "Segoe UI", Arial, sans-serif; color: #253129; background: #faf9f6; accent-color: #354e40; }
+* { box-sizing: border-box; }
+html,body { margin: 0; height: 100%; }
+body { display: grid; grid-template-columns: minmax(0,1fr) clamp(286px,30%,390px); }
+#map { height: 100dvh; background: #e7ebe2; }
+.panel { height: 100dvh; overflow: auto; overscroll-behavior: contain; border-left: 1px solid #cdd4c9; }
+.panel-header,.panel-body { padding: 20px clamp(16px,2vw,26px); }
+.panel-header { background: #f1f1eb; }
+.title,.section h3 { font: normal 1.5rem/1.25 Georgia,serif; margin: 0 0 12px; }
+.section h3 { font-size: 1.25rem; }
+.section+.section { margin-top: 20px; border-top: 1px solid #cdd4c9; padding-top: 20px; }
+.btnrow,.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+button,select,input { font: inherit; color: inherit; }
+button,select,input[type=number] { min-height: 44px; background: #faf9f6; border: 1px solid #9ca89e; border-radius: 4px; padding: 7px 10px; }
+button,summary { cursor: pointer; }
+button.primary,#filterSwitch { background: #354e40; color: #fff; }
+button:hover { border-color: #354e40; }
+:focus-visible { outline: 2px solid #354e40; outline-offset: 2px; }
+.note { font-size: .9rem; color: #505d53; }
+#statNote { margin-top: 10px; }
+.measurements,.measurements dd { margin: 0; }
+.measurements>div { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #d8ddd4; padding: 7px 0; }
+.measurements dd { font: 1.35rem Georgia,serif; }
+.grid2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.grid2 label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 4px; }
+.grid2 :is(input,select) { width: 100%; }
+.check { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.legend,.start-label,.toast { font: .82rem/1.5 "Segoe UI",sans-serif; background: #faf9f6; color: #253129; padding: 7px 10px; border: 1px solid #cdd4c9; border-radius: 4px; }
+.legend summary { font-weight: 600; min-height: 32px; align-content: center; }
+.legend details[open] summary { margin-bottom: 5px; }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border-radius: 50%; }
+.start-label { white-space: nowrap; width: max-content; }
+.toast { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 1500; }
+#filterSwitch { display: none; }
+@media (max-width:700px) {
+  body { display: block; overflow: hidden; }
+  .panel { display: none; }
+  #filterSwitch { display: inline-flex; gap: 8px; align-items: center; position: fixed; z-index: 1100; top: 10px; left: 10px; }
+  .filters-open .panel { display: block; position: fixed; z-index: 1000; inset: 0; background: #faf9f6; border: 0; padding-top: 60px; }
+  .legend summary { min-height: 40px; }
+}

@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { libraryMarkup } from "./catalogue.mjs";
+import { icon } from "./icons.mjs";
 
 export const project = new URL("./", import.meta.url);
 const content = new URL("content/", project);
@@ -42,6 +43,7 @@ export async function loadTemplates() {
     return layout
       .replace("{{title}}", () => parts[1])
       .replace("{{main}}", () => main)
+      .replace(/\{\{icon:([a-z]+)\}\}/g, (_, name) => icon(name))
       .replaceAll("{{root}}", root)
       .replace(/\{\{page:([\w-]+)\}\}/g, (_, name) => {
         if (!names.has(name)) throw new Error(file + " links to missing page " + name);

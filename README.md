@@ -12,7 +12,7 @@ The shared publication design is in `assets/publication.css`. The main layout is
 2. Save your change and refresh the browser. The server reads the current template on each page request.
 3. Run `npm run build` when you want to regenerate the static homepage and files in `pages/`. Open `index.html` directly to read the static edition.
 
-Edit `layout.html` for the shared header and footer, `assets/site.css` for the design, and `assets/site.js` for the menu and article pagination. Changes to files under `assets/` take effect when you refresh. The map has its own HTML, styles and JavaScript in `map/index.html`.
+Edit `layout.html` for the shared header and footer, `assets/site.css` for the design, and `assets/site.js` for the menu and article pagination. Changes to files under `assets/` take effect when you refresh. The map uses `map/index.html` and `assets/map.css`. Shared interface icons are in `icons.mjs`.
 
 To add a page, copy a template in `content/` to a new filename. Use lowercase letters, numbers and hyphens. Link to the new page with `{{page:filename-without-extension}}`. Use `{{root}}assets/` for asset paths.
 
@@ -20,7 +20,7 @@ To add a page, copy a template in `content/` to a new filename. Use lowercase le
 
 Page navigation, article pagination, photographs, fonts and the report PDF use local files. The content is a snapshot. Edits in this folder and updates in Wix are independent.
 
-Article topic links open local index pages. The contact form on the local server saves one JSON file per enquiry in `var/inquiries/`. This folder is excluded from Git and from the public web routes. The form does not send email. The email links open the visitor’s mail app. The interactive map loads community readings, map tiles and mapping libraries over the internet. Videos and external sources open on their respective services.
+Article topic links open local index pages. The contact form on the local server saves one JSON file per enquiry in `var/inquiries/`. This folder is excluded from Git and from the public web routes. The form does not send email. The email links open the visitor’s mail app. The map controls use local copies of Leaflet 1.9.4 and Papa Parse 5.3.0. Community readings and map tiles load over the internet. Videos and external sources open on their respective services.
 
 ## Credits
 
