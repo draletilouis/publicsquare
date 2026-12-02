@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <link rel="stylesheet" href="{{root}}assets/tokens.css">
   <link rel="stylesheet" href="{{root}}assets/site.css">
   <link rel="stylesheet" href="{{root}}assets/publication.css">
   <script defer src="{{root}}assets/site.js"></script>
@@ -14,10 +15,10 @@
   <div class="frame mast-row">
     <a class="brand" href="{{page:index}}"><img src="{{root}}assets/images/public-square-logo.webp" alt="Public Square EA home" width="228" height="50"></a>
     <nav class="desk-nav" aria-label="Primary">
-      <a href="{{page:library}}">Research library</a><a href="{{page:projects}}">Field projects</a><a href="{{page:air-quality-map}}">Air quality map</a><a href="{{page:about}}">About us</a>
+      <a href="{{page:projects}}">Field projects</a><a href="{{page:air-quality-map}}">Air quality map</a><a href="{{page:about}}">About us</a>
     </nav>
     <div class="mast-actions">
-      <a class="find-link" href="{{page:library}}#find">{{icon:search}}<span>Search</span></a>
+      <a class="find-link" href="{{page:library}}#find" aria-label="Search library">{{icon:search}}<span>Search<span class="search-noun"> library</span></span></a>
       <details class="small-nav"><summary aria-label="Menu">{{icon:menu}}{{icon:close}}</summary><nav aria-label="Mobile navigation"><a href="{{page:library}}">Research library</a><a href="{{page:projects}}">Field projects</a><a href="{{page:air-quality-map}}">Air quality map</a><a href="{{page:about}}">About us</a><a href="{{page:team}}">Our team</a><a href="{{page:contact}}">Contact</a></nav></details>
     </div>
   </div>

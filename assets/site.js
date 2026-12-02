@@ -42,6 +42,7 @@ if (library) {
       record.hidden = !matches;
       if (matches) shown++;
     });
+    library.querySelector('[type="reset"]').disabled = !query.value && !format.value;
     count.textContent = shown + (shown === 1 ? " result" : " results");
     document.querySelector("#nothing-found").hidden = shown > 0;
     if (writeUrl && location.protocol !== "file:") {

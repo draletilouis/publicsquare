@@ -36,9 +36,9 @@ export function clean(input, publish = false) {
   }
   if (publish) {
     const required = ["title","author","summary","body","date",...(data.type === "bulletin" ? ["start","end","average","source"] : [])];
-    const labels = {title:"headline", date:"publication date", start:"reporting start date", end:"reporting end date", average:"weekly PM2.5 average", source:"data source"};
-    const missing = required.filter(k=>!data[k]).map(k=>labels[k] || k);
-    if (missing.length) throw problem("To publish, add the " + missing.join(", ") + ".");
+    const labels = {title:"a headline", author:"an author", summary:"a summary", body:data.type==="article"?"the article text":"the bulletin text", date:"a publication date", start:"the week’s start date", end:"the week’s end date", average:"the weekly PM2.5 average", source:"the data source"};
+    const missing = required.find(key=>!data[key]);
+    if (missing) throw Object.assign(problem("Add " + labels[missing] + " to publish."), {field:missing});
   }
   return data;
 }

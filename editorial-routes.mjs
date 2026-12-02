@@ -37,7 +37,7 @@ export async function handleEditor(route, req, res) {
     }
   } catch(error) {
     if (!error.status) throw error;
-    reply(error.status,{error:error.message});
+    reply(error.status,{error:error.message,field:error.field});
   }
   return true;
 }

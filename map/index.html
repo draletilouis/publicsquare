@@ -8,6 +8,7 @@
   <!-- Leaflet -->
   <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css"/>
 
+  <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/map.css">
 </head>
 
@@ -18,10 +19,9 @@
   <!-- Control Panel -->
   <div class="panel" id="panel">
     <div class="panel-header">
-      <p class="title">Filters & Monitoring</p>
+      <p class="title">Readings and filters</p>
       <div class="btnrow">
         <button class="btn primary" id="btnShare">Share view</button>
-        <button class="btn" id="btnReset">Reset</button>
       </div>
     </div>
 
@@ -58,7 +58,7 @@
               <option value="__ALL__">All contributors</option>
             </select>
           </div>
-          <div>
+          <div id="time-filter">
             <label for="selTime">Time window</label>
             <select id="selTime">
               <option value="ALL">All time</option>
@@ -82,25 +82,23 @@
 
         <div class="checks" style="margin-top:10px;">
           <label class="check"><input type="checkbox" id="chkPoints" checked> Points</label>
-          <label class="check"><input type="checkbox" id="chkLabels"> Start labels</label>
+          <label class="check"><input type="checkbox" id="chkLabels"> Route names</label>
           <label class="check"><input type="checkbox" id="chkAutoZoom"> Auto-zoom</label>
         </div>
 
-        <div class="note" id="timeNote" style="margin-top:8px; display:none;">
-          No timestamps detected in the data. “Time window” filter will be ignored.
-        </div>
+        <button class="btn" id="btnReset">Reset filters</button>
       </div>
 
       <!-- Transparency -->
       <div class="section">
-        <h3>Transparency</h3>
+        <h3>Data and methods</h3>
         <div class="note">
           <b>Methodology:</b> community portable monitors; readings are visualized as collected.
           For collaboration, data and code are published on GitHub.
         </div>
         <div class="btnrow" style="margin-top:10px;">
-          <button class="btn" id="btnDownloadList">Download data list</button>
-          <button class="btn" id="btnCopyMethods">Copy methodology text</button>
+          <button class="btn" id="btnDownloadList">Data downloads</button>
+          <button class="btn" id="btnCopyMethods">Copy methods</button>
         </div>
       </div>
     </div>
@@ -155,7 +153,7 @@
     // =========================
     // 2) MAP SETUP
     // =========================
-    const map = L.map('map', { zoomControl: false, preferCanvas: true })
+    const map = L.map('map', { zoomControl: false, preferCanvas: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false })
       .setView([0.3136, 32.5811], 12);
 
     L.control.zoom({ position: 'topright' }).addTo(map);
@@ -324,10 +322,7 @@
         sel.appendChild(opt);
       });
 
-      el('timeNote').style.display = anyTimestamps ? "none" : "block";
-      el('statNote').textContent = anyTimestamps
-        ? "Tip: use Time window to monitor recent conditions."
-        : "Tip: add a timestamp column to enable Last 24h / 7d monitoring.";
+      el('time-filter').hidden = !anyTimestamps;
 
       // wiring
       ['selContributor','selTime','minPM','maxPM','chkPoints','chkLabels','chkAutoZoom']
@@ -346,7 +341,7 @@
           const filtered = getFilteredRecords();
           const ll = filtered.map(r => [r.lat, r.lng]);
           if (ll.length) {
-            map.fitBounds(ll, { padding: [70, 70] });
+            map.fitBounds(ll, { padding: [70, 70], animate: false });
             map.once('moveend', async () => {
               updateURLState();
               const url = "https://portable-motoring.vercel.app/?" + window.mapQuery;
@@ -367,16 +362,17 @@
         const html = `
           <html><head><title>Data downloads</title>
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <link rel="stylesheet" href="${new URL("../assets/tokens.css", location.href).href}">
           <style>
-            body{font:16px/1.55 "Segoe UI",Arial,sans-serif;margin:32px auto;padding:0 20px;max-width:50rem;background:#faf9f6;color:#253129}
-            h1{font:normal 2rem Georgia,serif}a{display:inline-block;padding:6px 0;color:#354e40;text-underline-offset:.18em}.muted{color:#58615a}
+            body{font:var(--body)/1.55 "Segoe UI",Arial,sans-serif;margin:32px auto;padding:0 20px;max-width:50rem;background:var(--paper);color:var(--ink)}
+            h1{font:normal var(--heading) Georgia,serif}a{display:inline-block;padding:6px 0;color:var(--accent);text-underline-offset:.18em}.muted{color:var(--muted)}
           </style></head><body>
           <h1>Download CSV data</h1>
-          <div class="muted">These links download the raw community data files used on the map.</div>
+          <div class="muted">Community monitor readings (CSV)</div>
           <ul>
             ${dataFiles.map(d => `<li><a href="https://portable-motoring.vercel.app/${d.file}" download>${d.contributor} — ${d.file}</a></li>`).join("")}
           </ul>
-          <div class="muted">If links fail, confirm the CSV files are in the same folder as index.html (or update paths in code).</div>
+          
           </body></html>`;
         const w = window.open("", "_blank");
         w.document.write(html);
@@ -401,7 +397,7 @@
       // Initial auto-zoom (only after data is loaded)
       if (el('chkAutoZoom').checked) {
         const all = records.map(r => [r.lat, r.lng]);
-        if (all.length) map.fitBounds(all, { padding: [70, 70] });
+        if (all.length) map.fitBounds(all, { padding: [70, 70], animate: false });
       }
     }
 
@@ -463,10 +459,10 @@
             fillOpacity: 0.72
           }).addTo(pointsLayer).bindPopup(`
             <div style="font-family: inherit; text-align: center;">
-              <strong style="font-size: 14px;">${r.contributor}</strong><br>
-              <span style="font-size: 12px; color: #555;">PM2.5 Level</span><br>
-              <strong style="font-size: 18px; color: ${getPmColor(r.pm)};">${r.pm} µg/m³</strong><br>
-              <span style="font-size: 11px; color: #7f8c8d;">
+              <strong>${r.contributor}</strong><br>
+              <span>PM2.5</span><br>
+              <strong class="popup-value">${r.pm} µg/m³</strong><br>
+              <span class="note">
                 ${r.ts ? r.ts.toLocaleString() : "Time not provided"}
               </span>
             </div>
@@ -522,7 +518,7 @@
       // auto-zoom to filtered data
       if (el('chkAutoZoom').checked) {
         const ll = filtered.map(r => [r.lat, r.lng]);
-        if (ll.length) map.fitBounds(ll, { padding: [70, 70] });
+        if (ll.length) map.fitBounds(ll, { padding: [70, 70], animate: false });
       }
 
       updateStats(filtered);

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact Public Square | Public Square EA</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../assets/publication.css">
   <script defer src="../assets/site.js"></script>
@@ -14,31 +15,29 @@
   <div class="frame mast-row">
     <a class="brand" href="../index.html"><img src="../assets/images/public-square-logo.webp" alt="Public Square EA home" width="228" height="50"></a>
     <nav class="desk-nav" aria-label="Primary">
-      <a href="library.html">Research library</a><a href="projects.html">Field projects</a><a href="air-quality-map.html">Air quality map</a><a href="about.html">About us</a>
+      <a href="projects.html">Field projects</a><a href="air-quality-map.html">Air quality map</a><a href="about.html">About us</a>
     </nav>
     <div class="mast-actions">
-      <a class="find-link" href="library.html#find"><svg class="icon icon-search" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span></a>
+      <a class="find-link" href="library.html#find" aria-label="Search library"><svg class="icon icon-search" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search<span class="search-noun"> library</span></span></a>
       <details class="small-nav"><summary aria-label="Menu"><svg class="icon icon-menu" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h18M3 16.5h18"/></svg><svg class="icon icon-close" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></summary><nav aria-label="Mobile navigation"><a href="library.html">Research library</a><a href="projects.html">Field projects</a><a href="air-quality-map.html">Air quality map</a><a href="about.html">About us</a><a href="team.html">Our team</a><a href="contact.html">Contact</a></nav></details>
     </div>
   </div>
 </header>
 <main id="main" class="inside wrap layout-contact" tabindex="-1"><div class="intro">
-<div class="label">Get in touch</div>
 <h1>Contact Public Square</h1>
 <p class="deck">Reach the team about research, editorial work or partnerships.</p>
 </div>
 <section class="copy"><h2>General enquiries</h2>
-<p><a href="mailto:info@publicsquareea.org">Email the team</a></p>
+<p><a href="mailto:info@publicsquareea.org">info@publicsquareea.org</a></p>
 <form class="inquiry" action="../api/inquiries" method="post" hidden>
-  <p>Use this form to save an enquiry in the local project inbox. To reach the team directly, use the email link above.</p>
+  <h2>Local enquiry inbox</h2>
   <label>Name <input name="name" autocomplete="name" maxlength="120" required></label>
   <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
   <label>Message <textarea name="message" rows="5" maxlength="5000" required></textarea></label>
-  <button class="cta" type="submit">Save enquiry</button>
+  <button class="cta" type="submit">Save to local inbox</button>
   <p role="status" aria-live="polite"></p>
 </form></section><section class="copy"><h2>Media and partnerships</h2>
-<p><a class="" href="mailto:info@publicsquareea.org?subject=Media%20enquiry">Send a media enquiry</a> · <a class="" href="mailto:info@publicsquareea.org?subject=Research%20partnership">Discuss a research partnership</a></p></section><section class="copy"><h2>Support our work</h2>
-<p>Contact the team to discuss how to support Public Square.</p>
+<p class="inline-links"><a class="" href="mailto:info@publicsquareea.org?subject=Media%20enquiry">Send a media enquiry</a> <a class="" href="mailto:info@publicsquareea.org?subject=Research%20partnership">Discuss a research partnership</a></p></section><section class="copy"><h2>Support our work</h2>
 <a class="cta" href="mailto:info@publicsquareea.org?subject=Supporting%20Public%20Square">Email about supporting our work</a></section></main>
 <footer class="colophon"><div class="frame foot-grid">
 <div><a class="foot-name" href="../index.html">Public Square EA</a><p>An East African think tank bringing people, evidence and public debate together.</p></div>

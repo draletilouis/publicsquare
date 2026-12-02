@@ -12,17 +12,17 @@ function link(r) { return "{{page:"+keyOf(r)+"}}"; }
 export function editionPage(d) {
   const air=d.type==="bulletin", title=esc(d.title || "Untitled draft");
   const sections=d.body.split(/\r?\n\s*\n/).filter(Boolean).map(p=>"<p>"+esc(p).replace(/\r?\n/g,"<br>")+"</p>").join("");
-  const metric=air?'<section class="metric"><span class="label">Weekly average PM2.5</span><strong>'+esc(d.average || "—")+' <small class="unit">µg/m³</small></strong><p>'+esc(period(d))+'</p><small>Data source · '+(source(d)||"—")+'</small><a href="{{page:air-data-guide}}">How to read these figures</a></section>':"";
-  const byline=[esc(d.author),dateLabel(d.date)].filter(Boolean).join(" · ");
-  return {title:title+" | Public Square EA", main:'<main id="main" class="wrap story-wrap" tabindex="-1"><article class="story"><p class="eyebrow edition-type">'+(air?"Kampala air quality bulletin":"Articles &amp; analysis")+'</p><h1>'+title+'</h1><p class="deck edition-deck">'+esc(d.summary)+'</p><p class="byline">'+byline+'</p>'+metric+'<div class="prose">'+sections+'</div>'+(!air&&(d.source||d.url)?'<p class="reader-note">Source · '+source(d)+'</p>':'')+'</article><nav class="related"><a href="{{page:'+(air?'air-archive':'articles')+'}}">'+(air?'Weekly bulletin archive':'Articles and analysis')+'</a><a href="{{page:library}}">Research library</a></nav></main>'};
+  const metric=air?'<section class="metric"><span class="label">Weekly average PM2.5</span><strong>'+esc(d.average || "—")+' <small class="unit">µg/m³</small></strong><p>'+esc(period(d))+'</p><small>Data source: '+(source(d)||"—")+'</small><a href="{{page:air-data-guide}}">How to read these figures</a></section>':"";
+  const byline=[esc(d.author),dateLabel(d.date)].filter(Boolean).join(", ");
+  return {title:title+" | Public Square EA", main:'<main id="main" class="wrap story-wrap" tabindex="-1"><article class="story"><p class="eyebrow edition-type">'+(air?"Kampala air quality bulletin":"Articles &amp; analysis")+'</p><h1>'+title+'</h1><p class="deck edition-deck">'+esc(d.summary)+'</p><p class="byline">'+byline+'</p>'+metric+'<div class="prose">'+sections+'</div>'+(!air&&(d.source||d.url)?'<p class="reader-note">Source: '+source(d)+'</p>':'')+'</article><nav class="related"><a href="{{page:'+(air?'air-archive':'articles')+'}}">'+(air?'Weekly bulletin archive':'Articles and analysis')+'</a><a href="{{page:library}}">Research library</a></nav></main>'};
 }
 export function libraryEntry(r) {
  const d=r.live;
- return {key:keyOf(r),kind:d.type==="article"?"Article":"Bulletin",title:d.title,byline:[d.author,dateLabel(d.date)].join(" · "),excerpt:d.summary};
+ return {key:keyOf(r),kind:d.type==="article"?"Article":"Bulletin",title:d.title,byline:[d.author,dateLabel(d.date)].join(", "),excerpt:d.summary};
 }
 function articleCard(r,feed) {
  const d=r.live, a='<a href="'+link(r)+'">'+esc(d.title)+'</a>';
- return feed?'<article class="feed-item"><div class="feed-copy"><small>'+esc(d.author)+' · '+dateLabel(d.date)+'</small><h2>'+a+'</h2><p>'+esc(d.summary)+'</p></div></article>':'<article><p class="eyebrow">Latest analysis</p><h3>'+a+'</h3><p class="meta">'+esc(d.author)+' · '+dateLabel(d.date)+'</p></article>';
+ return feed?'<article class="feed-item"><div class="feed-copy"><small>'+esc(d.author)+', '+dateLabel(d.date)+'</small><h2>'+a+'</h2><p>'+esc(d.summary)+'</p></div></article>':'<article><p class="eyebrow">Latest analysis</p><h3>'+a+'</h3><p class="meta">'+esc(d.author)+', '+dateLabel(d.date)+'</p></article>';
 }
 export function populate(file, main, published) {
  const articles=published.filter(r=>r.live.type==="article");
@@ -35,7 +35,7 @@ export function populate(file, main, published) {
    if(articles.length) main=main.replace(/(<section class="dispatch"[\s\S]*?<\/div>\s*)<article>[\s\S]*?<\/article>/,(_,prefix)=>prefix+articleCard(articles[0],false));
    if(current) {
      const d=newest.live;
-     main=main.replaceAll("{{page:weekly-air}}",link(newest)).replace(/<h2>What was in Kampala’s air\?<\/h2><p class="air-summary">[\s\S]*?<\/p>/,()=>'<h2>'+esc(d.title)+'</h2><p class="air-summary">'+esc(d.summary)+'</p>').replace(/<p class="reading-value">[\s\S]*?<\/small>/,()=>'<p class="reading-value">'+esc(d.average)+' <span>µg/m³</span></p><p>'+period(d)+' · Kampala</p><small>'+source(d)+'</small>');
+     main=main.replaceAll("{{page:weekly-air}}",link(newest)).replace(/<h2>What was in Kampala’s air\?<\/h2><p class="air-summary">[\s\S]*?<\/p>/,()=>'<h2>'+esc(d.title)+'</h2><p class="air-summary">'+esc(d.summary)+'</p>').replace(/<p class="reading-value">[\s\S]*?<\/small>/,()=>'<p class="reading-value">'+esc(d.average)+' <span>µg/m³</span></p><p>'+period(d)+', Kampala</p><small>'+source(d)+'</small>');
    }
  }
  return main;

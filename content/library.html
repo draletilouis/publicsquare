@@ -1,8 +1,8 @@
 <!-- Research library | Public Square EA -->
 <main id="main" class="library frame" tabindex="-1">
-<header class="library-head"><h1>Research library</h1><p>Explore our analysis, reports, bulletins and fieldwork across East Africa.</p></header>
-<form id="library-search" hidden role="search"><div class="find-row"><label class="search-field" for="find">Search titles, authors and summaries<input id="find" name="q" type="search" placeholder="Try Kampala, Balaalo or an author" autocomplete="off"></label><label class="format-field">Format <select name="format"><option value="">All formats</option>{{formats}}</select></label><button type="reset">Clear</button></div></form>
-<p class="results-count" aria-live="polite" id="results-count">Browse the collection</p>
+<header class="library-head"><h1>Research library</h1></header>
+<form id="library-search" hidden role="search"><div class="find-row"><label class="search-field" for="find">Search the library<input id="find" name="q" type="search" autocomplete="off"></label><label class="format-field">Format <select name="format"><option value="">All formats</option>{{formats}}</select></label><button type="reset">Clear</button></div></form>
+<p class="results-count" aria-live="polite" id="results-count"></p>
 <ul id="library-list" class="library-list">{{records}}</ul>
-<p id="nothing-found" hidden>No matching records. Try a shorter search or choose another format.</p>
+<p id="nothing-found" hidden>No results for these filters.</p>
 </main>

@@ -40,7 +40,7 @@ export async function loadTemplates() {
     }
     if (main.includes('class="byline"')) {
       const title = parts[1].replace(/\s*\| Public Square EA$/, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;|&#x27;/gi, "'").replace(/&quot;/g, '"');
-      const query = '<a href="mailto:info@publicsquareea.org?subject=' + encodeURIComponent("Editorial query · " + title) + '">Query this article</a>';
+      const query = '<a href="mailto:info@publicsquareea.org?subject=' + encodeURIComponent("Editorial query: " + title) + '">Query this article</a>';
       const references = articleLinks(main);
       main = main.replace(/(<p class="byline">[\s\S]*?<\/p>)/, (_, byline) => byline + '<div class="article-tools">' + query + references + '</div>');
       main = main.replace("</main>", '<aside class="reader-note"><a href="{{page:library}}">Research library</a>' + query + '</aside></main>');
