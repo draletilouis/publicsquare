@@ -20,6 +20,12 @@ document.addEventListener("keydown", event => {
 });
 
 const pagination = document.querySelector(".feed-pages");
+if (["127.0.0.1","localhost"].includes(location.hostname) && window.top === window) {
+  const desk = document.createElement("a");
+  desk.href = "/editor/";
+  desk.textContent = "Editorial desk";
+  document.querySelector(".foot-grid > div:last-child")?.append(desk);
+}
 const library = document.querySelector("#library-search");
 if (library) {
   const query = library.elements.q;

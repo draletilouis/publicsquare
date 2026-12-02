@@ -21,10 +21,10 @@ function textOnly(fragment) {
 }
 
 function escapeHtml(text) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("{", "&#123;").replaceAll("}", "&#125;");
 }
 
-export async function libraryMarkup(files, directory) {
+export async function libraryMarkup(files, directory, editions = []) {
   const records = await Promise.all(files.map(async file => {
     const key = file.slice(0, -5);
     const markup = await readFile(new URL(file, directory), "utf8");
@@ -37,7 +37,7 @@ export async function libraryMarkup(files, directory) {
     const excerpt = summary.length > 155 ? summary.slice(0, 154).replace(/\s+\S*$/, "") + "…" : summary;
     return { key, kind, title, byline, excerpt };
   }));
-  const entries = records.filter(Boolean).sort((a, b) => a.title.localeCompare(b.title, "en"));
+  const entries = records.filter(Boolean).concat(editions).sort((a, b) => a.title.localeCompare(b.title, "en"));
   const options = [...new Set(entries.map(item => item.kind))].sort();
   return {
     formats: options.map(format => '<option>' + format + '</option>').join(""),

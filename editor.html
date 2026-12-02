@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Editorial desk | Public Square EA</title><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/editor.css"><script src="/assets/editor.js" defer></script></head>
+<body><a class="skip" href="#workspace">Skip to editor</a>
+<header class="desk-mast"><div class="desk-frame"><a href="/" aria-label="Public Square EA home"><img src="/assets/images/public-square-logo.webp" width="180" height="40" alt="Public Square EA"></a><a class="view-site" href="/">View publication {{icon:outward}}</a></div></header>
+<main id="workspace"><section class="desk-intro"><div class="desk-frame intro-row"><div><h1>Editorial desk</h1><p>Write, preview and publish to the local edition of Public Square EA.</p></div><button type="button" id="new">{{icon:plus}}New draft</button></div></section>
+<div class="desk-frame workspace">
+<aside class="queue" aria-labelledby="editions"><div class="queue-head"><h2 id="editions">Your editions</h2><span id="count">0</span></div>
+<div id="items"></div><p class="empty" id="empty">Saved drafts and published editions appear here.</p></aside>
+<form id="composer" novalidate>
+<header class="compose-head"><div><p class="state" id="state">New draft</p><h2 id="form-heading">Write an article</h2></div></header>
+<fieldset class="type-choice"><legend>Publication type</legend><div><label><input checked type="radio" name="type" value="article"><span>{{icon:book}}Article</span></label><label><input type="radio" name="type" value="bulletin"><span>{{icon:air}}Weekly air bulletin</span></label></div></fieldset>
+<label>Headline<input name="title" maxlength="240" placeholder="Give this edition a headline"></label>
+<div class="pair"><label>Author or desk<input name="author" maxlength="160" placeholder="Byline"></label><label>Publication date<input type="date" name="date"></label></div>
+<label>Summary<textarea name="summary" rows="2" maxlength="700" placeholder="The main point in one or two sentences"></textarea></label>
+<fieldset id="air-fields" hidden><legend>Air monitoring</legend><div class="pair"><label>Reporting period start<input name="start" type="date"></label><label>Reporting period end<input name="end" type="date"></label></div><label>Weekly average PM2.5 (µg/m³)<input name="average" inputmode="decimal" placeholder="e.g. 23.0"></label></fieldset>
+<label>Body<textarea name="body" rows="9" maxlength="60000" placeholder="Write the story here. Leave a blank line between paragraphs."></textarea></label>
+<div class="pair"><label id="source-label"><span>Source name (optional)</span><input name="source" maxlength="200"></label><label>Source URL (optional)<input name="url" type="url" maxlength="2000" placeholder="https://"></label></div>
+<div class="actions"><button class="save" type="submit" value="save">{{icon:save}}Save draft</button><button id="preview" type="button">{{icon:eye}}Preview</button><button class="publish" type="submit" value="publish">{{icon:outward}}Publish</button></div>
+<div class="feedback" role="status" aria-live="polite"><span id="message"></span> <a hidden id="live" target="_blank" rel="noopener">Open published edition {{icon:outward}}</a></div>
+</form></div></main>
+<dialog id="preview-dialog" aria-labelledby="preview-title"><header><h2 id="preview-title">Reader preview</h2><button type="button" id="close-preview">{{icon:close}}Close</button></header><iframe title="Draft as readers will see it" sandbox="allow-same-origin"></iframe></dialog>
+</body></html>

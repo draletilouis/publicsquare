@@ -1,5 +1,9 @@
 // Inline, decorative line icons. Each control has its own accessible text.
 const drawings = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  outward: '<path d="M6 18 18 6M7 6h11v11"/>',
+  save: '<path d="M5 3h12l3 3v15H4V3h1zM8 3v6h8V3M8 21v-8h8v8"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   menu: '<path d="M3 7.5h18M3 16.5h18"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',

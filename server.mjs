@@ -1,3 +1,4 @@
+import { handleEditor } from "./editorial-routes.mjs";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -56,6 +57,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     const route = new URL(request.url, "http://" + host).pathname;
+    if (await handleEditor(route, request, response)) return;
     if (request.method === "POST" && route === "/api/inquiries") {
       await saveInquiry(request, response);
       return;

@@ -8,6 +8,12 @@ The shared publication design is in `assets/publication.css`. The main layout is
 
 ## Make an edit
 
+### Write and publish in the editorial desk
+
+Open **http://127.0.0.1:4173/editor/** on the computer running the site. Choose Article or Weekly air bulletin, enter the byline and text, then use Save draft or Preview. For a bulletin, enter the reporting dates, weekly PM2.5 average and source. Publish makes that edition visible in the running local site and research library. The latest weekly bulletin also updates the homepage reading. Editing a published item and saving a draft keeps the public version available until you publish again.
+
+The desk saves drafts and published versions in `var/editorial.json`. Back up this file with the project. Existing imported stories remain in `content/`. The local desk supports editors taking turns on this computer. A static build includes only published versions.
+
 1. Open `content/index.html` to edit the homepage, or choose another file in `content/`. Each file starts with its browser title in an HTML comment.
 2. Save your change and refresh the browser. The server reads the current template on each page request.
 3. Run `npm run build` when you want to regenerate the static homepage and files in `pages/`. Open `index.html` directly to read the static edition.

@@ -1,13 +1,13 @@
 /* Shared materials, spacing, type and interactive controls. */
 :root {
   color-scheme: light;
-  --paper: #faf9f6;
-  --surface: #f1f1eb;
-  --mist: #e7ebe2;
-  --ink: #253129;
-  --muted: #58615a;
-  --line: #d4d8ce;
-  --accent: #354e40;
+  --paper: #fcfaf6;
+  --surface: #f1eaf6;
+  --mist: #e5efd3;
+  --ink: #221b29;
+  --muted: #625969;
+  --line: #dcd4dc;
+  --accent: #623294;
   --white: #fff;
   --sans: "Segoe UI", Helvetica, Arial, sans-serif;
   --serif: "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif;

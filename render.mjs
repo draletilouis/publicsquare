@@ -1,5 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { libraryMarkup } from "./catalogue.mjs";
+import { records } from "./editorial-store.mjs";
+import { keyOf, editionPage, libraryEntry, populate } from "./editions.mjs";
 import { icon } from "./icons.mjs";
 
 export const project = new URL("./", import.meta.url);
@@ -18,19 +20,22 @@ function articleLinks(markup) {
 }
 
 export async function loadTemplates() {
-  const files = (await readdir(content)).filter(file => /^[a-z0-9-]+\.html$/.test(file));
+  const originals = (await readdir(content)).filter(file => /^[a-z0-9-]+\.html$/.test(file));
+  const published = (await records()).filter(r=>r.live).sort((a,b)=>b.live.date.localeCompare(a.live.date) || b.published.localeCompare(a.published));
+  const editions = new Map(published.map(record=>[keyOf(record)+".html", record.live]));
+  const files = [...originals,...editions.keys()];
   const names = new Set(files.map(file => file.slice(0, -5)));
   const layout = await readFile(new URL("layout.html", project), "utf8");
   async function render(file) {
     if (!files.includes(file)) return null;
+    if (editions.has(file)) return format(editionPage(editions.get(file)),false);
     const source = await readFile(new URL(file, content), "utf8");
     const parts = source.match(/^<!-- (.*?) -->\s*([\s\S]+)$/);
     if (!parts) throw new Error("Missing page title in " + file);
     const home = file === "index.html";
-    const root = home ? "" : "../";
-    let main = parts[2].trim();
+    let main = populate(file,parts[2].trim(),published);
     if (file === "library.html") {
-      const catalogue = await libraryMarkup(files, content);
+      const catalogue = await libraryMarkup(originals, content, published.map(libraryEntry));
       main = main.replace("{{formats}}", () => catalogue.formats).replace("{{records}}", () => catalogue.records);
     }
     if (main.includes('class="byline"')) {
@@ -40,16 +45,20 @@ export async function loadTemplates() {
       main = main.replace(/(<p class="byline">[\s\S]*?<\/p>)/, (_, byline) => byline + '<div class="article-tools">' + query + references + '</div>');
       main = main.replace("</main>", '<aside class="reader-note"><a href="{{page:library}}">Research library</a>' + query + '</aside></main>');
     }
+    return format({title:parts[1],main},home);
+  }
+  function format({title,main},home) {
+    const root = home ? "" : "../";
     return layout
-      .replace("{{title}}", () => parts[1])
+      .replace("{{title}}", () => title)
       .replace("{{main}}", () => main)
       .replace(/\{\{icon:([a-z]+)\}\}/g, (_, name) => icon(name))
       .replaceAll("{{root}}", root)
       .replace(/\{\{page:([\w-]+)\}\}/g, (_, name) => {
-        if (!names.has(name)) throw new Error(file + " links to missing page " + name);
+        if (!names.has(name)) throw new Error("Unknown publication link: " + name);
         if (name === "index") return root + "index.html";
         return (home ? "pages/" : "") + name + ".html";
       });
   }
-  return { files, render };
+  return { files, render, preview: draft => format(editionPage(draft),false).replace("<head>",'<head><base href="/pages/">') };
 }
