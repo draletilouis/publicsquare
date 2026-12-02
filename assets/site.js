@@ -20,6 +20,54 @@ document.addEventListener("keydown", event => {
 });
 
 const pagination = document.querySelector(".feed-pages");
+const library = document.querySelector("#library-search");
+if (library) {
+  const query = library.elements.q;
+  const format = library.elements.format;
+  const records = [...document.querySelectorAll("#library-list > li")];
+  const count = document.querySelector("#results-count");
+  const normalise = text => text.toLocaleLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
+  const index = records.map(record => normalise(record.textContent));
+  function filterRecords(writeUrl) {
+    const terms = normalise(query.value.trim()).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    records.forEach((record, i) => {
+      const matches = (!format.value || format.value === record.dataset.format) && terms.every(term => index[i].includes(term));
+      record.hidden = !matches;
+      if (matches) shown++;
+    });
+    count.textContent = shown + (shown === 1 ? " result" : " results");
+    document.querySelector("#nothing-found").hidden = shown > 0;
+    if (writeUrl && location.protocol !== "file:") {
+      const url = new URL(location.href);
+      for (const [key, value] of [["q", query.value.trim()], ["format", format.value]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(null, "", url);
+    }
+  }
+  function restoreFilters() {
+    const params = new URLSearchParams(location.search);
+    query.value = params.get("q") || "";
+    format.value = params.get("format") || "";
+    if (format.selectedIndex < 0) format.value = "";
+    filterRecords(false);
+  }
+  restoreFilters();
+  library.hidden = false;
+  library.addEventListener("input", () => filterRecords(true));
+  library.addEventListener("submit", event => { event.preventDefault(); filterRecords(true); });
+  library.addEventListener("reset", event => {
+    event.preventDefault();
+    query.value = "";
+    format.value = "";
+    filterRecords(true);
+    query.focus();
+  });
+  window.addEventListener("popstate", restoreFilters);
+  if (location.hash === "#find") query.focus();
+}
 const inquiry = document.querySelector(".inquiry");
 if (inquiry && location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)) {
   inquiry.hidden = false;

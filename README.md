@@ -2,7 +2,9 @@
 
 Open this folder in your editor. Run `npm run dev` from the folder with Node.js 20 or newer, then open **http://127.0.0.1:4173/**. The development server uses Node.js standard libraries. No package installation or Wix account is required. Stop a foreground server with Ctrl+C.
 
-This standalone edition uses the public homepage design and content served by [Public Square EA](https://www.publicsquareea.org/) on 2 December 2026. It includes the 56 views in the published homepage component, plus nine reading pages drawn from the original Wix project accounts, organisation profile, team biographies, events introduction and bulletin text.
+This standalone edition preserves the public content collected on 2 December 2026. The current design includes a civic briefing homepage, searchable research library and Kampala air-data guide. The research behind the design and the proposed production milestones are in [the global benchmark](research/global-benchmark.html).
+
+The shared publication design is in `assets/publication.css`. The main layout is in `layout.html`. The library reads local article titles, bylines and excerpts at render time. Add new non-article publications to the appropriate format in `catalogue.mjs`. Build the static edition after changing source content.
 
 ## Make an edit
 
