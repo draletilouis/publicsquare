@@ -1,0 +1,830 @@
+{
+  "origin": "https://test.publicsquareea.org",
+  "checkedAt": "2026-12-12T21:08:20.754Z",
+  "publications": 51,
+  "passed": 50,
+  "failures": [
+    {
+      "slug": "dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work",
+      "status": 200,
+      "title": true,
+      "byline": "Anthony Natif · 30 November 2026",
+      "expectedByline": "Anthony Natif · 30 November 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": false
+    }
+  ],
+  "rows": [
+    {
+      "slug": "public-square-ea-statement-closing-the-utlheist-campaign",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 12 December 2026",
+      "expectedByline": "Pamoja Public Square EA · 12 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "our-clean-air-pledge-building-a-student-led-movement-across-uganda-s-universities",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "mubs-students-take-clean-air-learning-beyond-the-classroom",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "what-testing-airtrack-in-kampala-means-to-us",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "public-square-in-the-press",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 6 December 2026",
+      "expectedByline": "Pamoja Public Square EA · 6 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "a-university-can-help-an-entire-community-understand-the-air-it-breathes",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 6 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "why-official-vehicles-are-for-official-work",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 6 December 2026",
+      "expectedByline": "Pamoja Public Square EA · 6 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 5 December 2026",
+      "expectedByline": "Pamoja Public Square EA · 5 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "court-of-appeal-dismisses-bid-to-divert-20-percent-of-pensioners-awards",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 5 December 2026",
+      "expectedByline": "Pamoja Public Square EA · 5 December 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe",
+      "status": 200,
+      "title": true,
+      "byline": "Anthony Natif · 30 November 2026",
+      "expectedByline": "Anthony Natif · 30 November 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work",
+      "status": 200,
+      "title": true,
+      "byline": "Anthony Natif · 30 November 2026",
+      "expectedByline": "Anthony Natif · 30 November 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": false
+    },
+    {
+      "slug": "public-square-ea-at-cop31",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 29 November 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 29 November 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "better-days-at-uganda-telecom",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 27 November 2026",
+      "expectedByline": "Pamoja Public Square EA · 27 November 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "public-square-ea-at-the-africa-clean-air-forum-2026-from-clean-air-data-to-public-accountability",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 15 July 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 15 July 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "letter-to-president-museveni-on-choosing-bugisu-leaders",
+      "status": 200,
+      "title": true,
+      "byline": "Anthony Natif · 24 June 2026",
+      "expectedByline": "Anthony Natif · 24 June 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "kampala-s-air-crisis-is-a-policy-crisis",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 28 April 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 28 April 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "when-air-quality-information-speaks-the-people-s-language-policy-becomes-stronger-1",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 28 April 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 28 April 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "democratizing-air-quality-information-and-advocacy-in-uganda",
+      "status": 200,
+      "title": true,
+      "byline": "Dicta Asiimwe · 24 March 2026",
+      "expectedByline": "Dicta Asiimwe · 24 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "public-square-ea-at-cop30",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "time-to-pass-on-the-air-quality-running-rod",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "from-data-to-dialogue-public-square-on-ntv-uganda",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "from-the-streets-of-kalerwe-to-the-global-stage-in-new-orleans",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "it-is-one-thing-to-collect-data-it-is-another-entirely-to-ensure-that-data-speaks-to-the-heart-of-p",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "expansion-of-the-citizen-science-initiative-under-the-portable-monitor-borrowing-programme",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "ac-may-become-a-concentrated-source-of-the-very-pollutants-you-re-trying-to-escape",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "charcoal-usage-can-push-pm-2-5-levels-to-473-31-times-over-the-daily-health-limit",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "successful-installation-of-air-quality-monitors-at-bulange-a-significant-achievement-for-the-health",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "the-portable-monitor-borrowing-programme-1",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "transition-to-full-authoritarianism-through-the-performance-of-change-politics",
+      "status": 200,
+      "title": true,
+      "byline": "Dicta Asiimwe · 9 March 2026",
+      "expectedByline": "Dicta Asiimwe · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "a-case-for-simplifying-and-popularizing-philosophical-thought-in-uganda-s-context",
+      "status": 200,
+      "title": true,
+      "byline": "Joe M. Watema · 9 March 2026",
+      "expectedByline": "Joe M. Watema · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "the-folly-in-imposing-socially-conservative-values-on-pluralistic-societies",
+      "status": 200,
+      "title": true,
+      "byline": "Joe M. Watema · 9 March 2026",
+      "expectedByline": "Joe M. Watema · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "uganda-s-economic-house-of-cards-how-stable-is-it-really",
+      "status": 200,
+      "title": true,
+      "byline": "Herbert Abaho · 9 March 2026",
+      "expectedByline": "Herbert Abaho · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "when-offered-a-taste-of-real-life-freedom-majority-ugandans-choose-aversion",
+      "status": 200,
+      "title": true,
+      "byline": "Joe M. Watema · 9 March 2026",
+      "expectedByline": "Joe M. Watema · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "permissible-prejudice-an-observation-about-online-discourse-on-whether-prejudice-can-ever-have-a-re",
+      "status": 200,
+      "title": true,
+      "byline": "Joe M. Watema · 9 March 2026",
+      "expectedByline": "Joe M. Watema · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "to-collaborate-or-not-the-dilemma-of-engaging-with-president-museveni-s-regime",
+      "status": 200,
+      "title": true,
+      "byline": "Dicta Asiimwe · 9 March 2026",
+      "expectedByline": "Dicta Asiimwe · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-2",
+      "status": 200,
+      "title": true,
+      "byline": "Draleti Louis · 6 November 2025",
+      "expectedByline": "Draleti Louis · 6 November 2025",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-1",
+      "status": 200,
+      "title": true,
+      "byline": "Draleti Louis · 6 November 2025",
+      "expectedByline": "Draleti Louis · 6 November 2025",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "the-political-education-of-an-activist",
+      "status": 200,
+      "title": true,
+      "byline": "Draleti Louis · 3 September 2025",
+      "expectedByline": "Draleti Louis · 3 September 2025",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "press-statement-for-immediate-release",
+      "status": 200,
+      "title": true,
+      "byline": "Public Square · 7 August 2025",
+      "expectedByline": "Public Square · 7 August 2025",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "ideology-and-development-lessons-from-post-independent-africa",
+      "status": 200,
+      "title": true,
+      "byline": "Draleti Louis · 5 July 2025",
+      "expectedByline": "Draleti Louis · 5 July 2025",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "banks-and-telecom-companies-the-parasitic-tapeworms-of-uganda-s-economy",
+      "status": 200,
+      "title": true,
+      "byline": "Anthony Natif · 26 March 2025",
+      "expectedByline": "Anthony Natif · 26 March 2025",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "open-letter-to-president-yoweri-museveni-a-call-for-urgent-action-on-transparency-and-accountabilit",
+      "status": 200,
+      "title": true,
+      "byline": "Public Square · 15 March 2024",
+      "expectedByline": "Public Square · 15 March 2024",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "we-should-all-defend-tiktoker-pressure-24-7-even-if-we-abhor-his-words",
+      "status": 200,
+      "title": true,
+      "byline": "Pamoja Public Square EA · 11 March 2024",
+      "expectedByline": "Pamoja Public Square EA · 11 March 2024",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "ucaii",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro",
+      "expectedByline": "Owomugisha Julian Tabaro",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "airtrack-premium-uganda-pilot",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro",
+      "expectedByline": "Owomugisha Julian Tabaro",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "greenlyf-mubs",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian Tabaro · 1 October 2026",
+      "expectedByline": "Owomugisha Julian Tabaro · 1 October 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "kampala-breathes",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian · 9 March 2026",
+      "expectedByline": "Owomugisha Julian · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "portable-monitors",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian · 9 March 2026",
+      "expectedByline": "Owomugisha Julian · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "kampala-airwatch",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian · 9 March 2026",
+      "expectedByline": "Owomugisha Julian · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "air-is-life",
+      "status": 200,
+      "title": true,
+      "byline": "Owomugisha Julian · 9 March 2026",
+      "expectedByline": "Owomugisha Julian · 9 March 2026",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    },
+    {
+      "slug": "art-and-activism",
+      "status": 200,
+      "title": true,
+      "byline": "Public Square · 22 March 2023",
+      "expectedByline": "Public Square · 22 March 2023",
+      "authorAndDateMatch": true,
+      "fullTextMatch": true
+    }
+  ],
+  "mediaFiles": 58,
+  "mediaFailures": [],
+  "mediaRows": [
+    {
+      "path": "/assets/wix/5f03bd12b002a42ebaf5.jpeg",
+      "status": 200,
+      "expectedBytes": 82749,
+      "bytes": 82749
+    },
+    {
+      "path": "/assets/wix/71cc0402adbd97a593db.jpg",
+      "status": 200,
+      "expectedBytes": 916452,
+      "bytes": 916452
+    },
+    {
+      "path": "/assets/wix/9686cdaef5e8b7fb7ba8.jpg",
+      "status": 200,
+      "expectedBytes": 1226552,
+      "bytes": 1226552
+    },
+    {
+      "path": "/assets/wix/19826ec6a87f6e604f04.jpg",
+      "status": 200,
+      "expectedBytes": 593168,
+      "bytes": 593168
+    },
+    {
+      "path": "/assets/wix/9f27cbd8dc1c9606f6c9.jpg",
+      "status": 200,
+      "expectedBytes": 691197,
+      "bytes": 691197
+    },
+    {
+      "path": "/assets/wix/1a4e5436508a3913392a.jpg",
+      "status": 200,
+      "expectedBytes": 467679,
+      "bytes": 467679
+    },
+    {
+      "path": "/assets/wix/c2080828b57f8468fcd9.jpg",
+      "status": 200,
+      "expectedBytes": 413742,
+      "bytes": 413742
+    },
+    {
+      "path": "/assets/wix/5ae721f31318b32d7769.jpg",
+      "status": 200,
+      "expectedBytes": 2483706,
+      "bytes": 2483706
+    },
+    {
+      "path": "/assets/wix/e790aa658aabc857a683.jpg",
+      "status": 200,
+      "expectedBytes": 405292,
+      "bytes": 405292
+    },
+    {
+      "path": "/assets/wix/5956c50e73076f3b4c1f.png",
+      "status": 200,
+      "expectedBytes": 979969,
+      "bytes": 979969
+    },
+    {
+      "path": "/assets/wix/6dff7752e36033a0d0a0.jpeg",
+      "status": 200,
+      "expectedBytes": 183974,
+      "bytes": 183974
+    },
+    {
+      "path": "/assets/wix/8d74bdb08030d7741955.jpeg",
+      "status": 200,
+      "expectedBytes": 443088,
+      "bytes": 443088
+    },
+    {
+      "path": "/assets/wix/1090c3360e9af9a0cecd.jpeg",
+      "status": 200,
+      "expectedBytes": 207659,
+      "bytes": 207659
+    },
+    {
+      "path": "/assets/wix/ff3d5b235379866f9086.jpeg",
+      "status": 200,
+      "expectedBytes": 509581,
+      "bytes": 509581
+    },
+    {
+      "path": "/assets/wix/2b18dca83ff3d1a875a8.jpeg",
+      "status": 200,
+      "expectedBytes": 343544,
+      "bytes": 343544
+    },
+    {
+      "path": "/assets/wix/1c5c42689334f832faaf.jpeg",
+      "status": 200,
+      "expectedBytes": 294360,
+      "bytes": 294360
+    },
+    {
+      "path": "/assets/wix/3917d02cab2277e1cbf2.jpeg",
+      "status": 200,
+      "expectedBytes": 93016,
+      "bytes": 93016
+    },
+    {
+      "path": "/assets/wix/d4258030128bf4059288.jpeg",
+      "status": 200,
+      "expectedBytes": 81455,
+      "bytes": 81455
+    },
+    {
+      "path": "/assets/wix/e038ac6f1a05c43bc373.jpeg",
+      "status": 200,
+      "expectedBytes": 165737,
+      "bytes": 165737
+    },
+    {
+      "path": "/assets/wix/16377c1ca59b6a61cccb.png",
+      "status": 200,
+      "expectedBytes": 2082317,
+      "bytes": 2082317
+    },
+    {
+      "path": "/assets/wix/dc5397dbf9e79756a811.jpg",
+      "status": 200,
+      "expectedBytes": 7256012,
+      "bytes": 7256012
+    },
+    {
+      "path": "/assets/wix/7777703f40b9ace11243.jpg",
+      "status": 200,
+      "expectedBytes": 37539,
+      "bytes": 37539
+    },
+    {
+      "path": "/assets/wix/93066344f20b68f8ef26.png",
+      "status": 200,
+      "expectedBytes": 1851818,
+      "bytes": 1851818
+    },
+    {
+      "path": "/assets/wix/6da7388464cd377185d8.png",
+      "status": 200,
+      "expectedBytes": 952905,
+      "bytes": 952905
+    },
+    {
+      "path": "/assets/wix/d60bcf129c1c14402549.jpeg",
+      "status": 200,
+      "expectedBytes": 197013,
+      "bytes": 197013
+    },
+    {
+      "path": "/assets/wix/5f4ea151b1480e969afa.png",
+      "status": 200,
+      "expectedBytes": 324827,
+      "bytes": 324827
+    },
+    {
+      "path": "/assets/wix/cfce9acc2ac5edb5991d.jpg",
+      "status": 200,
+      "expectedBytes": 1708607,
+      "bytes": 1708607
+    },
+    {
+      "path": "/assets/wix/9d1010fd877c9bd91576.jpg",
+      "status": 200,
+      "expectedBytes": 535852,
+      "bytes": 535852
+    },
+    {
+      "path": "/assets/wix/cb778303bd9066e68545.jpg",
+      "status": 200,
+      "expectedBytes": 66488,
+      "bytes": 66488
+    },
+    {
+      "path": "/assets/wix/37a4adc126058e0c5afb.jpg",
+      "status": 200,
+      "expectedBytes": 26267,
+      "bytes": 26267
+    },
+    {
+      "path": "/assets/wix/5c01e750919de4f77925.png",
+      "status": 200,
+      "expectedBytes": 2735297,
+      "bytes": 2735297
+    },
+    {
+      "path": "/assets/wix/2cce1ab7b25a01a37ea6.jpg",
+      "status": 200,
+      "expectedBytes": 1006375,
+      "bytes": 1006375
+    },
+    {
+      "path": "/assets/wix/b42fcce2ca84bf967eb0.jpg",
+      "status": 200,
+      "expectedBytes": 90965,
+      "bytes": 90965
+    },
+    {
+      "path": "/assets/wix/b595e7a04eb4beb75eb3.png",
+      "status": 200,
+      "expectedBytes": 2275346,
+      "bytes": 2275346
+    },
+    {
+      "path": "/assets/wix/f505640c8aebb86781b7.png",
+      "status": 200,
+      "expectedBytes": 50251,
+      "bytes": 50251
+    },
+    {
+      "path": "/assets/wix/61c2b1bd0b9d518c8882.jpg",
+      "status": 200,
+      "expectedBytes": 563586,
+      "bytes": 563586
+    },
+    {
+      "path": "/assets/wix/c6eb4673592c4e09f54c.png",
+      "status": 200,
+      "expectedBytes": 990956,
+      "bytes": 990956
+    },
+    {
+      "path": "/assets/wix/88886449b78febcfbab4.jpg",
+      "status": 200,
+      "expectedBytes": 215513,
+      "bytes": 215513
+    },
+    {
+      "path": "/assets/wix/8647e7a2550a4fea4895.png",
+      "status": 200,
+      "expectedBytes": 1530227,
+      "bytes": 1530227
+    },
+    {
+      "path": "/assets/wix/597b114dddcfecabf224.jpg",
+      "status": 200,
+      "expectedBytes": 111693,
+      "bytes": 111693
+    },
+    {
+      "path": "/assets/wix/f9220c7e33b00ab9cb74.jpg",
+      "status": 200,
+      "expectedBytes": 79863,
+      "bytes": 79863
+    },
+    {
+      "path": "/assets/wix/c0f6807c382a9561ee96.jpg",
+      "status": 200,
+      "expectedBytes": 73568,
+      "bytes": 73568
+    },
+    {
+      "path": "/assets/wix/9f7b907edf4722e353d3.webp",
+      "status": 200,
+      "expectedBytes": 127054,
+      "bytes": 127054
+    },
+    {
+      "path": "/assets/wix/fdcdb8cd5eae27f61b05.webp",
+      "status": 200,
+      "expectedBytes": 39858,
+      "bytes": 39858
+    },
+    {
+      "path": "/assets/wix/d282266df1d9081e4a57.jpg",
+      "status": 200,
+      "expectedBytes": 133141,
+      "bytes": 133141
+    },
+    {
+      "path": "/assets/wix/17a136120caaf21cb2ba.jpg",
+      "status": 200,
+      "expectedBytes": 1677640,
+      "bytes": 1677640
+    },
+    {
+      "path": "/assets/wix/39f5d37b261f5a5ba55f.jpg",
+      "status": 200,
+      "expectedBytes": 154754,
+      "bytes": 154754
+    },
+    {
+      "path": "/assets/wix/768001514b8cef017721.jpg",
+      "status": 200,
+      "expectedBytes": 83004,
+      "bytes": 83004
+    },
+    {
+      "path": "/assets/wix/a9f74757d9f91f9a19a5.jpg",
+      "status": 200,
+      "expectedBytes": 86192,
+      "bytes": 86192
+    },
+    {
+      "path": "/assets/wix/922bbed26dda071b6042.png",
+      "status": 200,
+      "expectedBytes": 395494,
+      "bytes": 395494
+    },
+    {
+      "path": "/assets/wix/532c58a50acdddcc4f4d.jpg",
+      "status": 200,
+      "expectedBytes": 77141,
+      "bytes": 77141
+    },
+    {
+      "path": "/assets/wix/b2b747b16802f97ef31f.jpg",
+      "status": 200,
+      "expectedBytes": 90036,
+      "bytes": 90036
+    },
+    {
+      "path": "/assets/wix/a79213957fc1f81d487f.jpg",
+      "status": 200,
+      "expectedBytes": 6084874,
+      "bytes": 6084874
+    },
+    {
+      "path": "/assets/wix/e160662c0445382b81c3.jpg",
+      "status": 200,
+      "expectedBytes": 4062031,
+      "bytes": 4062031
+    },
+    {
+      "path": "/assets/wix/2874ea8838f001dcae21.jpg",
+      "status": 200,
+      "expectedBytes": 8762831,
+      "bytes": 8762831
+    },
+    {
+      "path": "/assets/wix/eb5134b8a8e43bc8fa90.jpg",
+      "status": 200,
+      "expectedBytes": 5158257,
+      "bytes": 5158257
+    },
+    {
+      "path": "/assets/wix/631a973417cf6d95a885.jpg",
+      "status": 200,
+      "expectedBytes": 3948093,
+      "bytes": 3948093
+    },
+    {
+      "path": "/assets/wix/d6acdd35ea896a853c8f.jpg",
+      "status": 200,
+      "expectedBytes": 3981075,
+      "bytes": 3981075
+    }
+  ]
+}

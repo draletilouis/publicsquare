@@ -20,7 +20,15 @@ The source is Wix site `39bf5135-4b19-466c-a27f-d1c9c5545166`. Published Posts d
 - [media-checks.json](media-checks.json) lists 58 local media files and their SHA-256 checksums.
 - The durable deployment input is `content-snapshots/wix-2026-12-12.json`, together with `assets/wix/`. Private raw exports remain under ignored `var/wix-sync/`.
 
-The one-time `wix-published-reconciliation-2026-12-12-v1` migration updates untouched seed records and retains their revisions and addresses. Existing edited records are preserved and logged as `wix.conflict-preserved`. Subsequent CMS edits are never overwritten by this snapshot. No conflicts occurred in the local reconciliation. Deployment must be checked separately against the live service.
+The one-time `wix-published-reconciliation-2026-12-12-v1` migration updates untouched seed records and retains their revisions and addresses. Existing edited records are preserved and logged as `wix.conflict-preserved`. Subsequent CMS edits are never overwritten by this snapshot. No conflicts occurred in the local reconciliation.
+
+## Live deployment
+
+Published successfully to [test.publicsquareea.org](https://test.publicsquareea.org) through Railway, release `b47d469bcfb7b12cf926a7f7c207cefac8975aa3` (GitHub deployment `8502064891`). Live checks completed on **13 December 2026 at 00:08 EAT**. All 51 article/project addresses return 200, all 51 titles and exact author/date lines match the source, and all 58 images return 200 with the expected file sizes. See [live-verification.json](live-verification.json).
+
+Full text matches exactly on 50 pages. The remaining article, “DEI Biopharma, Atiak Sugar and Inspire Africa,” retains one existing capitalization edit: **Finance ministry** rather than Wix's **finance ministry**. Character-by-character review confirms this is the only difference in its 7,173-character normalized text; its Anthony Natif byline and date match exactly. This existing editorial correction was preserved, and the strict verification discrepancy is retained in the report rather than hidden. See [live-text-review.json](live-text-review.json).
+
+The deployed browser check also confirms Herbert Abaho's exact displayed byline and a successfully loaded article image.
 
 ## Verification and limits
 

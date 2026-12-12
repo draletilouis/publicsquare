@@ -1,6 +1,6 @@
 # Structured content migration — 8 December 2026
 
-**Reconciled 12 December 2026:** All 43 published Wix articles and eight projects now have complete source text, titles, dates and exact published bylines in the local CMS. All 51 comparisons pass; 58 media files are stored locally. See [reconciliation results](research/wix-audit-2026-12-12/RESULTS.md) and the [per-publication author checks](research/wix-audit-2026-12-12/author-and-content-checks.csv). The inventory and pending work below describe the earlier 8 December import and are historical.
+**Reconciled 12 December 2026; deployed and verified 13 December:** All 43 published Wix articles and eight projects now have complete source text, titles, dates and exact published bylines in the CMS. All 51 local comparisons pass; 58 media files are stored locally. The [live site](https://test.publicsquareea.org) has all 51 matching titles/bylines/dates and all 58 images; one existing single-letter capitalization edit is preserved. See [reconciliation results](research/wix-audit-2026-12-12/RESULTS.md) and the [per-publication author checks](research/wix-audit-2026-12-12/author-and-content-checks.csv). The inventory and pending work below describe the earlier 8 December import and are historical.
 
 ## Completed local import
 
