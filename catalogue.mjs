@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { effectiveSource } from "./cms-content.mjs";
 
 const formats = new Map(Object.entries({
   "Project": ["air-is-life", "art-and-activism", "kampala-airwatch", "kampala-breathes", "portable-monitors"],
@@ -27,7 +28,8 @@ function escapeHtml(text) {
 export async function libraryMarkup(files, directory, editions = []) {
   const records = await Promise.all(files.map(async file => {
     const key = file.slice(0, -5);
-    const markup = await readFile(new URL(file, directory), "utf8");
+    if(editions.length && key==='videos')return null;
+    const markup = await effectiveSource(key, await readFile(new URL(file, directory), "utf8"));
     const byline = textOnly(markup.match(/<p class="byline">([\s\S]*?)<\/p>/)?.[1] || "");
     const kind = [...formats].find(([, keys]) => keys.includes(key))?.[0] || (byline ? "Article" : "");
     if (!kind || key.endsWith("undoing-uganda-1")) return null;

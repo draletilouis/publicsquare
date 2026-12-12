@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector);
 const form = $("#composer"), fields = form.elements;
 const dialog = $("#preview-dialog"), live = $("#live"), note = $("#message");
 let editions=[], current=null, createId=null, dirty=false, busy=false;
+let csrf = "";
 const label = d => d.type==="article" ? "Article" : "Weekly air bulletin";
 function state(r) {
   if (!r) return "New draft";
@@ -26,6 +27,7 @@ function drawList() {
 function canSwitch(){return !dirty || window.confirm("Discard unsaved changes to this draft?");}
 function updateType() {
   const air=fields.type.value==="bulletin";
+  $("#story-topic").hidden=air;
   $("#form-heading").textContent=current ? label(current.draft) : "New draft";
   $(".type-choice").hidden=!!current;
   $("#body-label").textContent=air?"Bulletin text":"Article text";
@@ -49,11 +51,11 @@ function openEdition(r) {
 }
 function data(){
   const d={};
-  for(const k of ["type","title","author","date","summary","body","source","url","start","end","average"]) d[k]=fields[k].value;
+  for(const k of ["type","title","author","date","topic","summary","body","source","url","start","end","average"]) d[k]=fields[k].value;
   return d;
 }
 async function post(path,payload) {
- const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(payload)});
  const result=await response.json();
  if(!response.ok) throw Object.assign(Error(result.error||"The request failed. Try again."),{field:result.field});return result;
 }
@@ -87,6 +89,6 @@ $("#preview").onclick=()=>run("preview");$("#close-preview").onclick=()=>dialog.
 dialog.addEventListener("close",()=>$("#preview").focus());
 $("#new").onclick=()=>{if(canSwitch()){openEdition(null);fields.title.focus();}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
-(async()=>{openEdition(null);try{const response=await fetch("/api/editorial");if(!response.ok)throw Error();editions=(await response.json()).sort((a,b)=>b.updated.localeCompare(a.updated));drawList();}
+(async()=>{openEdition(null);try{const identity=await (await fetch("/api/admin/session")).json();if(!identity.user){location.href="/admin/";return;}csrf=identity.user.csrf;const response=await fetch("/api/editorial");if(!response.ok)throw Error();editions=(await response.json()).sort((a,b)=>b.updated.localeCompare(a.updated));drawList();}
  catch{say("Could not load saved editions. Refresh to try again.",true);}})();
 

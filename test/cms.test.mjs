@@ -1,0 +1,218 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { resolve, sep } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+
+const directory = await mkdtemp(resolve(tmpdir(), 'psea-test-'));
+process.env.CMS_DATA_DIR = resolve(directory, 'unit');
+const { pageIds, pageDetail, previewSource, savePage, effectiveSource } = await import('../cms-content.mjs');
+const { db } = await import('../cms-db.mjs');
+const { DatabaseSync } = await import('node:sqlite');
+let child;
+after(async () => {
+  if (child && child.exitCode === null) { const exited = new Promise(r => child.once('exit', r)); child.kill(); await exited; }
+  db.close();
+  assert.ok(directory.startsWith(resolve(tmpdir()) + sep + 'psea-test-'));
+  await rm(directory, { recursive: true, force: true });
+});
+const valuesOf = detail => Object.fromEntries(detail.fields.map(f => [f.id, f.value]));
+
+test('all imported pages and the shared layout have valid editable fields', async () => {
+  const ids = await pageIds();
+  assert.ok(ids.length >= 81);
+  for (const id of ids) {
+    const page = await pageDetail(id);
+    const preview = await previewSource(id, valuesOf(page));
+    assert.ok(preview.includes('<'), id);
+    assert.equal(new Set(page.fields.map(f => f.id)).size, page.fields.length, id);
+  }
+});
+
+test('drafts, publishing, conflicts, revisions, unpublishing and template drift', async () => {
+  const original = await readFile(new URL('../content/about.html', import.meta.url), 'utf8');
+  const page = await pageDetail('about');
+  const heading = page.fields.find(f => f.kind === 'text' && f.value === 'About Public Square');
+  assert.ok(heading);
+  const values = valuesOf(page); values[heading.id] = 'A new organisation heading';
+  const draft = await savePage('about', { action: 'save', sourceHash: page.sourceHash, version: 0, values }, 'test@example.test');
+  assert.equal(await effectiveSource('about', original), original);
+  await assert.rejects(savePage('about', { action: 'publish', sourceHash: page.sourceHash, version: 0, values }, 'test'), { status: 409 });
+  const live = await savePage('about', { action: 'publish', sourceHash: page.sourceHash, version: draft.version, values }, 'test');
+  assert.match(await effectiveSource('about', original), /A new organisation heading/);
+  assert.equal(await effectiveSource('about', original + '\n<!-- changed -->'), original + '\n<!-- changed -->');
+  values[heading.id] = '<script>alert("injected")</script>';
+  const preview = await previewSource('about', values);
+  assert.ok(preview.includes('&lt;script&gt;'));
+  assert.ok(!preview.includes('<script>alert'));
+  const restored = await savePage('about', { action: 'restore', sourceHash: page.sourceHash, version: live.version, revisionId: draft.revisions[0].id }, 'test');
+  assert.ok(restored.revisions.some(r => r.action === 'restore'));
+  await savePage('about', { action: 'unpublish', sourceHash: page.sourceHash, version: restored.version, values: valuesOf(restored) }, 'test');
+  assert.equal(await effectiveSource('about', original), original);
+});
+
+test('script destinations and template injection are rejected', async () => {
+  const page = await pageDetail('about'), values = valuesOf(page);
+  const link = page.fields.find(f => f.kind === 'href');
+  values[link.id] = 'javascript:alert(1)';
+  await assert.rejects(previewSource('about', values), /Invalid link/);
+  values[link.id] = '{{page:not-a-real-page}}';
+  await assert.rejects(savePage('about', { action: 'save', version: page.version, sourceHash: page.sourceHash, values }, 'test'), /valid web address/);
+});
+
+test('backup creates a readable SQLite snapshot and manifest', async () => {
+  await mkdir(resolve(process.env.CMS_DATA_DIR, 'map-migration'), { recursive: true });
+  await writeFile(resolve(process.env.CMS_DATA_DIR, 'map-migration', 'test-original.csv'), 'Latitude,Longitude,PM2.5\n0,32,10\n');
+  const destination = resolve(directory, 'backups');
+  const result = spawnSync(process.execPath, ['scripts/backup.mjs', destination], {
+    cwd: resolve(import.meta.dirname, '..'), env: process.env, encoding: 'utf8'
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const path = result.stdout.trim().replace('Backup written to ', '');
+  assert.ok(path.startsWith(destination + sep));
+  const snapshot = new DatabaseSync(resolve(path, 'cms.sqlite'), { readOnly: true });
+  assert.ok(snapshot.prepare('SELECT count(*) AS count FROM page_revisions').get().count >= 4);
+  snapshot.close();
+  const manifest = JSON.parse(await readFile(resolve(path, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.database, 'cms.sqlite');
+  assert.ok(manifest.directories.includes('map-migration'));
+  assert.equal(await readFile(resolve(path, 'map-migration', 'test-original.csv'), 'utf8'), 'Latitude,Longitude,PM2.5\n0,32,10\n');
+});
+
+test('HTTP admin workflow protects private APIs and publishes real pages', async () => {
+  const portServer = createServer();
+  await new Promise(r => portServer.listen(0, '127.0.0.1', r));
+  const port = portServer.address().port;
+  await new Promise(r => portServer.close(r));
+  const base = 'http://127.0.0.1:' + port;
+  const mapDirectory=resolve(directory,'http','air-map');
+  await mkdir(mapDirectory,{recursive:true});
+  await writeFile(resolve(mapDirectory,'published.json'),JSON.stringify({schema:1,collections:[{file:'sample.csv',contributor:'A public contributor',readings:[[0,32,10,'=test']]}]}));
+  async function startServer() {
+  child = spawn(process.execPath, ['server.mjs'], {
+    cwd: resolve(import.meta.dirname, '..'),
+    env: { ...process.env, NODE_ENV: 'development', PUBLIC_ORIGIN: '', PORT: String(port), CMS_DATA_DIR: resolve(directory, 'http'), ADMIN_SETUP_TOKEN: 'test-only-bootstrap-token' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let output = '';
+  await new Promise((resolveReady, reject) => {
+    const timeout = setTimeout(() => reject(Error('Server startup timed out: ' + output)), 15000);
+    child.stdout.on('data', chunk => { output += chunk; if (output.includes('is open at')) { clearTimeout(timeout); resolveReady(); } });
+    child.stderr.on('data', chunk => { output += chunk; });
+    child.once('exit', code => { clearTimeout(timeout); reject(Error('Server exited: ' + code + ' ' + output)); });
+  });
+  }
+  await startServer();
+  let cookie = '', csrf = '';
+  async function request(path, body, withCsrf = true) {
+    const headers = { Cookie: cookie, Origin: base };
+    if (body !== undefined) { headers['Content-Type'] = 'application/json'; if (withCsrf) headers['X-CSRF-Token'] = csrf; }
+    const res = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'manual' });
+    if (res.headers.get('set-cookie')) cookie = res.headers.get('set-cookie').split(';')[0];
+    const text = await res.text();
+    let data; try { data = JSON.parse(text); } catch { data = text; }
+    return { status: res.status, data, headers: res.headers };
+  }
+  assert.equal((await request('/healthz')).status, 200);
+  const mapData=await request('/api/air-map');assert.equal(mapData.status,200);assert.equal(mapData.data.collections[0].readings[0][0],0);
+  assert.equal((await request('/api/air-map',{})).status,405);
+  const download=await request('/api/air-map/download/sample.csv');assert.equal(download.status,200);assert.ok(download.data.includes("'=test"));
+  assert.equal((await request('/api/air-map/download/missing.csv')).status,404);
+  const conditional=await fetch(base+'/api/air-map',{headers:{'If-None-Match':mapData.headers.get('etag')}});assert.equal(conditional.status,304);
+  const savedMap=await readFile(resolve(mapDirectory,'published.json'),'utf8');
+  await writeFile(resolve(mapDirectory,'published.json'),'invalid dataset');
+  const preserved=await request('/api/air-map');assert.equal(preserved.status,200,'database publications are independent of the old bootstrap file');
+  await writeFile(resolve(mapDirectory,'published.json'),savedMap);
+  assert.equal((await request('/api/air-map')).status,200);
+  assert.equal((await request('/api/admin/pages')).status, 401);
+  assert.equal((await request('/api/editorial')).status, 401);
+  assert.equal((await request('/editor/')).status, 303);
+  assert.equal((await request('/api/admin/setup', { email: 'owner@example.test', password: 'a-long-test-password', token: 'wrong' })).status, 403);
+  const owner = await request('/api/admin/setup', { email: 'owner@example.test', password: 'a-long-test-password', token: 'test-only-bootstrap-token' });
+  assert.equal(owner.status, 200); csrf = owner.data.csrf;
+  assert.match(owner.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
+  assert.equal((await request('/api/admin/pages')).status, 200);
+  assert.equal((await request('/api/admin/air/contributors',{name:'CSRF check'},false)).status,403);
+  const contributorResult=await request('/api/admin/air/contributors',{name:'Reusable monitor contributor'});assert.equal(contributorResult.status,200);
+  const contributorId=contributorResult.data.savedId;
+  const airDraft=await request('/api/admin/air/draft',{mode:'new',title:'Private collection',contributorId,units:'ug/m3',base64:Buffer.from('Latitude,Longitude,PM2.5\n0.3,32.5,17\n300,32.5,20\n').toString('base64'),filename:'test.csv'});
+  assert.equal(airDraft.status,200);assert.equal(airDraft.data.draft.report.rejected,1);
+  const airId=airDraft.data.id,previewId=airDraft.data.draft.id;
+  assert.ok(!(await request('/api/air-map')).data.collections.some(c=>c.title==='Private collection'));
+  assert.ok((await request('/api/admin/air/preview/'+previewId)).data.preview);
+  assert.equal((await request('/api/admin/air/action',{id:airId,version:airDraft.data.version,action:'publish',reviewed:false})).status,400);
+  assert.equal((await request('/api/admin/air/action',{id:airId,version:airDraft.data.version,action:'publish',reviewed:true})).status,200);
+  assert.ok((await request('/api/air-map')).data.collections.some(c=>c.title==='Private collection'));
+  assert.equal((await request('/api/admin/logout', {}, false)).status, 403);
+  const page = (await request('/api/admin/pages/about')).data;
+  const values = valuesOf(page);
+  const heading = page.fields.find(f => f.value === 'About Public Square');
+  values[heading.id] = 'Published by the admin';
+  const draft = await request('/api/admin/pages/about', { action: 'save', version: page.version, sourceHash: page.sourceHash, values });
+  assert.equal(draft.status, 200);
+  assert.ok(!(await request('/pages/about.html')).data.includes('Published by the admin'));
+  const preview = await request('/api/admin/pages/about/preview', { values });
+  assert.equal(preview.status, 200); assert.ok(preview.data.html.includes('Published by the admin'));
+  assert.equal((await request('/api/admin/pages/about', { action: 'publish', version: draft.data.version, sourceHash: page.sourceHash, values })).status, 200);
+  assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
+  assert.equal((await request('/api/admin/media', { name: 'bad.html', content: Buffer.from('<html>bad</html>').toString('base64') })).status, 400);
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZWQAAAAASUVORK5CYII=';
+  const upload = await request('/api/admin/media', { name: 'sample.png', content: png });
+  assert.equal(upload.status, 201);
+  assert.equal(upload.data.mime,'image/png');assert.equal(upload.data.bytes,Buffer.from(png,'base64').length);
+  const author=await request('/api/admin/content',{action:'publish',draft:{kind:'author',slug:'author-upload-test',title:'Uploaded portrait author',cover:upload.data.url}});
+  assert.equal(author.status,200);
+  assert.equal((await request(upload.data.url)).headers.get('content-type'), 'image/png');
+  const publication = await request('/api/admin/content', { action: 'publish', draft: { kind: 'article', slug:'cms-integration-article', title: 'CMS integration article', authorId: author.data.id, cover:upload.data.url, date: '2026-12-08', summary: 'An isolated integration test.', bodyHtml: '<p>Article body.</p><figure><img src="'+upload.data.url+'" alt="Uploaded image"></figure>' } });
+  assert.equal(publication.status, 200);
+  const articleHtml=(await request('/pages/cms-integration-article.html')).data;
+  assert.ok(articleHtml.includes('Uploaded portrait author'));assert.ok(articleHtml.includes(upload.data.url));
+  assert.equal((await request('/api/admin/content')).data.find(r=>r.id===publication.data.id).authorId,author.data.id);
+  assert.equal((await request('/pages/' + publication.data.slug + '.html')).status, 200);
+  const renamed=await request('/api/admin/content',{id:publication.data.id,version:publication.data.version,action:'publish',draft:{...publication.data.draft,slug:'cms-integration-article-renamed'}});
+  assert.equal(renamed.status,200);
+  const oldAddress=await request('/pages/cms-integration-article.html');
+  assert.equal(oldAddress.status,301);assert.equal(oldAddress.headers.get('location'),'/pages/cms-integration-article-renamed.html');
+  assert.equal((await request('/post/cms-integration-article')).status,301);
+  assert.equal((await request('/admin/content/')).status,200);
+  assert.ok((await request('/api/admin/media')).data.some(item=>item.bundled),'the media picker includes imported files');
+  assert.equal((await request('/api/admin/logout', {})).status, 200);
+  assert.equal((await request('/api/admin/pages')).status, 401);
+  assert.equal((await request('/api/admin/air/preview/'+previewId)).status,401,'draft preview requires authentication');
+  assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
+  const login = await request('/api/admin/login', { email: 'owner@example.test', password: 'a-long-test-password' });
+  assert.equal(login.status, 200); csrf = login.data.csrf;
+  assert.equal((await request('/api/admin/setup', { email: 'another@example.test', password: 'a-long-test-password', token: 'test-only-bootstrap-token' })).status, 403);
+  assert.ok((await request('/api/admin/activity')).data.some(item => item.action === 'page.publish'));
+  const site=(await request('/api/admin/site/site')).data;
+  const siteValue={...site.draft,name:'Managed organisation',description:'A managed footer'};
+  const sitePreview=await request('/api/admin/site-preview',{key:'site',value:siteValue});assert.equal(sitePreview.status,200);assert.ok(sitePreview.data.html.includes('Managed organisation'));
+  assert.ok(!(await request('/')).data.includes('Managed organisation'),'preview does not publish settings');
+  assert.equal((await request('/api/admin/site/site',{action:'publish',version:site.version,value:siteValue})).status,200);
+  assert.ok((await request('/')).data.includes('A managed footer'));
+  const seo=(await request('/api/admin/site/seo')).data;
+  assert.equal((await request('/api/admin/site/seo',{action:'publish',version:seo.version,value:{...seo.draft,pages:[{path:'/pages/about.html',noindex:true}],redirects:[{from:'/old-contact',to:'/pages/contact.html'}]}})).status,200);
+  assert.equal((await request('/old-contact')).status,301);const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.ok(!sitemap.data.includes('/pages/about.html'));
+  assert.equal((await request('/api/inquiries',{name:'Inbox test',email:'sender@example.test',message:'An isolated contact enquiry.'})).status,201);
+  const enquiries=(await request('/api/admin/enquiries')).data;assert.equal(enquiries.length,1);
+  assert.equal((await request('/api/admin/enquiries',{id:enquiries[0].id,version:0,status:'handled',assignee:'owner',note:'Reviewed'})).status,200);
+  const invitation=await request('/api/admin/users',{action:'invite',email:'editor@example.test',role:'editor'});assert.equal(invitation.status,200);
+  assert.equal((await request('/api/admin/accept-access',{token:invitation.data.token,password:'a-long-editor-password'})).status,200);
+  assert.equal((await request('/api/admin/accept-access',{token:invitation.data.token,password:'a-long-editor-password'})).status,400);
+  const editorLogin=await request('/api/admin/login',{email:'editor@example.test',password:'a-long-editor-password'});csrf=editorLogin.data.csrf;
+  assert.equal((await request('/api/admin/session')).data.user.role,'editor');
+  assert.equal((await request('/api/admin/users')).status,403);assert.equal((await request('/api/admin/enquiries')).status,403);
+  assert.equal((await request('/api/admin/site/site',{action:'publish',version:site.version+1,value:siteValue})).status,403);
+  const editorDraft=await request('/api/admin/content',{action:'save',draft:{kind:'article',slug:'editor-review-test',title:'Editor draft',summary:'A draft for review',author:'Editor',date:'2026-12-11',bodyHtml:'<p>Draft body</p>'}});assert.equal(editorDraft.status,200);
+  assert.equal((await request('/api/admin/content',{action:'publish',id:editorDraft.data.id,version:editorDraft.data.version,draft:editorDraft.data.draft})).status,403);
+  assert.equal((await request('/api/admin/tasks',{id:editorDraft.data.id,version:editorDraft.data.version,kind:'review'})).status,200);
+  const ownerLogin=await request('/api/admin/login',{email:'owner@example.test',password:'a-long-test-password'});csrf=ownerLogin.data.csrf;
+  const stopped = new Promise(r => child.once('exit', r)); child.kill(); await stopped;
+  await startServer();
+  assert.equal((await request('/api/admin/pages')).status, 200, 'the session survives restart');
+  assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
+  assert.equal((await request(upload.data.url)).status, 200, 'uploaded files survive restart');
+  assert.ok((await request('/api/air-map')).data.collections.some(c=>c.title==='Private collection'),'published map data survives restart');
+});

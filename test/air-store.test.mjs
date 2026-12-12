@@ -1,0 +1,51 @@
+import {test,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,mkdir,writeFile,readFile} from 'node:fs/promises';
+import {resolve,sep} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {DatabaseSync} from 'node:sqlite';
+const dir=await mkdtemp(resolve(tmpdir(),'psea-air-store-test-'));process.env.CMS_DATA_DIR=dir;
+await mkdir(resolve(dir,'air-map'));
+await writeFile(resolve(dir,'air-map','published.json'),JSON.stringify({schema:1,quality:{invalidCoordinates:2},collections:[{file:'seed.csv',contributor:'Seed contributor',readings:[[0,32,5,'']]}]}));
+const {airLibrary,saveContributor,saveAirDraft,airAction,publicAirData,parseAirCsv,airDetail}=await import('../air-store.mjs');
+const {db}=await import('../cms-db.mjs');
+after(async()=>{db.close();assert.ok(dir.startsWith(resolve(tmpdir())+sep+'psea-air-store-test-'));await rm(dir,{recursive:true,force:true});});
+test('CSV review supports mapped headers, blanks, invalid rows, duplicates and high measurements',()=>{
+ const {readings,report}=parseAirCsv('north,east,dust,recorded\n0,32,10,a\n0,32,10,a\n0.3,32,700,b\n300,32,10,c\n,,,\n',{lat:'north',lng:'east',pm:'dust',time:'recorded'});
+ assert.equal(readings.length,3);assert.equal(report.rejected,1);assert.equal(report.empty,1);assert.equal(report.duplicates,1);assert.equal(report.over500,1);assert.equal(report.missingTime,0);
+ assert.throws(()=>parseAirCsv('x,y\n1,2\n'),/Columns not recognized/);
+});
+test('contributor reuse, draft isolation, append overlaps, replacement, conflicts and rollback',async()=>{
+ const initial=await airLibrary();assert.equal(initial.collections.length,1);assert.equal((await publicAirData()).collections[0].readings[0][0],0);
+ const created=await saveContributor({name:'Reusable contributor'},'test'),contributorId=created.savedId;
+ const input={mode:'new',title:'First session',contributorId,units:'ug/m3',filename:'input.csv',content:'Latitude,Longitude,PM2.5,Timestamp\n0.3,32.5,12,2026-12-08T10:00:00\n'};
+ let first=await saveAirDraft(input,'test');const original=first.draft.id;
+ assert.equal((await publicAirData()).collections.length,1);
+ assert.ok((await publicAirData(original)).collections.some(c=>c.title==='First session'));
+ await assert.rejects(airAction({id:first.id,version:first.version,action:'publish'},'test'),/Confirm/);
+ first=await airAction({id:first.id,version:first.version,action:'publish',reviewed:true},'test');
+ await assert.rejects(saveAirDraft({...input,id:first.id,version:0,mode:'replace'},'test'),{status:409});
+ first=await saveAirDraft({...input,id:first.id,version:first.version,mode:'append'},'test');assert.equal(first.draft.report.overlap,1);assert.equal(first.draft.report.total,2);
+ assert.equal((await publicAirData()).collections.find(c=>c.title==='First session').readings.length,1);
+ first=await airAction({id:first.id,version:first.version,action:'publish',reviewed:true},'test');
+ assert.equal((await publicAirData()).collections.find(c=>c.title==='First session').readings.length,2);
+ const originalBytes=Buffer.from('\ufeff'+input.content);
+ let second=await saveAirDraft({...input,title:'Second session',content:undefined,base64:originalBytes.toString('base64')},'test');await airAction({id:second.id,version:second.version,action:'publish',reviewed:true},'test');
+ assert.deepEqual(await readFile(resolve(dir,'air-map','originals',second.draft.metadata.originals[0].id)),originalBytes,'original upload bytes including BOM remain unchanged');
+ const profile=(await airLibrary()).contributors.find(c=>c.id===contributorId);await saveContributor({...profile,name:'Updated attribution'},'test');
+ assert.equal((await publicAirData()).collections.filter(c=>c.contributor==='Updated attribution').length,2);
+ first=await saveAirDraft({...input,id:first.id,version:first.version,mode:'replace',content:'Latitude,Longitude,PM2.5\n0.5,32.5,30\n'},'test');
+ first=await airAction({id:first.id,version:first.version,action:'restore',revisionId:original},'test');
+ assert.equal(first.draft.report.accepted,1);assert.equal((await publicAirData()).collections.find(c=>c.title==='First session').readings.length,2,'restore does not change published data');
+ first=await airAction({id:first.id,version:first.version,action:'publish',reviewed:true},'test');assert.equal((await publicAirData()).collections.find(c=>c.title==='First session').readings.length,1);
+ await airAction({id:first.id,version:first.version,action:'unpublish'},'test');assert.ok(!(await publicAirData()).collections.some(c=>c.title==='First session'));
+ const detail=await airDetail(first.id);assert.ok(detail.history.length>=4);
+ const raw=detail.history.find(h=>h.metadata.originals?.length)?.metadata.originals[0];assert.equal(await readFile(resolve(dir,'air-map','originals',raw.id),'utf8'),input.content);
+});
+test('backups preserve dataset revisions and immutable uploaded originals',async()=>{
+ const result=spawnSync(process.execPath,['scripts/backup.mjs',resolve(dir,'backups')],{cwd:resolve(import.meta.dirname,'..'),env:process.env,encoding:'utf8'});assert.equal(result.status,0,result.stderr);
+ const path=result.stdout.trim().replace('Backup written to ','');const snapshot=new DatabaseSync(resolve(path,'cms.sqlite'),{readOnly:true});
+ let stored;try{assert.ok(snapshot.prepare('SELECT count(*) AS count FROM air_revisions').get().count>=4);stored=snapshot.prepare("SELECT metadata FROM air_revisions WHERE actor='test' LIMIT 1").get();}finally{snapshot.close();}
+ const original=JSON.parse(stored.metadata).originals[0];assert.ok((await readFile(resolve(path,'air-map','originals',original.id),'utf8')).includes('Latitude,Longitude,PM2.5'));
+});

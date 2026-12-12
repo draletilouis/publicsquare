@@ -52,3 +52,5 @@ button:hover { border-color: var(--violet-9); }
   .legend summary { min-height: 40px; }
   .leaflet-bottom.leaflet-left .legend { margin-bottom:48px; }
 }
+
+#dataQuality{margin-top:12px;padding:12px;border-left:3px solid var(--violet-9);background:var(--mauve-2)}#tileStatus:empty{display:none}#tileStatus{margin-top:10px}#downloads{width:min(650px,94vw);max-height:85dvh;overflow:auto;border:1px solid var(--mauve-6);border-radius:8px;padding:24px;background:var(--mauve-1);color:inherit}#downloads::backdrop{background:#0008}#downloads header{display:flex;justify-content:space-between;align-items:center;gap:20px}#downloads h2{font:600 20px Georgia,serif}#downloads p{font-size:14px;line-height:1.5}#downloads li{padding:8px 0;font-size:14px}#downloads a{color:var(--violet-11)}

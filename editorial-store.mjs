@@ -1,20 +1,22 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import { topics } from "./article-topics.mjs";
+import { db, transaction, audit } from "./cms-db.mjs";
 
-const directory = new URL("./var/", import.meta.url);
-const database = new URL("editorial.json", directory);
 let pending = Promise.resolve();
 export function problem(message, status = 400) {
   return Object.assign(new Error(message), { status });
 }
 export async function records() {
-  try { return JSON.parse(await readFile(database, "utf8")); }
-  catch (error) { if (error.code === "ENOENT") return []; throw error; }
+  return db.prepare("SELECT record FROM editorial_records").all().map(row=>JSON.parse(row.record));
 }
 const fields = {title: 240, author: 160, summary: 700, body: 60000, date: 10, start: 10, end: 10, average: 12, source: 200, url: 2000};
 export function clean(input, publish = false) {
   if (!input || !["article","bulletin"].includes(input.type)) throw problem("Choose an article or a weekly air bulletin.");
   const data = {type: input.type};
+  if (data.type === "article" && input.topic) {
+    if (!topics.has(input.topic)) throw problem("Choose an article topic from the list.");
+    data.topic = input.topic;
+  }
   for (const [key,limit] of Object.entries(fields)) {
     const value = input[key] ?? "";
     if (typeof value !== "string" || value.length > limit) throw problem("Check the length of the " + key + " field.");
@@ -64,10 +66,10 @@ export function save(input) {
       record.live = {...draft};
       record.published = record.updated;
     }
-    await mkdir(directory,{recursive:true});
-    const temporary = new URL("editorial-" + randomUUID() + ".tmp",directory);
-    await writeFile(temporary, JSON.stringify(all,null,2),{flag:"wx"});
-    await rename(temporary,database);
+    transaction(()=>{
+      db.prepare("INSERT INTO editorial_records(id,record) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record").run(record.id,JSON.stringify(record));
+      audit(input.actor || "system","publication."+input.action,record.id);
+    });
     return record;
   });
   pending = operation.catch(()=>{});

@@ -1,3 +1,6 @@
+import {liveSite} from './site-manager.mjs';
+import {queueEnquiryMail,runOperations,recoverStaleMail} from './admin-operations.mjs';
+import {htmlEscape} from './rich-text.mjs';
 import { handleEditor } from "./editorial-routes.mjs";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
@@ -6,6 +9,15 @@ import { extname } from "node:path";
 import { gzip } from "node:zlib";
 import { promisify } from "node:util";
 import { loadTemplates, project } from "./render.mjs";
+import { handleAdmin, serveUpload } from "./admin-routes.mjs";
+import { needsSetup, setupToken } from "./admin-auth.mjs";
+import { publicOrigin, production, originFor } from "./http-utils.mjs";
+import { dataDirectory } from "./cms-db.mjs";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { contentRecords, ensureContent } from './content-store.mjs';
+import { db } from './cms-db.mjs';
+import { handleAirMap } from './air-map-data.mjs';
 
 const port = Number(process.env.PORT || 4173);
 const types = {
@@ -14,7 +26,7 @@ const types = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
   ".webp": "image/webp", ".pdf": "application/pdf",
 };
-const inbox = new URL("var/inquiries/", project);
+const inbox = pathToFileURL(resolve(dataDirectory, "inquiries") + "/");
 const compress = promisify(gzip);
 
 async function saveInquiry(request, response) {
@@ -22,7 +34,7 @@ async function saveInquiry(request, response) {
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify({ message }));
   };
-  if (request.headers.origin !== "http://" + request.headers.host) return reply(403, "Open the local contact page and try again.");
+  if (request.headers.origin !== originFor(request)) return reply(403, "Open the contact page and try again.");
   if (request.headers["content-type"] !== "application/json") return reply(415, "Send the form as JSON.");
   const chunks = [];
   let bytes = 0;
@@ -44,7 +56,8 @@ async function saveInquiry(request, response) {
   await writeFile(new URL(randomUUID() + ".json", inbox), JSON.stringify({
     receivedAt: new Date().toISOString(), name, email, message
   }, null, 2), { flag: "wx" });
-  return reply(201, "Your enquiry was saved to this project’s local inbox.");
+  queueEnquiryMail({name,email,message});
+  return reply(201, "Your enquiry has been received by Public Square EA.");
 }
 
 const server = createServer(async (request, response) => {
@@ -52,11 +65,32 @@ const server = createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
   try {
     const host = request.headers.host;
-    if (!["127.0.0.1:" + port, "localhost:" + port].includes(host)) {
+    const allowedHosts = publicOrigin ? [new URL(publicOrigin).host] : ["127.0.0.1:" + port, "localhost:" + port];
+    const route = new URL(request.url, "http://localhost").pathname;
+    if (route === "/healthz" && ["GET","HEAD"].includes(request.method)) {
+      response.writeHead(200,{"Content-Type":"text/plain"}).end(request.method === "HEAD" ? undefined : "ok"); return;
+    }
+    if (!allowedHosts.includes(host)) {
       response.writeHead(403).end();
       return;
     }
-    const route = new URL(request.url, "http://" + host).pathname;
+    if(route==='/api/map-settings'&&request.method==='GET'){response.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(liveSite('map')||{}));return;}
+    const redirectRule=liveSite('seo')?.redirects?.find(r=>r.from===route);if(redirectRule&&['GET','HEAD'].includes(request.method)){response.writeHead(301,{Location:redirectRule.to}).end();return;}
+    if(route==='/robots.txt'&&['GET','HEAD'].includes(request.method)){const body='User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/admin/\nSitemap: '+originFor(request)+'/sitemap.xml\n';response.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'}).end(request.method==='HEAD'?undefined:body);return;}
+    if(route==='/sitemap.xml'&&['GET','HEAD'].includes(request.method)){const templates=await loadTemplates(),origin=originFor(request),seo=liveSite('seo');const urls=templates.files.map(f=>f==='index.html'?'/':'/pages/'+f).filter(path=>!seo?.pages?.find(p=>p.path===path)?.noindex);const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+htmlEscape(origin+path)+'</loc></url>').join('')+'</urlset>';response.writeHead(200,{'Content-Type':'application/xml'}).end(request.method==='HEAD'?undefined:xml);return;}
+    if (await handleAdmin(route, request, response)) return;
+    if (await serveUpload(route, request, response)) return;
+    if (await handleAirMap(route, request, response)) return;
+    if(['GET','HEAD'].includes(request.method)) {
+      const staticAliases={'/blog':'articles','/projects':'projects','/videos':'videos','/reports-and-briefs':'reports','/bulletins':'bulletins','/our-team':'team','/about-public-square':'about','/contact':'contact','/air-quality-map':'air-quality-map'};
+      const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+))$/);
+      const slug=oldSlug?.[1] || oldSlug?.[2];
+      const items=await contentRecords();
+      const redirect=slug && db.prepare('SELECT content_id FROM content_redirects WHERE slug = ?').get(slug);
+      const item=items.find(r=>r.live && (r.id===redirect?.content_id || r.sourceKey===slug || r.slug===slug));
+      const target=staticAliases[route] || (item && (route.startsWith('/post/') || item.slug!==slug) ? item.slug : null);
+      if(target){response.writeHead(301,{Location:'/pages/'+target+'.html'+new URL(request.url,'http://localhost').search}).end();return;}
+    }
     if (await handleEditor(route, request, response)) return;
     if (request.method === "POST" && route === "/api/inquiries") {
       await saveInquiry(request, response);
@@ -95,8 +129,16 @@ const server = createServer(async (request, response) => {
     if (error.code === "ENOENT") response.writeHead(404).end("Page not found");
     else {
       console.error(error.message);
-      response.writeHead(500).end("The local server could not complete this request.");
+      response.writeHead(500).end("The server could not complete this request.");
     }
   }
 });
-server.listen(port, "127.0.0.1", () => console.log("Public Square EA is open at http://127.0.0.1:" + port));
+await ensureContent();
+const operationsTimer=setInterval(()=>runOperations().catch(e=>console.error('Background operations:',e.message)),30000);operationsTimer.unref();
+recoverStaleMail();
+runOperations().catch(e=>console.error('Background operations:',e.message));
+server.listen(port, production ? "0.0.0.0" : "127.0.0.1", () => {
+  const origin = publicOrigin || "http://127.0.0.1:" + port;
+  console.log("Public Square EA is open at " + origin);
+  if (needsSetup()) console.log("Create the first administrator using this one-time setup link: " + origin + "/admin/?setup=" + encodeURIComponent(setupToken));
+});

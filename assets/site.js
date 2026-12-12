@@ -19,13 +19,27 @@ document.addEventListener("keydown", event => {
   }
 });
 
-const pagination = document.querySelector(".feed-pages");
-if (["127.0.0.1","localhost"].includes(location.hostname) && window.top === window) {
+
+if (window.top === window) {
   const desk = document.createElement("a");
-  desk.href = "/editor/";
-  desk.textContent = "Editorial desk";
-  document.querySelector(".foot-grid > div:last-child")?.append(desk);
+  desk.href = "/admin/";
+  desk.textContent = "Site admin";
+  document.querySelector("[data-editorial-links]")?.append(desk);
 }
+const shareButton = document.querySelector("[data-share]");
+if (shareButton) shareButton.addEventListener("click", async () => {
+  const status = shareButton.parentElement.querySelector("[role=status]");
+  const url = location.href;
+  try {
+    if (navigator.share) await navigator.share({ title: document.title, url });
+    else {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Link copied";
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") status.textContent = url;
+  }
+});
 const library = document.querySelector("#library-search");
 if (library) {
   const query = library.elements.q;
@@ -76,7 +90,7 @@ if (library) {
   if (location.hash === "#find") query.focus();
 }
 const inquiry = document.querySelector(".inquiry");
-if (inquiry && location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+if (inquiry && ["http:","https:"].includes(location.protocol)) {
   inquiry.hidden = false;
   inquiry.addEventListener("submit", async event => {
     event.preventDefault();
@@ -100,27 +114,72 @@ if (inquiry && location.protocol === "http:" && ["localhost", "127.0.0.1"].inclu
     }
   });
 }
-if (pagination) {
-  const items = [...document.querySelectorAll(".feed-item")];
-  const pageSize = 6;
-  const count = Math.ceil(items.length / pageSize);
+const archive = document.querySelector("#archive-search");
+if (archive) {
+  const query = archive.elements.q;
+  const topic = archive.elements.topic;
+  const count = document.querySelector("#story-count");
+  const pagination = document.querySelector(".feed-pages");
   const previous = pagination.querySelector('[data-move="-1"]');
   const next = pagination.querySelector('[data-move="1"]');
-  let page = 0;
+  const configuredPageSize = Number(archive.dataset.pageSize);
+  const pageSize = Number.isInteger(configuredPageSize) && configuredPageSize >= 1 && configuredPageSize <= 100 ? configuredPageSize : 6;
+  let page = 1;
 
-  function displayPage() {
-    items.forEach((item, i) => { item.hidden = Math.floor(i / pageSize) !== page; });
-    pagination.querySelector("span").textContent = "Page " + (page + 1) + " of " + count;
-    previous.disabled = page === 0;
-    next.disabled = page === count - 1;
+  const normalise = value => value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/['’‘]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const records = [...document.querySelectorAll(".pub-feed .feed-item")].map(item => ({
+    item, topic:item.dataset.topic,
+    text:normalise(item.querySelector("h2").textContent + " " + item.querySelector(".archive-author").textContent + " " + (item.dataset.tags||"") + " " + (item.dataset.topic||""))
+  }));
+
+  function display(updateUrl) {
+    const terms = normalise(query.value).split(/\s+/).filter(Boolean);
+    const matches = records.filter(r => (!topic.value || r.topic === topic.value) && terms.every(term => r.text.includes(term)));
+    const pages = Math.ceil(matches.length / pageSize);
+    page = Math.max(1, Math.min(page, pages));
+    const start = (page - 1) * pageSize;
+    const visible = new Set(matches.slice(start, start + pageSize));
+    for (const record of records) record.item.hidden = !visible.has(record);
+    count.textContent = matches.length ? matches.length + (matches.length === 1 ? " story" : " stories") : archive.dataset.emptyText || "No matching stories";
+    archive.querySelector('[type="reset"]').disabled = !query.value && !topic.value;
+    pagination.hidden = pages < 2;
+    pagination.querySelector("span").textContent = "Page " + page + " of " + Math.max(pages, 1);
+    previous.disabled = page <= 1;
+    next.disabled = page >= pages;
+    if (updateUrl && location.protocol !== "file:") {
+      const url = new URL(location.href);
+      for (const [key,value] of [["q", query.value.trim()],["topic", topic.value],["page", page > 1 ? page : ""]]) {
+        if (value) url.searchParams.set(key,value); else url.searchParams.delete(key);
+      }
+      history.replaceState(null, "", url);
+    }
   }
-  pagination.addEventListener("click", event => {
-    const button = event.target.closest("[data-move]");
-    if (!button || button.disabled) return;
-    page = Math.max(0, Math.min(count - 1, page + Number(button.dataset.move)));
-    displayPage();
-    items[page * pageSize].querySelector("h2 a").focus({ preventScroll: true });
-    items[page * pageSize].scrollIntoView({ block: "start" });
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    query.value = params.get("q") || "";
+    topic.value = params.get("topic") || "";
+    if (topic.selectedIndex < 0) topic.value = "";
+    const requested = Number(params.get("page"));
+    page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
+    display(false);
+  }
+  function filter() { page = 1; display(true); }
+  query.addEventListener("input", filter);
+  topic.addEventListener("change", filter);
+  archive.addEventListener("submit", e => { e.preventDefault(); filter(); });
+  archive.addEventListener("reset", e => {
+    e.preventDefault(); query.value = ""; topic.value = ""; filter(); query.focus();
   });
-  displayPage();
+  pagination.addEventListener("click", e => {
+    const button = e.target.closest("[data-move]");
+    if (!button || button.disabled) return;
+    page += Number(button.dataset.move);
+    display(true);
+    const first = document.querySelector(".feed-item:not([hidden]) h2 a");
+    first.focus({preventScroll:true});
+    first.closest("article").scrollIntoView({block:"start"});
+  });
+  restore();
+  archive.hidden = false;
+  window.addEventListener("popstate", restore);
 }
