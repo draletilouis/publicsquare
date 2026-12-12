@@ -34,6 +34,8 @@ Check `/api/air-map` returns 200 and the public map loads, then verify the map d
 
 The requested primary domain is `https://publicsquareea.org`. In Railway service Networking it is attached to port 8080. Namecheap BasicDNS uses an apex ALIAS (`@`) to `5wno809l.up.railway.app` and the `_railway-verify` TXT value supplied by Railway. Preserve mail records and the existing test-domain records.
 
+Cutover completed 13 December 2026: valid HTTPS; `PUBLIC_ORIGIN=https://publicsquareea.org`; `REDIRECT_HOSTS=test.publicsquareea.org`. The homepage, articles, admin, sitemap and robots routes return 200. The old test domain returns 301 to the same primary-domain path and query. All 51 publication titles/bylines/dates and all 58 images were verified on the new origin; the previously reviewed single-letter capitalization edit is preserved.
+
 After Railway validates ownership and issues a valid HTTPS certificate, set `PUBLIC_ORIGIN=https://publicsquareea.org` and `REDIRECT_HOSTS=test.publicsquareea.org`, then deploy the variable changes. The application redirects GET/HEAD requests from explicitly listed old hosts to the primary origin, preserving path and query. Other hosts and writes to old hosts remain blocked. Check articles, sitemap/canonical URLs and the admin sign-in form on the primary domain before considering the cutover complete.
 
 ## Accounts, schedules and notifications
