@@ -1,0 +1,476 @@
+{
+  "checked": "2026-12-12",
+  "source": "Read-only var/cms.sqlite",
+  "counts": {
+    "author": {
+      "total": 3,
+      "published": 3
+    },
+    "article": {
+      "total": 33,
+      "published": 33
+    },
+    "project": {
+      "total": 8,
+      "published": 5
+    },
+    "report": {
+      "total": 1,
+      "published": 1
+    },
+    "bulletin": {
+      "total": 3,
+      "published": 3
+    },
+    "video": {
+      "total": 5,
+      "published": 5
+    }
+  },
+  "records": [
+    {
+      "kind": "author",
+      "slug": "author-anthony-natif",
+      "published": true,
+      "title": "Anthony Natif",
+      "role": "Director & Head of Advocacy",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "author",
+      "slug": "author-asiimwe-benedicta",
+      "published": true,
+      "title": "Asiimwe Benedicta",
+      "role": "Deputy Director & Head of Research and Editorial",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "author",
+      "slug": "author-abaho-herbert",
+      "published": true,
+      "title": "Abaho Herbert",
+      "role": "Finance Manager",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe",
+      "published": true,
+      "title": "Jajja's bazukulu are also in Owino, Kisekka and Katwe",
+      "date": "2026-11-30",
+      "author": "Anthony Natif",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work",
+      "published": true,
+      "title": "DEI BioPharma, Atiak Sugar and Inspire Africa: How State Investment Could Work",
+      "date": "2026-11-30",
+      "author": "Anthony Natif",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "public-square-ea-at-cop31",
+      "published": true,
+      "title": "Public Square EA at COP31",
+      "date": "2026-11-29",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "better-days-at-uganda-telecom",
+      "published": true,
+      "title": "Better days at Uganda Telecom?",
+      "date": "2026-11-27",
+      "author": "Dicta Asiimwe",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "public-square-ea-at-the-africa-clean-air-forum-2026-from-clean-air-data-to-public-accountability",
+      "published": true,
+      "title": "Public Square EA at the Africa Clean Air Forum 2026: From Clean Air Data to Public Accountability",
+      "date": "2026-07-15",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "letter-to-president-museveni-on-choosing-bugisu-leaders",
+      "published": true,
+      "title": "Letter to President Museveni on Choosing Bugisu Leaders",
+      "date": "2026-06-24",
+      "author": "Anthony Natif",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "kampala-s-air-crisis-is-a-policy-crisis",
+      "published": true,
+      "title": "Kampala’s Air Crisis is a Policy Crisis",
+      "date": "2026-04-28",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "when-air-quality-information-speaks-the-people-s-language-policy-becomes-stronger-1",
+      "published": true,
+      "title": "When Air Quality Information Speaks the People’s Language, Policy Becomes Stronger",
+      "date": "2026-04-28",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "democratizing-air-quality-information-and-advocacy-in-uganda",
+      "published": true,
+      "title": "Democratizing Air Quality Information and Advocacy in Uganda",
+      "date": "2026-03-23",
+      "author": "Dicta Asiimwe",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "public-square-ea-at-cop30",
+      "published": true,
+      "title": "Public Square EA at COP30",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "time-to-pass-on-the-air-quality-running-rod",
+      "published": true,
+      "title": "Time to pass on the Air Quality running rod",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "from-data-to-dialogue-public-square-on-ntv-uganda",
+      "published": true,
+      "title": "From Data to Dialogue: Public Square on NTV Uganda",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "from-the-streets-of-kalerwe-to-the-global-stage-in-new-orleans",
+      "published": true,
+      "title": "From the Streets of Kalerwe to the Global Stage in New Orleans!",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "it-is-one-thing-to-collect-data-it-is-another-entirely-to-ensure-that-data-speaks-to-the-heart-of-p",
+      "published": true,
+      "title": "It is one thing to collect data, it is another entirely to ensure that data speaks to the heart of policy.",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "expansion-of-the-citizen-science-initiative-under-the-portable-monitor-borrowing-programme",
+      "published": true,
+      "title": "Expansion of the citizen Science Initiative under the portable monitor borrowing programme.",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "ac-may-become-a-concentrated-source-of-the-very-pollutants-you-re-trying-to-escape",
+      "published": true,
+      "title": "AC may become a concentrated source of the very pollutants you're trying to escape.",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "charcoal-usage-can-push-pm-2-5-levels-to-473-31-times-over-the-daily-health-limit",
+      "published": true,
+      "title": "Charcoal usage can push PM 2.5 levels to 473, 31 times over the Daily health limit.",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "successful-installation-of-air-quality-monitors-at-bulange-a-significant-achievement-for-the-health",
+      "published": true,
+      "title": "Successful installation of Air quality monitors at Bulange, a significant achievement for the health and susta",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "the-portable-monitor-borrowing-programme-1",
+      "published": true,
+      "title": "The Portable Monitor Borrowing Programme",
+      "date": "2026-03-09",
+      "author": "Owomugisha Julian Tabaro",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "transition-to-full-authoritarianism-through-the-performance-of-change-politics",
+      "published": true,
+      "title": "Transition to Full Authoritarianism Through the Performance of Change Politics",
+      "date": "2026-03-09",
+      "author": "Dicta Asiimwe",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "a-case-for-simplifying-and-popularizing-philosophical-thought-in-uganda-s-context",
+      "published": true,
+      "title": "A case for simplifying and popularizing philosophical thought in Uganda's context",
+      "date": "2026-03-09",
+      "author": "Joe M. Watema",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "the-folly-in-imposing-socially-conservative-values-on-pluralistic-societies",
+      "published": true,
+      "title": "The folly in imposing socially conservative values on pluralistic societies",
+      "date": "2026-03-09",
+      "author": "Joe M. Watema",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "uganda-s-economic-house-of-cards-how-stable-is-it-really",
+      "published": true,
+      "title": "Uganda's Economic House of Cards: How Stable is it Really?",
+      "date": "2026-03-09",
+      "author": "Herbert Abaho",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "when-offered-a-taste-of-real-life-freedom-majority-ugandans-choose-aversion",
+      "published": true,
+      "title": "When offered a taste of real-life freedom majority Ugandans choose aversion",
+      "date": "2026-03-09",
+      "author": "Joe M. Watema",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "permissible-prejudice-an-observation-about-online-discourse-on-whether-prejudice-can-ever-have-a-re",
+      "published": true,
+      "title": "Permissible prejudice? An observation about online discourse on whether prejudice can ever have a redeeming si",
+      "date": "2026-03-09",
+      "author": "Joe M. Watema",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "to-collaborate-or-not-the-dilemma-of-engaging-with-president-museveni-s-regime",
+      "published": true,
+      "title": "To Collaborate or Not: The Dilemma of Engaging with President Museveni's Regime",
+      "date": "2026-03-09",
+      "author": "Dicta Asiimwe",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-2",
+      "published": true,
+      "title": "The Cost of Looking Away: How Tolerance and the Erosion of Punishment Are Undoing Uganda",
+      "date": "2025-11-06",
+      "author": "Draleti Louis",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "the-political-education-of-an-activist",
+      "published": true,
+      "title": "The Political Education of an Activist",
+      "date": "2025-09-03",
+      "author": "Draleti Louis",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "press-statement-for-immediate-release",
+      "published": true,
+      "title": "Press Statement | For Immediate Release",
+      "date": "2025-08-07",
+      "author": "Public Square",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "ideology-and-development-lessons-from-post-independent-africa",
+      "published": true,
+      "title": "Ideology and Development: Lessons from Post-Independence Africa",
+      "date": "2025-07-05",
+      "author": "Draleti Louis",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "banks-and-telecom-companies-the-parasitic-tapeworms-of-uganda-s-economy",
+      "published": true,
+      "title": "Banks and Telcos: The Parasitic Tapeworms of Uganda’s Economy?",
+      "date": "2025-03-26",
+      "author": "Anthony Natif",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "open-letter-to-president-yoweri-museveni-a-call-for-urgent-action-on-transparency-and-accountabilit",
+      "published": true,
+      "title": "Open letter to President Yoweri Museveni",
+      "date": "2024-03-15",
+      "author": "Public Square",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "article",
+      "slug": "we-should-all-defend-tiktoker-pressure-24-7-even-if-we-abhor-his-words",
+      "published": true,
+      "title": "We should all defend TikToker Pressure 24/7 even if we abhor his words",
+      "date": "2024-03-11",
+      "author": "Dicta Asiimwe",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "project",
+      "slug": "air-is-life",
+      "published": true,
+      "title": "Empewo bwe bulamu. Air is life.",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "project",
+      "slug": "kampala-airwatch",
+      "published": true,
+      "title": "The Kampala AirWatch Project",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "project",
+      "slug": "portable-monitors",
+      "published": true,
+      "title": "The portable monitor borrowing programme",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "project",
+      "slug": "kampala-breathes",
+      "published": true,
+      "title": "Kampala Breathes Campaign",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "project",
+      "slug": "art-and-activism",
+      "published": true,
+      "title": "Art & Activism",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "report",
+      "slug": "balaalo",
+      "published": true,
+      "title": "Understanding Uganda’s Affinity for Regularly Evicting Balaalo",
+      "date": "",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "bulletin",
+      "slug": "weekly-air",
+      "published": true,
+      "title": "Kampala’s air worsens as PM2.5 rises 26%",
+      "date": "2026-11-30",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "bulletin",
+      "slug": "morning-1",
+      "published": true,
+      "title": "Anthem remarks spark debate",
+      "date": "",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "bulletin",
+      "slug": "morning-2",
+      "published": true,
+      "title": "Minister’s deleted post draws scrutiny",
+      "date": "",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "video",
+      "slug": "parliament-interview",
+      "published": true,
+      "title": "Is Parliament a System of Thieves?",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "video",
+      "slug": "video-public-square-who-they-are-and-what-they-do",
+      "published": true,
+      "title": "Public Square: Who They Are and What They Do",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "video",
+      "slug": "video-sunday-chats-with-anthony-natif",
+      "published": true,
+      "title": "Sunday Chats with Anthony Natif",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "video",
+      "slug": "video-activism-or-career",
+      "published": true,
+      "title": "Activism or Career?",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "video",
+      "slug": "video-the-ship-is-sinking",
+      "published": true,
+      "title": "The Ship is Sinking",
+      "updated": "2026-12-08T18:30:53.105Z"
+    },
+    {
+      "kind": "project",
+      "slug": "ucaii",
+      "published": false,
+      "title": "UCAII : Uganda Clean Air Institutions Initiative",
+      "updated": "2026-12-08T18:34:06.550Z"
+    },
+    {
+      "kind": "project",
+      "slug": "airtrack-premium-uganda-pilot",
+      "published": false,
+      "title": "AirTrack Premium Uganda Pilot: Testing Cleaner Journeys in Kampala",
+      "updated": "2026-12-08T18:34:06.550Z"
+    },
+    {
+      "kind": "project",
+      "slug": "greenlyf-mubs",
+      "published": false,
+      "title": "GREENLYF NETWORK–MUBS COLLABORATION",
+      "updated": "2026-12-08T18:34:06.550Z"
+    }
+  ]
+}

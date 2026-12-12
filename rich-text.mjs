@@ -54,6 +54,8 @@ export function summaryRepeatsOpening(summary,html) {
   const intro=normalize(summary),first=opening(parseFragment(html||''));
   if(!intro||!first)return false;
   if(intro===first)return true;
+  const unquoted=intro.replace(/^["']|["']$/g,'').trim().replace(/[.!?]$/,'');
+  if(unquoted.length>=40&&first.includes(unquoted))return true;
   const prefix=intro.replace(/(?:\.{3}|…)$/u,'').trimEnd();
   return prefix!==intro&&prefix.length>=40&&first.startsWith(prefix);
 }

@@ -1,6 +1,15 @@
 const $ = s => document.querySelector(s);
 let csrf = '', pages = [], current = null, dirty = false, setup = false, busy = false;
 const fields = new Map();
+const requestedSection = ['#pages', '#media', '#activity'].includes(location.hash) ? location.hash : '';
+const requestedNext = new URLSearchParams(location.search).get('next');
+const loginDestination = requestedNext && /^\/admin\/(?:content|air|manage)\/(?:[?#].*)?$/.test(requestedNext) ? requestedNext : '/admin/content/';
+$('#toggle-password').onclick = () => {
+  const password = $('#login-form').elements.password, show = password.type === 'password';
+  password.type = show ? 'text' : 'password';
+  $('#toggle-password').textContent = show ? 'Hide password' : 'Show password';
+  $('#toggle-password').setAttribute('aria-pressed', String(show));
+};
 function say(message, error = false) { $('#status').textContent = message; $('#status').dataset.error = error; }
 async function api(path, body) {
   const response = await fetch('/api/admin/' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
@@ -83,10 +92,11 @@ async function switchTab(tab) {
   } catch (error) { say(error.message, true); }
 }
 async function signedIn(user) {
-  const section=location.hash;
+  if (!requestedSection) { location.replace(loginDestination); return; }
+  const section=requestedSection;
   csrf = user.csrf; $('#account').textContent = user.email; const editor=user.role==='editor';document.querySelectorAll('#page-form button[value=publish],#page-form button[value=unpublish]').forEach(button=>button.hidden=editor);
   $('#login').hidden = true; $('#dashboard').hidden = false; $('#logout').hidden = false;
-  history.replaceState(null, '', '/admin/'); await loadPages();
+  history.replaceState(null, '', '/admin/'+section); await loadPages();
   if(section==='#media')await switchTab('media');
   if(section==='#activity')await switchTab('activity');
 }
@@ -139,12 +149,14 @@ window.addEventListener('beforeunload', event => { if (dirty) { event.preventDef
     else {
       setup = state.setupRequired;
       const token = new URLSearchParams(location.search).get('setup') || '';
-      history.replaceState(null, '', '/admin/');
+      history.replaceState(null, '', '/admin/'+(requestedNext?'?next='+encodeURIComponent(loginDestination):'')+requestedSection);
       $('#login').hidden = false; $('#setup-help').hidden = !setup; $('#setup-token-label').hidden = !setup || !!token;
       $('#login-form').elements.token.value = token;
       $('#login-title').textContent = setup ? 'Create your administrator' : 'Sign in';
       $('#login-submit').textContent = setup ? 'Create administrator' : 'Sign in';
       if (setup) { $('#login-form').elements.password.minLength = 12; $('#login-form').elements.password.autocomplete = 'new-password'; }
+      $('#password-help').hidden = !setup;
+      $('#login-form').elements.email.focus();
     }
   } catch (error) { say(error.message, true); }
 })();

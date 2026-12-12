@@ -6,6 +6,7 @@ import { problem } from './http-utils.mjs';
 import { effectiveSource } from './cms-content.mjs';
 import { importedBody, sanitizeHtml, plainText, safeUrl, findNode, attr, hasClass } from './rich-text.mjs';
 import {pagePath,reservedSlugs} from './public-urls.mjs';
+import { reconcileWixSnapshot } from './wix-reconcile.mjs';
 
 export const kinds = ['article','project','bulletin','report','video','event','author'];
 const root = new URL('./', import.meta.url);
@@ -44,6 +45,7 @@ export function cleanContent(input, publish = false) {
   data.sortOrder=Number(input.sortOrder || 0);
   if (!Number.isFinite(data.sortOrder) || Math.abs(data.sortOrder)>100000) throw problem('Enter a valid display order.');
   data.bodyHtml=sanitizeHtml(data.bodyHtml);
+  if(input.summaryAuto===true)data.summaryAuto=true;
   if (publish) {
     if (data.kind === 'author' ? !data.title : !data.title || !data.summary || !plainText(data.bodyHtml) && !data.videoUrl) throw problem(data.kind === 'author' ? 'Add the author’s name before publishing.' : 'Add a title, summary and content before publishing.');
     if (data.kind==='article' && (!data.author && !data.authorId || !data.date)) throw problem('Add an author and publication date.');
@@ -91,7 +93,7 @@ export async function saveContent(input, actor) {
   });
   return contentDetail(id);
 }
-export function ensureContent() { return migrating ||= migrateLocal().then(queueProjectDrafts).then(repairInitialVideo).then(importExistingTags).catch(e=>{migrating=null;throw e;}); }
+export function ensureContent() { return migrating ||= migrateLocal().then(queueProjectDrafts).then(repairInitialVideo).then(importExistingTags).then(reconcileWixSnapshot).catch(e=>{migrating=null;throw e;}); }
 async function importExistingTags(){
   if(db.prepare('SELECT id FROM migrations WHERE id = ?').get('structured-tags-v1'))return;
   for(const row of db.prepare("SELECT * FROM content_records WHERE kind='article' AND version=1 AND source_key IS NOT NULL").all()){

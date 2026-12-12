@@ -27,15 +27,15 @@ test('detail pages show repeated introductions once while preserving rich text a
   assert.ok(morning.includes('Who Answers to Whom?'));
 });
 
-test('local migration preserves addresses and keeps incomplete Wix projects in draft',async()=>{
+test('Wix reconciliation preserves addresses and publishes the complete exported inventory',async()=>{
   const all=await contentRecords(),archive=JSON.parse(await readFile(new URL('../archive-stories.json',import.meta.url),'utf8'));
-  assert.equal(all.filter(r=>r.kind==='article').length,33);
+  assert.equal(all.filter(r=>r.kind==='article').length,43);
   assert.equal(all.filter(r=>r.kind==='project').length,8);
-  assert.equal(all.filter(r=>r.kind==='project'&&r.live).length,5);
+  assert.equal(all.filter(r=>r.kind==='project'&&r.live).length,8);
   assert.equal(all.filter(r=>r.kind==='video').length,5);
   for(const story of archive)assert.ok(all.find(r=>r.slug===story.key && r.sourceKey===story.key && r.live.bodyHtml));
   for(const record of all)cleanContent(record.draft,!!record.live);
-  assert.equal(all.find(r=>r.slug==='ucaii').live,null);
+  assert.ok(all.find(r=>r.slug==='ucaii').live.bodyHtml);
   const before=all.length;await ensureContent();assert.equal((await contentRecords()).length,before);
 });
 
@@ -127,8 +127,12 @@ test('new content has draft, publish, rename/redirect and unpublish lifecycle',a
 test('author profile changes update article bylines and all output is sanitized',async()=>{
   const all=await contentRecords(),author=all.find(r=>r.kind==='author'&&r.draft.bylineName==='Dicta Asiimwe');
   await saveContent({id:author.id,version:author.version,action:'publish',draft:{...author.draft,bylineName:'Updated writing name'}},'test');
-  const html=await (await loadTemplates()).render('better-days-at-uganda-telecom.html');
+  const templates=await loadTemplates();
+  const html=await templates.render('transition-to-full-authoritarianism-through-the-performance-of-change-politics.html');
   assert.ok(html.includes('Updated writing name'));
+  const organisationArticle=await templates.render('better-days-at-uganda-telecom.html');
+  assert.ok(organisationArticle.includes('Pamoja Public Square EA'));
+  assert.ok(!organisationArticle.includes('Updated writing name'),'a profile edit must not replace the verified organisation byline');
   const clean=sanitizeHtml('<script>alert(1)</script><p onclick="bad()"><a href="javascript:alert(1)">unsafe link</a><img src="/assets/images/public-square-logo.webp" onerror="bad()"><strong>safe</strong></p>');
   assert.ok(!/script|onclick|onerror|javascript:/.test(clean));assert.ok(clean.includes('<strong>safe</strong>'));
   assert.throws(()=>cleanContent({kind:'event',slug:'event-test',title:'Event',summary:'Summary',bodyHtml:'<p>Body</p>',eventStart:'bad'},true),/event date/);
@@ -145,4 +149,19 @@ test('a reusable author can start with a name and update multiple linked publica
   const templates=await loadTemplates();
   for(const record of [first,second]){assert.equal((await contentDetail(record.id)).live.authorId,author.id);assert.ok((await templates.render(record.slug+'.html')).includes('New shared byline'));}
   const archive=await templates.render('articles.html');assert.ok(archive.includes('New shared byline'));assert.ok(archive.includes('class="feed-author"><img src="/assets/images/public-square-logo.webp"'));
+});
+
+test('automatic summary mode survives draft saves, publishing and revisions',async()=>{
+  const draft={kind:'article',title:'Automatic summary workflow',slug:'automatic-summary-workflow',author:'Test Writer',date:'2026-12-12',bodyHtml:'<p>First opening.</p>',summary:'First opening.',summaryAuto:true};
+  const saved=await saveContent({action:'save',draft},'test');
+  assert.equal((await contentDetail(saved.id)).draft.summaryAuto,true);
+  const published=await saveContent({id:saved.id,version:saved.version,action:'publish',draft:{...saved.draft,bodyHtml:'<p>Revised opening.</p>',summary:'Revised opening.'}},'test');
+  assert.equal(published.live.summaryAuto,true);
+  assert.equal(published.live.summary,'Revised opening.');
+  const manual=await saveContent({id:saved.id,version:published.version,action:'save',draft:{...published.draft,summary:'A custom summary.',summaryAuto:false}},'test');
+  assert.equal(manual.draft.summaryAuto,undefined);
+  assert.equal(manual.live.summary,'Revised opening.');
+  const restored=await saveContent({id:saved.id,version:manual.version,action:'restore',revisionId:saved.revisions[0].id,draft:manual.draft},'test');
+  assert.equal(restored.draft.summaryAuto,true);
+  await saveContent({id:saved.id,version:restored.version,action:'unpublish',draft:restored.draft},'test');
 });
