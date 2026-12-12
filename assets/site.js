@@ -44,14 +44,8 @@ document.querySelectorAll('[data-publication-share]').forEach(menu=>{
   const pageUrl=new URL(location.href);pageUrl.hash='';pageUrl.search='';
   const url=pageUrl.href,title=document.querySelector('main h1')?.textContent?.trim()||document.title;
   const text=title+' — Public Square EA';
-  menu.querySelector('[data-share-native]').hidden=typeof navigator.share!=='function';
-  menu.querySelectorAll('[data-share-channel]').forEach(link=>{
-    const channel=link.dataset.shareChannel,encodedUrl=encodeURIComponent(url),encodedText=encodeURIComponent(text);
-    const destinations={x:`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,facebook:`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,whatsapp:`https://wa.me/?text=${encodeURIComponent(text+' '+url)}`,linkedin:`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,email:`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text+'\n\n'+url)}`};
-    link.href=destinations[channel]||'#';
-  });
   const status=menu.querySelector('[role=status]');
-  menu.querySelector('[data-share-native]').addEventListener('click',async()=>{try{await navigator.share({title,text,url});menu.querySelector('details').open=false;}catch(error){if(error.name!=='AbortError')status.textContent='Sharing is unavailable right now.';}});
+  menu.querySelector('[data-share-native]').addEventListener('click',async()=>{if(!navigator.share){status.textContent='Sharing is unavailable in this browser. Copy the link instead.';return;}try{await navigator.share({title,text,url});menu.querySelector('details').open=false;}catch(error){if(error.name!=='AbortError')status.textContent='Sharing is unavailable right now.';}});
   menu.querySelector('[data-copy-publication-link]').addEventListener('click',async()=>{
     try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else throw Error('Clipboard unavailable');status.textContent='Link copied';menu.querySelector('details').open=false;}
     catch{window.prompt('Copy this publication link:',url);status.textContent='Copy the link to share this publication.';}
