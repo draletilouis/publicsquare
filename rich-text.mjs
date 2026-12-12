@@ -27,6 +27,10 @@ export function sanitizeHtml(input) {
       if (!safeUrl(attrs.src, true)) return '';
       attr = ` src="${htmlEscape(attrs.src)}" alt="${htmlEscape(attrs.alt || '')}" loading="lazy"`;
     }
+    if (tag === 'figure') {
+      const allowed = (attrs.class || '').split(/\s+/).filter(name => ['image-wide','image-full'].includes(name));
+      if (allowed.length) attr = ` class="${allowed.join(' ')}"`;
+    }
     if (['td','th'].includes(tag)) for (const key of ['colspan','rowspan']) if (/^[1-9]\d?$/.test(attrs[key])) attr += ` ${key}="${attrs[key]}"`;
     return `<${tag}${attr}>` + (['img','br','hr'].includes(tag) ? '' : children + `</${tag}>`);
   }

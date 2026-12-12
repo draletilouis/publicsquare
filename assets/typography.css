@@ -61,3 +61,4 @@ body nav,body nav :is(a,summary,button),button,input,select,textarea,.cta,
   line-height: 1.5;
 }
 .metric strong { font-weight: 700; }
+.prose figure.image-wide,.prose figure.image-full{position:relative;left:50%;transform:translateX(-50%);max-width:calc(100vw - 40px)}.prose figure.image-wide{width:min(960px,calc(100% + 120px))}.prose figure.image-full{width:min(1100px,calc(100% + 260px))}.prose figure.image-wide img,.prose figure.image-full img{width:100%;height:auto}
