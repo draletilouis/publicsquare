@@ -5,12 +5,13 @@ import { db, transaction, audit } from './cms-db.mjs';
 import { problem } from './http-utils.mjs';
 import { effectiveSource } from './cms-content.mjs';
 import { importedBody, sanitizeHtml, plainText, safeUrl, findNode, attr, hasClass } from './rich-text.mjs';
+import {pagePath,reservedSlugs} from './public-urls.mjs';
 
 export const kinds = ['article','project','bulletin','report','video','event','author'];
 const root = new URL('./', import.meta.url);
 const serialize = node => node ? serializeNode(node) : '';
 let migrating;
-export const contentUrl = record => '/pages/' + record.slug + '.html';
+export const contentUrl = record => pagePath(record.slug);
 const parseRecord = row => row ? { id:row.id, kind:row.kind, slug:row.slug, sourceKey:row.source_key, version:row.version, updated:row.updated, published:row.published, draft:JSON.parse(row.draft), live:row.live ? JSON.parse(row.live) : null, url:contentUrl(row) } : null;
 export async function contentRecords() { await ensureContent(); return db.prepare('SELECT * FROM content_records ORDER BY updated DESC').all().map(parseRecord); }
 export async function contentDetail(id) {
@@ -29,6 +30,7 @@ export function cleanContent(input, publish = false) {
     data[key] = value.trim();
   }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug)) throw problem('Use a page address containing lowercase words separated by hyphens.');
+  if(reservedSlugs.has(data.slug)||['index','site-layout'].includes(data.slug))throw problem('Choose another page address; this address is reserved.');
   if (/\{\{|\}\}/.test(data.title+data.slug+data.summary)) throw problem('Template markers cannot be entered as content.');
   for (const key of ['cover','attachment','videoUrl','sourceUrl']) if (data[key] && !safeUrl(data[key],true)) throw problem('Enter a valid address for '+key+'.');
   for (const key of ['date','start','end']) if (data[key]) {

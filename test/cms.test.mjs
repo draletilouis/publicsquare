@@ -13,7 +13,7 @@ const { db } = await import('../cms-db.mjs');
 const { DatabaseSync } = await import('node:sqlite');
 let child;
 after(async () => {
-  if (child && child.exitCode === null) { const exited = new Promise(r => child.once('exit', r)); child.kill(); await exited; }
+  if (child && child.exitCode === null && child.signalCode === null) { const exited = new Promise(r => child.once('exit', r)); child.kill(); await exited; }
   db.close();
   assert.ok(directory.startsWith(resolve(tmpdir()) + sep + 'psea-test-'));
   await rm(directory, { recursive: true, force: true });
@@ -81,7 +81,9 @@ test('backup creates a readable SQLite snapshot and manifest', async () => {
   assert.equal(await readFile(resolve(path, 'map-migration', 'test-original.csv'), 'utf8'), 'Latitude,Longitude,PM2.5\n0,32,10\n');
 });
 
-for(const mode of ['development','production'])test('HTTP admin workflow protects private APIs and publishes real pages ('+mode+')', async () => {
+for(const mode of ['development','production'])test('HTTP admin workflow protects private APIs and publishes real pages ('+mode+')', async t => {
+  let ownedChild;
+  t.after(async()=>{if(ownedChild&&ownedChild.exitCode===null&&ownedChild.signalCode===null){const stopped=new Promise(r=>ownedChild.once('exit',r));ownedChild.kill();await stopped;}});
   const portServer = createServer();
   await new Promise(r => portServer.listen(0, '127.0.0.1', r));
   const port = portServer.address().port;
@@ -97,6 +99,7 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     env: { ...process.env, NODE_ENV: mode, PUBLIC_ORIGIN: mode==='production'?base.replace('http:','https:'):'', PORT: String(port), CMS_DATA_DIR: httpDirectory, ADMIN_SETUP_TOKEN: 'test-only-bootstrap-token' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
+  ownedChild=child;
   let output = '';
   await new Promise((resolveReady, reject) => {
     const timeout = setTimeout(() => reject(Error('Server startup timed out: ' + output)), 15000);
@@ -117,6 +120,19 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     return { status: res.status, data, headers: res.headers };
   }
   assert.equal((await request('/healthz')).status, 200);
+  for(const [legacy,target] of [['/index.html','/'],['/pages/index.html','/'],['/pages/contact.html','/contact'],['/contact.html','/contact'],['/contact/','/contact'],['/map/index.html','/map'],['/pages/articles.html?q=air','/articles?q=air']]){
+    const redirect=await request(legacy);assert.equal(redirect.status,301,legacy);assert.equal(redirect.headers.get('location'),target);
+  }
+  const home=(await request('/')).data;
+  assert.ok(home.includes('href="/contact"'));assert.ok(home.includes('href="/"'));
+  assert.ok(!/href="(?:\.\.\/|\/pages\/|pages\/)?[a-z0-9-]+\.html/.test(home),'homepage navigation and story cards use clean URLs');
+  const contact=await request('/contact');assert.equal(contact.status,200);assert.ok(contact.data.includes('/assets/site.css'));
+  assert.equal((await request('/articles')).status,200);
+  assert.equal((await request('/map')).status,200);
+  assert.ok((await request('/air-quality-map')).data.includes('src="/map"'));
+  if(mode==='production')assert.ok(contact.data.includes('rel="canonical" href="'+base.replace('http:','https:')+'/contact"'));
+  const head=await fetch(base+'/contact',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
+  assert.equal((await request('/missing-public-page')).status,404);
   const mapData=await request('/api/air-map');assert.equal(mapData.status,200);assert.equal(mapData.data.collections[0].readings[0][0],0);
   assert.equal((await request('/api/air-map',{})).status,405);
   const download=await request('/api/air-map/download/sample.csv');assert.equal(download.status,200);assert.ok(download.data.includes("'=test"));
@@ -153,11 +169,11 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   values[heading.id] = 'Published by the admin';
   const draft = await request('/api/admin/pages/about', { action: 'save', version: page.version, sourceHash: page.sourceHash, values });
   assert.equal(draft.status, 200);
-  assert.ok(!(await request('/pages/about.html')).data.includes('Published by the admin'));
+  assert.ok(!(await request('/about')).data.includes('Published by the admin'));
   const preview = await request('/api/admin/pages/about/preview', { values });
   assert.equal(preview.status, 200); assert.ok(preview.data.html.includes('Published by the admin'));
   assert.equal((await request('/api/admin/pages/about', { action: 'publish', version: draft.data.version, sourceHash: page.sourceHash, values })).status, 200);
-  assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
+  assert.ok((await request('/about')).data.includes('Published by the admin'));
   assert.equal((await request('/api/admin/media', { name: 'bad.html', content: Buffer.from('<html>bad</html>').toString('base64') })).status, 400);
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZWQAAAAASUVORK5CYII=';
   const upload = await request('/api/admin/media', { name: 'sample.png', content: png });
@@ -168,21 +184,23 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   assert.equal((await request(upload.data.url)).headers.get('content-type'), 'image/png');
   const publication = await request('/api/admin/content', { action: 'publish', draft: { kind: 'article', slug:'cms-integration-article', title: 'CMS integration article', authorId: author.data.id, cover:upload.data.url, date: '2026-12-08', summary: 'An isolated integration test.', bodyHtml: '<p>Article body.</p><figure><img src="'+upload.data.url+'" alt="Uploaded image"></figure>' } });
   assert.equal(publication.status, 200);
-  const articleHtml=(await request('/pages/cms-integration-article.html')).data;
+  const articleHtml=(await request('/cms-integration-article')).data;
   assert.ok(articleHtml.includes('Uploaded portrait author'));assert.ok(articleHtml.includes(upload.data.url));
   assert.equal((await request('/api/admin/content')).data.find(r=>r.id===publication.data.id).authorId,author.data.id);
-  assert.equal((await request('/pages/' + publication.data.slug + '.html')).status, 200);
+  assert.equal((await request('/' + publication.data.slug)).status, 200);
   const renamed=await request('/api/admin/content',{id:publication.data.id,version:publication.data.version,action:'publish',draft:{...publication.data.draft,slug:'cms-integration-article-renamed'}});
   assert.equal(renamed.status,200);
   const oldAddress=await request('/pages/cms-integration-article.html');
-  assert.equal(oldAddress.status,301);assert.equal(oldAddress.headers.get('location'),'/pages/cms-integration-article-renamed.html');
+  assert.equal(oldAddress.status,301);assert.equal(oldAddress.headers.get('location'),'/cms-integration-article-renamed');
   assert.equal((await request('/post/cms-integration-article')).status,301);
+  assert.equal((await request('/cms-integration-article')).headers.get('location'),'/cms-integration-article-renamed');
+  assert.equal((await request('/cms-integration-article-renamed')).status,200);
   assert.equal((await request('/admin/content/')).status,200);
   assert.ok((await request('/api/admin/media')).data.some(item=>item.bundled),'the media picker includes imported files');
   assert.equal((await request('/api/admin/logout', {})).status, 200);
   assert.equal((await request('/api/admin/pages')).status, 401);
   assert.equal((await request('/api/admin/air/preview/'+previewId)).status,401,'draft preview requires authentication');
-  assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
+  assert.ok((await request('/about')).data.includes('Published by the admin'));
   const login = await request('/api/admin/login', { email: 'owner@example.test', password: 'a-long-test-password' });
   assert.equal(login.status, 200); csrf = login.data.csrf;
   assert.equal((await request('/api/admin/setup', { email: 'another@example.test', password: 'a-long-test-password', token: 'test-only-bootstrap-token' })).status, 403);
@@ -206,7 +224,7 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   } finally {external.close();}
   const seo=(await request('/api/admin/site/seo')).data;
   assert.equal((await request('/api/admin/site/seo',{action:'publish',version:seo.version,value:{...seo.draft,pages:[{path:'/pages/about.html',noindex:true}],redirects:[{from:'/old-contact',to:'/pages/contact.html'}]}})).status,200);
-  assert.equal((await request('/old-contact')).status,301);const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.ok(!sitemap.data.includes('/pages/about.html'));
+  assert.equal((await request('/old-contact')).headers.get('location'),'/contact');const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.ok(!sitemap.data.includes('/pages/'));assert.ok(!sitemap.data.includes('.html'));assert.ok(!sitemap.data.includes('/about</loc>'),'legacy noindex settings still match clean URLs');
   assert.equal((await request('/api/inquiries',{name:'Inbox test',email:'sender@example.test',message:'An isolated contact enquiry.'})).status,201);
   const enquiries=(await request('/api/admin/enquiries')).data;assert.equal(enquiries.length,1);
   assert.equal((await request('/api/admin/enquiries',{id:enquiries[0].id,version:0,status:'handled',assignee:'owner',note:'Reviewed'})).status,200);
@@ -224,7 +242,7 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   const stopped = new Promise(r => child.once('exit', r)); child.kill(); await stopped;
   await startServer();
   assert.equal((await request('/api/admin/pages')).status, 200, 'the session survives restart');
-  assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
+  assert.ok((await request('/about')).data.includes('Published by the admin'));
   assert.equal((await request(upload.data.url)).status, 200, 'uploaded files survive restart');
   assert.ok((await request('/api/air-map')).data.collections.some(c=>c.title==='Private collection'),'published map data survives restart');
   const shutdown=new Promise(r=>child.once('exit',r));child.kill();await shutdown;

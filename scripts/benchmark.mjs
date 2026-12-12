@@ -25,7 +25,7 @@ db.prepare('INSERT OR IGNORE INTO users(id,email,password,created,role) VALUES (
 db.prepare('INSERT OR REPLACE INTO sessions(token,user_id,csrf,expires) VALUES (?,?,?,?)').run(createHash('sha256').update(cookieToken).digest('hex'),id,'benchmark-csrf',Date.now()+3600000);
 const fixtureInfo={publications:(await contentRecords()).length,collections:map.collections.length,readings:map.collections.reduce((n,c)=>n+c.readings.length,0)};
 db.close();
-const routes=[...files.map(f=>f==='index.html'?'/':'/pages/'+f),'/sitemap.xml','/api/map-settings','/api/air-map',...map.collections.map(c=>'/api/air-map/download/'+c.file),...['content','pages','media','air','site','users','enquiries','email-status','tasks'].map(s=>'/api/admin/'+s)];
+const routes=[...files.map(f=>f==='index.html'?'/':'/'+f.slice(0,-5)),'/sitemap.xml','/api/map-settings','/api/air-map',...map.collections.map(c=>'/api/air-map/download/'+c.file),...['content','pages','media','air','site','users','enquiries','email-status','tasks'].map(s=>'/api/admin/'+s)];
 const socket=createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
 // A stable Host keeps absolute sitemap URLs byte-identical across server ports.
 const origin='https://benchmark.example';
@@ -45,6 +45,7 @@ const results=[];
 try {
   for(let i=0;i<200&&!logs.includes('Public Square EA is open');i++){if(child.exitCode!==null)throw Error(logs);await new Promise(r=>setTimeout(r,50));}
   assert.ok(logs.includes('Public Square EA is open'),logs);
+  if(baseline)assert.deepEqual(routes,baseline.routes.map(r=>r.route),'Route set changed; capture a new baseline for the current URL scheme.');
   for(const route of routes){
     const first=await get(route);assert.equal(first.status,200,route);
     const signature={route,status:first.status,bytes:first.bytes,hash:first.hash,type:first.headers['content-type'],cacheControl:first.headers['cache-control'],etag:first.headers.etag};

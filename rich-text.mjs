@@ -5,7 +5,7 @@ export function safeUrl(value, media = false) {
   if (typeof value !== 'string' || value.length > 2000 || /[\u0000-\u0020\\{}]/.test(value) || value.startsWith('//')) return false;
   if (/^https?:\/\//i.test(value)) { try { const u = new URL(value); return !u.username && !u.password; } catch { return false; } }
   if (!media && /^(mailto:|tel:|#)/i.test(value)) return true;
-  return value === '/' || /^\/(?:assets|media|pages|post|projects)\/[a-z0-9/_.%-]+(?:#[a-z0-9-]+)?$/i.test(value) && !value.includes('..');
+  return value === '/' || /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:[?#][^\s<>]*)?$/i.test(value) || /^\/(?:assets|media|pages|post|projects)\/[a-z0-9/_.%-]+(?:#[a-z0-9-]+)?$/i.test(value) && !value.includes('..');
 }
 const tags = new Set('p h2 h3 h4 ul ol li blockquote strong b em i u s br a img figure figcaption table thead tbody tr td th hr pre code'.split(' '));
 const discard = new Set('script style iframe object embed template form input button textarea select svg math'.split(' '));
@@ -36,6 +36,22 @@ export function plainText(html) {
   const tree = parseFragment(String(html || ''));
   function text(n) { return n.nodeName === '#text' ? n.value : (n.childNodes || []).map(text).join(' '); }
   return text(tree).replace(/\s+/g, ' ').trim();
+}
+export function summaryRepeatsOpening(summary,html) {
+  const normalize=value=>String(value||'').normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/gu,' ').trim();
+  const text=node=>node.nodeName==='#text'?node.value:node.tagName==='br'?' ':(node.childNodes||[]).map(text).join('');
+  function opening(node){
+    // Media captions, tables and quotations are not the article's opening copy.
+    if(['figure','figcaption','table','blockquote','ul','ol'].includes(node.tagName))return '';
+    if(node.tagName==='p'){const value=normalize(text(node));if(value)return value;}
+    for(const child of node.childNodes||[]){const value=opening(child);if(value)return value;}
+    return '';
+  }
+  const intro=normalize(summary),first=opening(parseFragment(html||''));
+  if(!intro||!first)return false;
+  if(intro===first)return true;
+  const prefix=intro.replace(/(?:\.{3}|…)$/u,'').trimEnd();
+  return prefix!==intro&&prefix.length>=40&&first.startsWith(prefix);
 }
 export function findNode(tree, predicate) {
   if (predicate(tree)) return tree;

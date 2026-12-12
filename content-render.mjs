@@ -1,23 +1,15 @@
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
-import { htmlEscape as esc } from './rich-text.mjs';
+import { htmlEscape as esc, summaryRepeatsOpening } from './rich-text.mjs';
 import { dateLabel } from './editions.mjs';
-import { parseFragment } from 'parse5';
 
 const pageLink = slug => '{{page:'+slug+'}}';
-function repeatsOpening(summary, bodyHtml) {
-  const first = parseFragment(bodyHtml || '').childNodes.find(n => n.nodeName !== '#comment' && !(n.nodeName === '#text' && !n.value.trim()));
-  if (first?.tagName !== 'p') return false;
-  const text = n => n.nodeName === '#text' ? n.value : n.tagName === 'br' ? ' ' : (n.childNodes || []).map(text).join('');
-  const normalize = value => String(value || '').replace(/\s+/gu, ' ').trim();
-  return normalize(summary) === normalize(text(first));
-}
 export function authorName(data, records) {
   const author=records.find(r=>r.id===data.authorId && r.live);
   return author ? author.live.bylineName || author.live.title : data.author || '';
 }
 export function contentPage(data, records=[]) {
   const title=esc(data.title),author=authorName(data,records);
-  const deck=data.summary?.trim() && !repeatsOpening(data.summary,data.bodyHtml) ? '<p class="deck">'+esc(data.summary)+'</p>' : '';
+  const deck=data.summary?.trim() && !summaryRepeatsOpening(data.summary,data.bodyHtml) ? '<p class="deck">'+esc(data.summary)+'</p>' : '';
   const metadata=[author,data.date && dateLabel(data.date)].filter(Boolean).join(' · ');
   const authorRecord=records.find(r=>r.id===data.authorId && r.live);
   const byline=authorRecord ? '<a href="'+pageLink(authorRecord.slug)+'">'+esc(author)+'</a>'+(data.date?' · '+esc(dateLabel(data.date)):'') : esc(metadata);

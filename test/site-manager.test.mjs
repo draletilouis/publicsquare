@@ -98,7 +98,7 @@ test('listing drafts, ordering, pagination, empty messages and rollback preserve
  assert.ok(preview.includes('data-page-size="3"'));assert.ok(preview.includes('Our &lt;analysis&gt;'));assert.ok(preview.includes('Oldest first'));assert.ok(preview.includes('data-empty-text="Nothing matches yet"'));
  const {parseFragment}=await import('parse5');
  function links(html){const out=[];function visit(n){if(n.tagName==='article'&&n.attrs?.some(a=>a.name==='class'&&a.value==='feed-item')){const match=html.slice(n.sourceCodeLocation.startOffset,n.sourceCodeLocation.endOffset).match(/<h2><a href="([^"]+)"/);out.push(match[1]);}for(const c of n.childNodes||[])visit(c);}visit(parseFragment(html,{sourceCodeLocationInfo:true}));return out;}
- const dates=new Map((await contentRecords()).filter(r=>r.live?.kind==='article').map(r=>[r.slug+'.html',r.live.date]));
+ const dates=new Map((await contentRecords()).filter(r=>r.live?.kind==='article').map(r=>['/'+r.slug,r.live.date]));
  assert.deepEqual(links(preview),links(before).sort((a,b)=>dates.get(a).localeCompare(dates.get(b))));
  publish('listings',value);
  const templates=await loadTemplates();assert.ok((await templates.render('articles.html')).includes('data-page-size="3"'));assert.ok((await templates.render('projects.html')).includes('Our work together'));assert.ok((await templates.render('library.html')).includes('Try another search'));

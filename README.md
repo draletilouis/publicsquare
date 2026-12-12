@@ -1,5 +1,12 @@
 # Public Square EA
 
+Public pages use clean URLs such as `/`, `/articles`, `/contact` and `/morning-1`.
+Previous `/index.html`, `/pages/<slug>.html` and publication `/post/<slug>` links
+redirect permanently to their clean addresses, preserving query strings. The
+embedded map is at `/map`. Navigation, CMS publication links, canonical URLs and
+the sitemap use the same clean paths; existing saved links and SEO metadata are
+normalized when rendered. Assets and download files retain their extensions.
+
 Use Node.js 24. Run `npm ci`, then `npm run dev` and open **http://127.0.0.1:4173/**. The site has its own CMS and requires no Wix account. Stop a foreground server with Ctrl+C.
 
 Open **http://127.0.0.1:4173/admin/** to manage content. On the first run, the server console prints a one-time setup link for creating the administrator. The **Content library** at `/admin/content/` edits existing and new articles, projects, bulletins, reports, videos, events and author profiles. It supports rich text, media selection, drafts, previews, publishing, revisions, unpublishing and address redirects. Existing general pages and shared navigation/footer remain in Pages & site content. The media library accepts images and PDFs and includes imported local media.

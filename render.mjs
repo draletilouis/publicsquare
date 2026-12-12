@@ -9,6 +9,8 @@ import { icon } from "./icons.mjs";
 import { effectiveSource } from "./cms-content.mjs";
 import { contentRecords } from "./content-store.mjs";
 import { contentPage, contentListing, refreshHomepage, authorName } from "./content-render.mjs";
+import {pagePath,rewritePublicLinks} from './public-urls.mjs';
+import {publicOrigin} from './http-utils.mjs';
 
 export const project = new URL("./", import.meta.url);
 const content = new URL("content/", project);
@@ -46,7 +48,7 @@ export async function loadTemplates(override = null) {
     if(file==='partners.html')return format({title:'Our partners',main:'<main id="main">'+partnerMarkup()+'</main>'},false,'',file);
     if (editions.has(file)) {
       const edition = editions.get(file);
-      return format(editionPage(edition),false,edition.type === "article" ? "location" : "");
+      return format(editionPage(edition),false,edition.type === "article" ? "location" : "",file);
     }
     const original = await readFile(new URL(file, content), "utf8");
     const source = override?.id === file.slice(0,-5) ? override.source : await effectiveSource(file.slice(0,-5), original);
@@ -80,7 +82,7 @@ export async function loadTemplates(override = null) {
     return format({title:parts[1],main},home,archiveCurrent,file);
   }
   function format({title,main},home,archiveCurrent = "",file="") {
-    const root = home ? "" : "../";
+    const root = '/';
     const formatted=layout
       .replace("{{archive-current}}",archiveCurrent ? ' aria-current="' + archiveCurrent + '"' : "")
       .replace("{{title}}", () => title)
@@ -90,12 +92,11 @@ export async function loadTemplates(override = null) {
       .replace(/\{\{page:([\w-]+)\}\}/g, (_, name) => {
         name = aliases.get(name) || name;
         if (!names.has(name)) throw new Error("Unknown publication link: " + name);
-        if (name === "index") return root + "index.html";
-        return (home ? "pages/" : "") + name + ".html";
+        return pagePath(name);
       });
-    return applySiteHtml(formatted,home?'/':'/pages/'+file,managed);
+    return rewritePublicLinks(applySiteHtml(formatted,home?'/':'/pages/'+file,managed),publicOrigin);
   }
-  return { files, render, preview: draft => format(draft.kind ? contentPage(draft,managed) : editionPage(draft),false).replace("<head>",'<head><base href="/pages/">') };
+  return { files, render, preview: draft => format(draft.kind ? contentPage(draft,managed) : editionPage(draft),false).replace("<head>",'<head><base href="/">') };
 }
 function dateLabelForLibrary(date) { return new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z')); }
 

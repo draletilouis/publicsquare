@@ -56,7 +56,7 @@ export async function handleAdmin(route, req, res) {
       const body=await input();
       if(body.key==='map'){const mapHtml=await previewSite('map',body.value,async()=>{const {liveSite}=await import('./site-manager.mjs');const config=JSON.stringify(liveSite('map')).replaceAll('<','\\u003c');return (await readFile(new URL('map/index.html',import.meta.url),'utf8')).replace('</head>','<base href="/"><script type="application/json" id="mapDraftSettings">'+config+'</script></head>');});json(res,200,{html:mapHtml,interactiveMap:true});return true;}
       const fallback=body.key==='listings'?'articles.html':body.key==='pages'?(body.value.pages?.[0]?.slug||'about')+'.html':body.key==='people'?(body.value.partners?.length?'partners.html':'team.html'):'index.html';const file=/^(?:index|[a-z0-9-]+)\.html$/.test(body.file||'')?body.file:fallback;
-      const html=await previewSite(body.key,body.value,async()=>(await loadTemplates()).render(file));json(res,200,{html:html?.replace('<head>','<head><base href="'+(file==='index.html'?'/':'/pages/')+'">')});return true;
+      const html=await previewSite(body.key,body.value,async()=>(await loadTemplates()).render(file));json(res,200,{html:html?.replace('<head>','<head><base href="'+'/'+'">')});return true;
     }
     if(route==='/api/admin/users'){if(req.method==='GET')json(res,200,usersList());else if(req.method==='POST')json(res,200,accountAction(await input(),user));else throw problem('Method not allowed.',405);return true;}
     if(route==='/api/admin/enquiries'){if(req.method==='GET')json(res,200,await enquiries());else if(req.method==='POST')json(res,200,await saveEnquiry(await input(),user.email));else throw problem('Method not allowed.',405);return true;}

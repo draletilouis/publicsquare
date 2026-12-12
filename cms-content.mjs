@@ -77,7 +77,7 @@ function validUrl(value, image, names) {
   if (/\{\{|\}\}/.test(value)) return false;
   if (/^https?:\/\//i.test(value)) { try { const url = new URL(value); return !url.username && !url.password; } catch { return false; } }
   if (!image && /^(mailto:|tel:|#)/i.test(value)) return true;
-  return /^\/(?:assets|media|pages)\/[a-z0-9/_.-]+(?:#[a-z0-9-]+)?$/i.test(value) && !value.includes('..') || !image && value === '/';
+  return /^\/(?:assets|media|pages)\/[a-z0-9/_.-]+(?:#[a-z0-9-]+)?$/i.test(value) && !value.includes('..') || !image && (value === '/' || /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:[?#][^\s<>]*)?$/i.test(value));
 }
 export async function savePage(id, input, actor) {
   if(db.prepare('SELECT id FROM content_records WHERE source_key = ?').get(id)) throw problem('Edit this publication in the Content library.',409);

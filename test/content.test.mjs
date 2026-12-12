@@ -39,6 +39,59 @@ test('local migration preserves addresses and keeps incomplete Wix projects in d
   const before=all.length;await ensureContent();assert.equal((await contentRecords()).length,before);
 });
 
+test('all rendered publications use clean public links, including imported content',async()=>{
+  const templates=await loadTemplates();
+  const {parse}=await import('parse5');
+  const known=new Set(templates.files.map(f=>f==='index.html'?'/':'/'+f.slice(0,-5)));
+  for(const file of templates.files){
+    const html=await templates.render(file);
+    function visit(node){
+      for(const attr of node.attrs||[]){
+        if(attr.name!=='href'&&attr.name!=='src')continue;
+        const path=attr.value.split(/[?#]/)[0];
+        if(!path.startsWith('/')||path.startsWith('//'))continue;
+        assert.ok(!/^\/pages\/|\.html$/.test(path),file+' exposes '+path);
+        if(attr.name==='href'&&/^\/[a-z0-9-]*$/.test(path))assert.ok(known.has(path)||['/map','/admin'].includes(path),file+' links to unknown page '+path);
+      }
+      for(const child of node.childNodes||[])visit(child);
+    }
+    visit(parse(html));
+  }
+});
+
+test('publication intros suppress truncated repeats after media and preserve distinct summaries',async()=>{
+  const {summaryRepeatsOpening}=await import('../rich-text.mjs');
+  const {editionPage}=await import('../editions.mjs');
+  const opening="Public Square EA's position on Sunday's Jazz with Jajja is straightforward: a President sitting down with young people is welcome, but a lakeside invitation is not a conversation with Uganda's youth.";
+  const summary=opening.slice(0,160)+'...';
+  const body='<br><p><br></p><figure><img src="/media/photo.png" alt=""><figcaption>A caption.</figcaption></figure><p>'+opening+'</p><p>The rest of the article.</p>';
+  for(const kind of ['article','bulletin','report','video','event']){
+    const html=contentPage({kind,title:'Publication',summary,bodyHtml:body}).main;
+    assert.ok(!html.includes('class="deck"'),kind+' repeats its excerpt');
+    assert.ok(html.includes(opening));assert.ok(html.includes('The rest of the article.'));
+    assert.ok(contentPage({kind,title:'Publication',summary:'A distinct overview with additional information.',bodyHtml:body}).main.includes('class="deck"'));
+  }
+  assert.ok(summaryRepeatsOpening(summary.replace(/\.\.\.$/,'…'),body));
+  assert.ok(!summaryRepeatsOpening('Public...',body),'a very short overlap is insufficient');
+  assert.ok(!summaryRepeatsOpening('A caption.',body),'image captions are excluded');
+  assert.ok(!summaryRepeatsOpening(summary,'<blockquote><p>'+opening+'</p></blockquote><p>A different opening.</p>'));
+  assert.ok(!editionPage({type:'article',title:'Legacy publication',summary,body:opening+'\n\nMore.'}).main.includes('class="deck'));
+  const all=await contentRecords(),templates=await loadTemplates();
+  const {parse,serialize}=await import('parse5');
+  const {findNode,hasClass,plainText}=await import('../rich-text.mjs');
+  for(const record of all.filter(r=>r.live&&['article','bulletin','report','video','event'].includes(r.kind))){
+    const html=await templates.render(record.slug+'.html'),tree=parse(html);
+    const prose=findNode(tree,n=>hasClass(n,'prose'));
+    assert.equal(plainText(serialize(prose)),plainText(record.live.bodyHtml),record.slug+' must retain its full body text');
+    if(summaryRepeatsOpening(record.live.summary,record.live.bodyHtml))assert.ok(!findNode(tree,n=>hasClass(n,'deck')),record.slug+' repeats its opening summary');
+  }
+  const example=all.find(r=>r.slug==='jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe');
+  const rendered=await templates.render(example.slug+'.html');
+  assert.ok(!rendered.includes('class="deck"'),'the screenshot article must not show a second, truncated introduction');
+  assert.ok(rendered.includes('Anthony Natif'));
+  assert.ok((await templates.render('articles.html')).includes(example.live.summary.replaceAll('&','&amp;').replaceAll("'",'&#39;')),'listing excerpts remain available');
+});
+
 test('published metadata and rich content drive detail pages, archives, library and homepage',async()=>{
   const all=await contentRecords(),item=all.find(r=>r.slug==='jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe');
   let draft={...item.draft,title:'An updated headline from the CMS',summary:'A revised summary shared across the public site.',bodyHtml:'<p>Body with <strong>important words</strong> and <a href="https://example.org/">a reference</a>.</p>'};
