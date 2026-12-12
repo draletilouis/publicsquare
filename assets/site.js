@@ -20,12 +20,6 @@ document.addEventListener("keydown", event => {
 });
 
 
-if (window.top === window) {
-  const desk = document.createElement("a");
-  desk.href = "/admin/";
-  desk.textContent = "Site admin";
-  document.querySelector("[data-editorial-links]")?.append(desk);
-}
 const shareButton = document.querySelector("[data-share]");
 if (shareButton) shareButton.addEventListener("click", async () => {
   const status = shareButton.parentElement.querySelector("[role=status]");

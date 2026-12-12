@@ -128,6 +128,11 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
       }); req.on('error', reject); req.end();
     });
     const oldAddress = await withHost('/articles?q=air', 'old.example.org');
+    const shortcut = await withHost('/', 'admin.127.0.0.1:' + port);
+    assert.equal(shortcut.status, 301);
+    assert.equal(shortcut.headers.get('location'), base.replace('http:', 'https:') + '/admin/');
+    const shortcutWrite = await withHost('/api/admin/login', 'admin.127.0.0.1:' + port, 'POST');
+    assert.equal(shortcutWrite.status, 403);
     assert.equal(oldAddress.status, 301);
     assert.equal(oldAddress.headers.get('location'), base.replace('http:', 'https:') + '/articles?q=air');
     const unknownHost = await withHost('/', 'unknown.example.org');
@@ -139,6 +144,7 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     const redirect=await request(legacy);assert.equal(redirect.status,301,legacy);assert.equal(redirect.headers.get('location'),target);
   }
   const home=(await request('/')).data;
+  assert.ok(home.includes('href="/admin/" data-staff-login>Staff login</a>'));
   assert.ok(home.includes('href="/contact"'));assert.ok(home.includes('href="/"'));
   assert.ok(!/href="(?:\.\.\/|\/pages\/|pages\/)?[a-z0-9-]+\.html/.test(home),'homepage navigation and story cards use clean URLs');
   const contact=await request('/contact');assert.equal(contact.status,200);assert.ok(contact.data.includes('/assets/site.css'));
