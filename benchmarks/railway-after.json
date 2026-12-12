@@ -1,0 +1,15 @@
+{
+  "route": "/pages/library.html",
+  "method": "GET",
+  "deployment": "c8ed75ff-92e6-4a5e-b1a5-7bce9686726f",
+  "location": "HTTP loopback inside the existing Railway container",
+  "firstRequestMs": 41.608078000000006,
+  "medianMs": 0.3807080000000127,
+  "p95Ms": 0.8154349999999937,
+  "samples": 40,
+  "warmups": 5,
+  "hash": "e62dcf3cd4bf31f752d5f71f732db7b13e4e61c676f0fb0eca4bb12988ecf635",
+  "publicPageStatus": 200,
+  "healthStatus": 200,
+  "unauthenticatedInventoryStatus": 401
+}

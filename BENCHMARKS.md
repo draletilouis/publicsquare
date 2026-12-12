@@ -41,3 +41,9 @@ npm test
 Run the first command on the baseline implementation, not on the optimized checkout. The default isolated fixture lives under ignored `var/performance-fixture`; the benchmark creates only a local test owner/session there. Never point `--fixture` at a live database. A fixed request Host keeps the response comparison stable while the physical listening port remains random. Every route is surveyed with two warmups and 15 measurements. Timings are captured before body hashing, and both implementations use the same harness and fixture. CPU scheduling and filesystem cache state introduce run-to-run variation; no samples were filtered to meet a target.
 
 Raw results: [before](benchmarks/before.json), [after](benchmarks/after.json). Railway's pre-deployment library check is recorded separately in [railway-before.json](benchmarks/railway-before.json); it measures loopback within the deployed container, not client-to-Railway network time.
+
+## Railway verification
+
+Deployment `c8ed75ff-92e6-4a5e-b1a5-7bce9686726f` succeeded. An identical read-only library check inside each deployed container (five warmups, 40 full HTTP responses) measured **8.062 → 0.381 ms median, or 21.2×**, and p95 **10.430 → 0.815 ms**. The library SHA-256 remained identical. The first measured request regressed **24.51 → 41.61 ms** across these two runs; process startup, filesystem state and cache construction differ, so this is not evidence of a cold-request improvement. Production's measured gain is smaller than the local fixture result and also falls short of 100×.
+
+The public HTTPS library page and `/healthz` both returned 200. An unauthenticated `/api/admin/pages` request still returned 401. No production credentials or authenticated sessions were created for this measurement. [Raw Railway after result](benchmarks/railway-after.json).
