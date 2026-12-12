@@ -96,7 +96,7 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   async function startServer() {
   child = spawn(process.execPath, ['server.mjs'], {
     cwd: resolve(import.meta.dirname, '..'),
-    env: { ...process.env, NODE_ENV: mode, PUBLIC_ORIGIN: mode==='production'?base.replace('http:','https:'):'', PORT: String(port), CMS_DATA_DIR: httpDirectory, ADMIN_SETUP_TOKEN: 'test-only-bootstrap-token' },
+    env: { ...process.env, NODE_ENV: mode, PUBLIC_ORIGIN: mode==='production'?base.replace('http:','https:'):'', REDIRECT_HOSTS: 'old.example.org', PORT: String(port), CMS_DATA_DIR: httpDirectory, ADMIN_SETUP_TOKEN: 'test-only-bootstrap-token' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   ownedChild=child;
@@ -120,6 +120,21 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     return { status: res.status, data, headers: res.headers };
   }
   assert.equal((await request('/healthz')).status, 200);
+  if (mode === 'production') {
+    const { request: httpRequest } = await import('node:http');
+    const withHost = (path, host, method = 'GET') => new Promise((resolveResponse, reject) => {
+      const req = httpRequest(base + path, { method, headers: { Host: host } }, res => {
+        res.resume(); resolveResponse({ status: res.statusCode, headers: { get: name => res.headers[name] } });
+      }); req.on('error', reject); req.end();
+    });
+    const oldAddress = await withHost('/articles?q=air', 'old.example.org');
+    assert.equal(oldAddress.status, 301);
+    assert.equal(oldAddress.headers.get('location'), base.replace('http:', 'https:') + '/articles?q=air');
+    const unknownHost = await withHost('/', 'unknown.example.org');
+    assert.equal(unknownHost.status, 403);
+    const oldWrite = await withHost('/api/admin/login', 'old.example.org', 'POST');
+    assert.equal(oldWrite.status, 403);
+  }
   for(const [legacy,target] of [['/index.html','/'],['/pages/index.html','/'],['/pages/contact.html','/contact'],['/contact.html','/contact'],['/contact/','/contact'],['/map/index.html','/map'],['/pages/articles.html?q=air','/articles?q=air']]){
     const redirect=await request(legacy);assert.equal(redirect.status,301,legacy);assert.equal(redirect.headers.get('location'),target);
   }

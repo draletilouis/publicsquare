@@ -30,6 +30,12 @@ The first map/admin request imports the bootstrap snapshot once into SQLite. Aft
 
 Check `/api/air-map` returns 200 and the public map loads, then verify the map dataset and downloads survive a redeploy. A service without a published dataset returns a controlled 503 with a retry message. Backups and restores must include `air-map/` along with `map-migration/`, database, uploads and enquiries. Background OpenStreetMap tiles remain an external dependency.
 
+## Primary domain cutover
+
+The requested primary domain is `https://publicsquareea.org`. In Railway service Networking it is attached to port 8080. Namecheap BasicDNS uses an apex ALIAS (`@`) to `5wno809l.up.railway.app` and the `_railway-verify` TXT value supplied by Railway. Preserve mail records and the existing test-domain records.
+
+After Railway validates ownership and issues a valid HTTPS certificate, set `PUBLIC_ORIGIN=https://publicsquareea.org` and `REDIRECT_HOSTS=test.publicsquareea.org`, then deploy the variable changes. The application redirects GET/HEAD requests from explicitly listed old hosts to the primary origin, preserving path and query. Other hosts and writes to old hosts remain blocked. Check articles, sitemap/canonical URLs and the admin sign-in form on the primary domain before considering the cutover complete.
+
 ## Accounts, schedules and notifications
 
 The site manager is at `/admin/manage/`. Keep one service replica; scheduled publications and optional enquiry notifications are processed every 30 seconds and at startup. Disable sleeping if publication punctuality matters. Changed drafts or scheduler permissions produce needs-attention tasks instead of automatic publication.

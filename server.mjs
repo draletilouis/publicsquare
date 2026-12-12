@@ -74,6 +74,11 @@ const server = createServer(async (request, response) => {
       response.writeHead(200,{"Content-Type":"text/plain"}).end(request.method === "HEAD" ? undefined : "ok"); return;
     }
     if (!allowedHosts.includes(host)) {
+      const redirectHosts = (process.env.REDIRECT_HOSTS || '').split(',').map(value => value.trim()).filter(Boolean);
+      if (publicOrigin && redirectHosts.includes(host) && ['GET','HEAD'].includes(request.method)) {
+        response.writeHead(301, { Location: publicOrigin + new URL(request.url, 'http://localhost').pathname + new URL(request.url, 'http://localhost').search }).end();
+        return;
+      }
       response.writeHead(403).end();
       return;
     }
