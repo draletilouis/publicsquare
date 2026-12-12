@@ -23,7 +23,16 @@ for (let offset = 0; offset < snapshot.records.length; offset += 4) {
   })));
 }
 const failures = rows.filter(r => r.status !== 200 || !r.title || !r.authorAndDateMatch || !r.fullTextMatch);
-const result = { origin: origin.origin, checkedAt: new Date().toISOString(), publications: rows.length, passed: rows.length - failures.length, failures, rows };
+const media = JSON.parse(await readFile(new URL('../research/wix-audit-2026-12-12/media-checks.json', import.meta.url), 'utf8'));
+const mediaRows = [];
+for (let offset = 0; offset < media.length; offset += 4) {
+  mediaRows.push(...await Promise.all(media.slice(offset, offset + 4).map(async expected => {
+    const response = await fetch(new URL(expected.path, origin), { method: 'HEAD', signal: AbortSignal.timeout(30000) });
+    return { path: expected.path, status: response.status, expectedBytes: expected.bytes, bytes: Number(response.headers.get('content-length')) };
+  })));
+}
+const mediaFailures = mediaRows.filter(r => r.status !== 200 || r.bytes !== r.expectedBytes);
+const result = { origin: origin.origin, checkedAt: new Date().toISOString(), publications: rows.length, passed: rows.length - failures.length, failures, rows, mediaFiles: media.length, mediaFailures, mediaRows };
 await writeFile(new URL('../research/wix-audit-2026-12-12/live-verification.json', import.meta.url), JSON.stringify(result, null, 2) + '\n');
-console.log(JSON.stringify({ publications: rows.length, passed: result.passed, failures }));
-if (failures.length) process.exitCode = 1;
+console.log(JSON.stringify({ publications: rows.length, passed: result.passed, failures, mediaFiles: media.length, mediaFailures }));
+if (failures.length || mediaFailures.length) process.exitCode = 1;

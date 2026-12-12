@@ -58,7 +58,7 @@ Acceptance: edits survive restart, drafts stay private, published edits render, 
 
 - [x] Import the 33 complete local articles into structured records, preserving their existing URLs, rich content and local media.
 - [x] Import five complete projects and queue UCAII, AirTrack Premium Uganda Pilot and GreenLyf–MUBS as unpublished reconciliation drafts with verified summaries.
-- [ ] Finish the 42-post/eight-project Wix reconciliation, including original source IDs and complete missing content. The read-only Wix export was blocked by the browser service's usage limit.
+- [x] Reconcile all 43 published Wix posts and eight complete projects, including original source IDs, full text, media, dates and exact published bylines. See the [12 December results](research/wix-audit-2026-12-12/RESULTS.md). The earlier browser usage-limit block was resolved through the connected Wix API.
 - [ ] Map the 310 Wix page-content items into stable named fields, preserving captions, image descriptions and destinations.
 - [x] Rich-text editing for imported/new content, reusable author profiles, cover/inline media selection, slug changes and redirects, revisions and unpublishing.
 - [x] Structured article, project, bulletin, report, video, event and author editors; initial local migration totals 53 records (50 published, three incomplete drafts).
