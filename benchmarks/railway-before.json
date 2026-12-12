@@ -1,0 +1,11 @@
+{
+  "route": "/pages/library.html",
+  "method": "GET",
+  "location": "HTTP loopback inside the existing Railway container",
+  "firstRequestMs": 24.509585,
+  "medianMs": 8.061979000000008,
+  "p95Ms": 10.429866000000004,
+  "samples": 40,
+  "warmups": 5,
+  "hash": "e62dcf3cd4bf31f752d5f71f732db7b13e4e61c676f0fb0eca4bb12988ecf635"
+}

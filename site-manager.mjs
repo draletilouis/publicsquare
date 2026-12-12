@@ -28,7 +28,7 @@ export function siteDocument(key){
  for(const [name,value]of Object.entries(schema.defaults))if(draft[name]===undefined)draft[name]=structuredClone(value);
  return {key,label:schema.label,fields:schema.fields,version:row?.version||0,draft,live:row?.live?JSON.parse(row.live):null,revisions:db.prepare('SELECT id,version,action,actor,created FROM site_revisions WHERE key=? ORDER BY id DESC LIMIT 30').all(key)};
 }
-export function liveSite(key){const preview=previewContext.getStore();return preview?.key===key?preview.value:siteDocument(key).live;}
+export function liveSite(key){const preview=previewContext.getStore();if(preview?.key===key)return preview.value;if(!modules[key])throw problem('Settings not found.',404);const row=db.prepare('SELECT live FROM site_documents WHERE key=?').get(key);return row?.live?JSON.parse(row.live):null;}
 export function previewSite(key,value,work){if(!modules[key])throw problem('Settings not found.');return previewContext.run({key,value:clean(modules[key].fields,value)},work);}
 export function saveSite(input,actor){const old=siteDocument(input.key);if(!['save','publish','restore','unpublish'].includes(input.action))throw problem('Choose a save action.');let value=input.value;if(input.action==='restore'){const r=db.prepare('SELECT data FROM site_revisions WHERE id=? AND key=?').get(input.revisionId,input.key);if(!r)throw problem('Revision not found.');value=JSON.parse(r.data);}const data=clean(modules[input.key].fields,value);
  if(input.key==='listings'&&data.lists.some(l=>l.kind==='library'&&!['default','title'].includes(l.sort)))throw problem('Use default or title order for the research library.');

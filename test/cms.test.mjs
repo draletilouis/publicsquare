@@ -81,19 +81,20 @@ test('backup creates a readable SQLite snapshot and manifest', async () => {
   assert.equal(await readFile(resolve(path, 'map-migration', 'test-original.csv'), 'utf8'), 'Latitude,Longitude,PM2.5\n0,32,10\n');
 });
 
-test('HTTP admin workflow protects private APIs and publishes real pages', async () => {
+for(const mode of ['development','production'])test('HTTP admin workflow protects private APIs and publishes real pages ('+mode+')', async () => {
   const portServer = createServer();
   await new Promise(r => portServer.listen(0, '127.0.0.1', r));
   const port = portServer.address().port;
   await new Promise(r => portServer.close(r));
   const base = 'http://127.0.0.1:' + port;
-  const mapDirectory=resolve(directory,'http','air-map');
+  const httpDirectory=resolve(directory,'http-'+mode);
+  const mapDirectory=resolve(httpDirectory,'air-map');
   await mkdir(mapDirectory,{recursive:true});
   await writeFile(resolve(mapDirectory,'published.json'),JSON.stringify({schema:1,collections:[{file:'sample.csv',contributor:'A public contributor',readings:[[0,32,10,'=test']]}]}));
   async function startServer() {
   child = spawn(process.execPath, ['server.mjs'], {
     cwd: resolve(import.meta.dirname, '..'),
-    env: { ...process.env, NODE_ENV: 'development', PUBLIC_ORIGIN: '', PORT: String(port), CMS_DATA_DIR: resolve(directory, 'http'), ADMIN_SETUP_TOKEN: 'test-only-bootstrap-token' },
+    env: { ...process.env, NODE_ENV: mode, PUBLIC_ORIGIN: mode==='production'?base.replace('http:','https:'):'', PORT: String(port), CMS_DATA_DIR: httpDirectory, ADMIN_SETUP_TOKEN: 'test-only-bootstrap-token' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   let output = '';
@@ -107,7 +108,7 @@ test('HTTP admin workflow protects private APIs and publishes real pages', async
   await startServer();
   let cookie = '', csrf = '';
   async function request(path, body, withCsrf = true) {
-    const headers = { Cookie: cookie, Origin: base };
+    const headers = { Cookie: cookie, Origin: mode==='production'?base.replace('http:','https:'):base };
     if (body !== undefined) { headers['Content-Type'] = 'application/json'; if (withCsrf) headers['X-CSRF-Token'] = csrf; }
     const res = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'manual' });
     if (res.headers.get('set-cookie')) cookie = res.headers.get('set-cookie').split(';')[0];
@@ -187,11 +188,22 @@ test('HTTP admin workflow protects private APIs and publishes real pages', async
   assert.equal((await request('/api/admin/setup', { email: 'another@example.test', password: 'a-long-test-password', token: 'test-only-bootstrap-token' })).status, 403);
   assert.ok((await request('/api/admin/activity')).data.some(item => item.action === 'page.publish'));
   const site=(await request('/api/admin/site/site')).data;
+  // Warm both inventories and the compressed public page before mutations.
+  await request('/api/admin/pages');
+  await request('/');
   const siteValue={...site.draft,name:'Managed organisation',description:'A managed footer'};
   const sitePreview=await request('/api/admin/site-preview',{key:'site',value:siteValue});assert.equal(sitePreview.status,200);assert.ok(sitePreview.data.html.includes('Managed organisation'));
   assert.ok(!(await request('/')).data.includes('Managed organisation'),'preview does not publish settings');
   assert.equal((await request('/api/admin/site/site',{action:'publish',version:site.version,value:siteValue})).status,200);
   assert.ok((await request('/')).data.includes('A managed footer'));
+  const external=new DatabaseSync(resolve(httpDirectory,'cms.sqlite'));
+  try {
+    const row=external.prepare('SELECT live FROM site_documents WHERE key=?').get('site');
+    const value={...JSON.parse(row.live),description:'Updated through another database connection'};
+    external.prepare('UPDATE site_documents SET live=? WHERE key=?').run(JSON.stringify(value),'site');
+    assert.ok((await request('/')).data.includes(value.description),'external commits invalidate public HTML and gzip');
+    assert.equal((await fetch(base+'/api/admin/pages')).status,401,'a warm inventory still requires authentication');
+  } finally {external.close();}
   const seo=(await request('/api/admin/site/seo')).data;
   assert.equal((await request('/api/admin/site/seo',{action:'publish',version:seo.version,value:{...seo.draft,pages:[{path:'/pages/about.html',noindex:true}],redirects:[{from:'/old-contact',to:'/pages/contact.html'}]}})).status,200);
   assert.equal((await request('/old-contact')).status,301);const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.ok(!sitemap.data.includes('/pages/about.html'));
@@ -215,4 +227,5 @@ test('HTTP admin workflow protects private APIs and publishes real pages', async
   assert.ok((await request('/pages/about.html')).data.includes('Published by the admin'));
   assert.equal((await request(upload.data.url)).status, 200, 'uploaded files survive restart');
   assert.ok((await request('/api/air-map')).data.collections.some(c=>c.title==='Private collection'),'published map data survives restart');
+  const shutdown=new Promise(r=>child.once('exit',r));child.kill();await shutdown;
 });

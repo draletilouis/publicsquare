@@ -11,6 +11,8 @@ import {airLibrary,airDetail,saveContributor,saveAirDraft,airAction,publicAirDat
 import {siteLibrary,siteDocument,saveSite,previewSite,liveSite} from './site-manager.mjs';
 import {usersList,accountAction,acceptAccess,enquiries,saveEnquiry,queueContent,taskList,finishReviews,mailStatus,retryFailedMail} from './admin-operations.mjs';
 import {requireOrigin} from './http-utils.mjs';
+import {databaseCache} from './database-cache.mjs';
+const cachedInventory=databaseCache({maxEntries:1,maxBytes:2*1024*1024});
 
 export async function handleAdmin(route, req, res) {
   if (!['/admin','/admin/','/admin/content','/admin/content/','/admin/air','/admin/air/','/admin/manage/','/admin/access/'].includes(route) && !route.startsWith('/api/admin/')) return false;
@@ -84,6 +86,7 @@ export async function handleAdmin(route, req, res) {
     } else if (route === '/api/admin/content-preview' && req.method === 'POST') {
       const data=await readJson(req);json(res,200,{html:(await loadTemplates()).preview(cleanContent(data.draft))});
     } else if (route === '/api/admin/pages' && req.method === 'GET') {
+      const body=await cachedInventory('pages',async()=>{
       const managedSources=new Set((await contentRecords()).map(r=>r.sourceKey));
       for(const page of liveSite('pages')?.pages||[])managedSources.add(page.slug);
       if(liveSite('home')?.enabled)managedSources.add('index');
@@ -94,7 +97,9 @@ export async function handleAdmin(route, req, res) {
         const detail = await pageDetail(id);
         pages.push({ id, title: detail.title, state: detail.state, fields: detail.fields.length });
       }
-      json(res, 200, pages);
+      return JSON.stringify(pages);
+      });
+      res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'}).end(body);
     } else if (/^\/api\/admin\/pages\/[a-z0-9-]+(?:\/preview)?$/.test(route)) {
       const id = route.split('/')[4];
       if (req.method === 'GET' && !route.endsWith('/preview')) json(res, 200, await pageDetail(id));

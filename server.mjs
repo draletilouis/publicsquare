@@ -3,7 +3,7 @@ import {queueEnquiryMail,runOperations,recoverStaleMail} from './admin-operation
 import {htmlEscape} from './rich-text.mjs';
 import { handleEditor } from "./editorial-routes.mjs";
 import { createServer } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { gzip } from "node:zlib";
@@ -15,9 +15,10 @@ import { publicOrigin, production, originFor } from "./http-utils.mjs";
 import { dataDirectory } from "./cms-db.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { contentRecords, ensureContent } from './content-store.mjs';
+import { ensureContent } from './content-store.mjs';
 import { db } from './cms-db.mjs';
 import { handleAirMap } from './air-map-data.mjs';
+import { databaseCache } from './database-cache.mjs';
 
 const port = Number(process.env.PORT || 4173);
 const types = {
@@ -28,6 +29,7 @@ const types = {
 };
 const inbox = pathToFileURL(resolve(dataDirectory, "inquiries") + "/");
 const compress = promisify(gzip);
+const cachedPage = databaseCache();
 
 async function saveInquiry(request, response) {
   const reply = (status, message) => {
@@ -85,9 +87,8 @@ const server = createServer(async (request, response) => {
       const staticAliases={'/blog':'articles','/projects':'projects','/videos':'videos','/reports-and-briefs':'reports','/bulletins':'bulletins','/our-team':'team','/about-public-square':'about','/contact':'contact','/air-quality-map':'air-quality-map'};
       const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+))$/);
       const slug=oldSlug?.[1] || oldSlug?.[2];
-      const items=await contentRecords();
       const redirect=slug && db.prepare('SELECT content_id FROM content_redirects WHERE slug = ?').get(slug);
-      const item=items.find(r=>r.live && (r.id===redirect?.content_id || r.sourceKey===slug || r.slug===slug));
+      const item=slug && db.prepare('SELECT slug FROM content_records WHERE live IS NOT NULL AND (id=? OR source_key=? OR slug=?) ORDER BY updated DESC LIMIT 1').get(redirect?.content_id||null,slug,slug);
       const target=staticAliases[route] || (item && (route.startsWith('/post/') || item.slug!==slug) ? item.slug : null);
       if(target){response.writeHead(301,{Location:'/pages/'+target+'.html'+new URL(request.url,'http://localhost').search}).end();return;}
     }
@@ -104,7 +105,7 @@ const server = createServer(async (request, response) => {
       ? "index.html" : route.match(/^\/pages\/([a-z0-9-]+\.html)$/)?.[1];
     let body, type;
     if (page) {
-      body = await (await loadTemplates()).render(page);
+      body = await cachedPage('html:'+page,async()=>(await loadTemplates()).render(page));
       type = types[".html"];
     } else if (route === "/map/index.html" || /^\/assets\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.[a-z0-9]+$/i.test(route)) {
       body = await readFile(new URL(route.slice(1), project));
@@ -119,7 +120,8 @@ const server = createServer(async (request, response) => {
       const encodings = (request.headers["accept-encoding"] || "").split(",");
       const gzipAllowed = encodings.some(value => /^\s*gzip\s*(?:;\s*q=(?:1(?:\.0+)?|0\.\d*[1-9]\d*))?\s*$/i.test(value));
       if (gzipAllowed) {
-        body = await compress(body);
+        const source=body;
+        body = page ? await cachedPage('gzip:'+page+':'+createHash('sha256').update(source).digest('hex'),()=>compress(source)) : await compress(source);
         response.setHeader("Content-Encoding", "gzip");
       }
     }

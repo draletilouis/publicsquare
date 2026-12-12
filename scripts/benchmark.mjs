@@ -27,7 +27,8 @@ const fixtureInfo={publications:(await contentRecords()).length,collections:map.
 db.close();
 const routes=[...files.map(f=>f==='index.html'?'/':'/pages/'+f),'/sitemap.xml','/api/map-settings','/api/air-map',...map.collections.map(c=>'/api/air-map/download/'+c.file),...['content','pages','media','air','site','users','enquiries','email-status','tasks'].map(s=>'/api/admin/'+s)];
 const socket=createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
-const origin='https://127.0.0.1:'+port;
+// A stable Host keeps absolute sitemap URLs byte-identical across server ports.
+const origin='https://benchmark.example';
 let logs='';
 const child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),NODE_ENV:'production',PUBLIC_ORIGIN:origin},stdio:['ignore','pipe','pipe']});
 child.stdout.on('data',s=>logs+=s);child.stderr.on('data',s=>logs+=s);
@@ -35,7 +36,7 @@ const baseline=args.compare?JSON.parse(await readFile(args.compare,'utf8')):null
 const expected=new Map(baseline?.routes.map(r=>[r.route,r])||[]);
 function get(route,method='GET',encoding='identity',conditional){return new Promise((ok,fail)=>{
   const start=performance.now();
-  const req=request({host:'127.0.0.1',port,path:route,method,headers:{'Accept-Encoding':encoding,Cookie:'__Host-psea-admin='+cookieToken,...(conditional?{'If-None-Match':conditional}:{})}},res=>{
+  const req=request({host:'127.0.0.1',port,path:route,method,headers:{Host:'benchmark.example','Accept-Encoding':encoding,Cookie:'__Host-psea-admin='+cookieToken,...(conditional?{'If-None-Match':conditional}:{})}},res=>{
     const chunks=[];res.on('data',b=>chunks.push(b));res.on('end',()=>{const elapsed=performance.now()-start,body=Buffer.concat(chunks);ok({ms:elapsed,status:res.statusCode,headers:res.headers,body,bytes:body.length,hash:createHash('sha256').update(body).digest('hex')});});
   });req.setTimeout(30000,()=>req.destroy(Error('Request timeout: '+route)));req.on('error',fail);req.end();
 });}
@@ -63,6 +64,7 @@ try {
     const head=await get(route,'HEAD');assert.equal(head.bytes,0);
     if(baseline)assert.equal(head.status,baseline.focus.find(r=>r.route===route).headStatus,route+' changed HEAD status');
     const gz=await get(route,'GET','gzip');
+    if(baseline){const old=baseline.focus.find(r=>r.route===route);assert.equal(gz.hash,old.gzipHash,route+' changed gzip response');assert.equal(gz.bytes,old.gzipBytes);}
     focus.push({route,sequential:stats(samples),concurrency8:{...stats(concurrent),requestsPerSecond:160/(concurrentMs/1000)},headStatus:head.status,gzipBytes:gz.bytes,gzipHash:gz.hash});
   }
   const output={node:process.version,platform:process.platform,fixture:fixtureInfo,notes:'Loopback HTTP, complete response bodies, no client cache or 304s in timed requests; all routes 15 samples after 2 warmups, targets 80 sequential + 160 at concurrency 8. Cold is first request per route in a fresh server, not a fresh process per route.',targets,routes:results,focus};
