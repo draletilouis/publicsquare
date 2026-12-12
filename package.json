@@ -10,6 +10,7 @@
     "start": "node server.mjs",
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
     "admin:backup": "node scripts/backup.mjs",
     "air:import": "node scripts/import-air-map.mjs",
     "air:snapshot": "node scripts/snapshot-air-map.mjs",
