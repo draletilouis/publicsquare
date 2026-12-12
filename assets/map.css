@@ -1,4 +1,5 @@
-:root { font: var(--body)/1.5 "Segoe UI", Arial, sans-serif; color: var(--mauve-12); background: var(--mauve-1); accent-color: var(--violet-9); }
+@import url("typography.css");
+:root { font: var(--body)/1.5 var(--font-ui); color: var(--mauve-12); background: var(--mauve-1); accent-color: var(--violet-9); }
 * { box-sizing: border-box; }
 html,body { margin: 0; height: 100%; }
 body { display: grid; grid-template-columns: minmax(0,1fr) clamp(286px,30%,390px); }
@@ -6,7 +7,7 @@ body { display: grid; grid-template-columns: minmax(0,1fr) clamp(286px,30%,390px
 .panel { height: 100dvh; overflow: auto; overscroll-behavior: contain; border-left: var(--hairline) solid var(--mauve-6); }
 .panel-header,.panel-body { padding: 20px clamp(16px,2vw,26px); }
 .panel-header { background: var(--violet-2); }
-.title,.section h3 { font: normal var(--heading)/1.25 Georgia,serif; margin: 0 0 12px; }
+.title,.section h3 { font: 600 var(--heading)/1.25 var(--font-ui); margin: 0 0 12px; }
 .section h3 { font-size: var(--body); }
 .section+.section { margin-top: 20px; border-top: var(--hairline) solid var(--mauve-6); padding-top: 20px; }
 .btnrow,.checks { display: flex; flex-wrap: wrap; gap: 8px; }

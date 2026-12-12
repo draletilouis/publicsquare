@@ -1,0 +1,63 @@
+/* Source Sans 3 by Adobe, SIL Open Font License: fonts/SOURCE-SANS-3-LICENSE.md.
+   One variable font supplies real regular, medium, semibold and bold weights. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Public Square Playfair";
+  src: url("fonts/uc3zejagji85gf9qfabgiiwmvkc5ixg8pd2cmemdjbi-9323a302d.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --font-display: "Public Square Playfair", Georgia, serif;
+  --font-reading: Georgia, "Times New Roman", serif;
+  --font-ui: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --sans: var(--font-ui);
+  --serif: var(--font-display);
+  --reading-size: clamp(18px, 1.55vw, 20px);
+  --reading-leading: 1.65;
+}
+
+/* Display, reading and interface text have separate, consistent roles. */
+main :is(h1,h2,h3,h4) {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.story,.managed-detail {
+  font-size: var(--reading-size);
+  max-width: min(720px,68ch);
+}
+main :is(.story,.managed-detail) .prose {
+  font: 400 var(--reading-size)/var(--reading-leading) var(--font-reading);
+}
+.story .prose>br:first-child,.story .prose>br:first-child+br { display:none; }
+main :is(.reading,.copy,.brief-item) {
+  font-family: var(--font-reading);
+  font-size: 18px;
+  line-height: var(--reading-leading);
+}
+main :is(.story,.managed-detail)>.deck {
+  font-family: var(--font-reading);
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+  max-width: none;
+}
+main.layout-articles .feed-copy p:not(.archive-topic):not(.feed-author) {
+  font: 400 17px/1.6 var(--font-reading);
+}
+body nav,body nav :is(a,summary,button),button,input,select,textarea,.cta,
+.byline,.meta,.feed-author,figcaption,.caption,small,.page-share,
+.article-tags,.article-tools,.reader-note,footer {
+  font-family: var(--font-ui);
+}
+.byline,.meta,.feed-author,main .feed-author small,figcaption,.caption {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.metric strong { font-weight: 700; }
