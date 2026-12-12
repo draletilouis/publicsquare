@@ -1,14 +1,23 @@
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
 import { htmlEscape as esc } from './rich-text.mjs';
 import { dateLabel } from './editions.mjs';
+import { parseFragment } from 'parse5';
 
 const pageLink = slug => '{{page:'+slug+'}}';
+function repeatsOpening(summary, bodyHtml) {
+  const first = parseFragment(bodyHtml || '').childNodes.find(n => n.nodeName !== '#comment' && !(n.nodeName === '#text' && !n.value.trim()));
+  if (first?.tagName !== 'p') return false;
+  const text = n => n.nodeName === '#text' ? n.value : n.tagName === 'br' ? ' ' : (n.childNodes || []).map(text).join('');
+  const normalize = value => String(value || '').replace(/\s+/gu, ' ').trim();
+  return normalize(summary) === normalize(text(first));
+}
 export function authorName(data, records) {
   const author=records.find(r=>r.id===data.authorId && r.live);
   return author ? author.live.bylineName || author.live.title : data.author || '';
 }
 export function contentPage(data, records=[]) {
   const title=esc(data.title),author=authorName(data,records);
+  const deck=data.summary?.trim() && !repeatsOpening(data.summary,data.bodyHtml) ? '<p class="deck">'+esc(data.summary)+'</p>' : '';
   const metadata=[author,data.date && dateLabel(data.date)].filter(Boolean).join(' · ');
   const authorRecord=records.find(r=>r.id===data.authorId && r.live);
   const byline=authorRecord ? '<a href="'+pageLink(authorRecord.slug)+'">'+esc(author)+'</a>'+(data.date?' · '+esc(dateLabel(data.date)):'') : esc(metadata);
@@ -24,7 +33,7 @@ export function contentPage(data, records=[]) {
   const authorsArticles=data.kind==='author' ? records.filter(r=>r.live?.kind==='article' && r.live.authorId===data.id) : [];
   const related=authorsArticles.length ? '<aside><h2>Articles by '+title+'</h2>'+authorsArticles.map(r=>'<p><a href="'+pageLink(r.slug)+'">'+esc(r.live.title)+'</a></p>').join('')+'</aside>' : '';
   const tags=data.tags?'<nav class="article-tags" aria-label="Tags">'+data.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>'<a href="/pages/articles.html?q='+encodeURIComponent(t)+'">'+esc(liveSite('taxonomy')?.terms.find(term=>term.type==='tag'&&term.slug===t)?.name||t)+'</a>').join(' · ')+'</nav>':'';
-  return {title:title+' | Public Square EA',main:'<main id="main" class="'+cls+'" tabindex="-1"><article class="'+(data.kind==='article'?'story':'managed-detail')+'">'+info+profile+'<h1>'+title+'</h1><p class="deck">'+esc(data.summary)+'</p>'+(metadata?'<p class="byline">'+byline+'</p>':'')+event+image+metric+'<div class="prose">'+data.bodyHtml+'</div>'+download+video+tags+related+'</article><nav class="related"><a href="'+pageLink(back[0])+'">'+back[1]+'</a><a href="'+pageLink('library')+'">Research library</a></nav></main>'};
+  return {title:title+' | Public Square EA',main:'<main id="main" class="'+cls+'" tabindex="-1"><article class="'+(data.kind==='article'?'story':'managed-detail')+'">'+info+profile+'<h1>'+title+'</h1>'+deck+(metadata?'<p class="byline">'+byline+'</p>':'')+event+image+metric+'<div class="prose">'+data.bodyHtml+'</div>'+download+video+tags+related+'</article><nav class="related"><a href="'+pageLink(back[0])+'">'+back[1]+'</a><a href="'+pageLink('library')+'">Research library</a></nav></main>'};
 }
 export function contentListing(kind, records, sourceMain='') {
   const names={project:['Our projects','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};

@@ -9,8 +9,23 @@ process.env.CMS_DATA_DIR=directory;
 const {contentRecords,contentDetail,saveContent,cleanContent,ensureContent}=await import('../content-store.mjs');
 const {loadTemplates}=await import('../render.mjs');
 const {sanitizeHtml}=await import('../rich-text.mjs');
+const {contentPage}=await import('../content-render.mjs');
 const {db}=await import('../cms-db.mjs');
 after(async()=>{db.close();assert.ok(directory.startsWith(resolve(tmpdir())+sep+'psea-content-test-'));await rm(directory,{recursive:true,force:true});});
+
+test('detail pages show repeated introductions once while preserving rich text and distinct summaries',async()=>{
+  const data={kind:'bulletin',title:'A bulletin',summary:'History & identity matter.',bodyHtml:'\n<!-- opening -->\n<p>History &amp; <strong>identity</strong>\u00a0matter.</p><h2>Next story</h2><p>More news.</p>'};
+  const repeated=contentPage(data).main;
+  assert.ok(!repeated.includes('class="deck"'));
+  assert.ok(repeated.includes('<strong>identity</strong>'));
+  assert.ok(repeated.includes('<h2>Next story</h2>'));
+  assert.ok(contentPage({...data,summary:'A distinct summary.'}).main.includes('<p class="deck">A distinct summary.</p>'));
+  assert.ok(contentPage({...data,bodyHtml:'<h2>History &amp; identity matter.</h2><p>More news.</p>'}).main.includes('class="deck"'),'a matching heading is not an opening paragraph');
+  const templates=await loadTemplates();
+  const morning=await templates.render('morning-1.html');
+  assert.equal(morning.split('At the Jazz with Jajja youth townhall').length-1,1);
+  assert.ok(morning.includes('Who Answers to Whom?'));
+});
 
 test('local migration preserves addresses and keeps incomplete Wix projects in draft',async()=>{
   const all=await contentRecords(),archive=JSON.parse(await readFile(new URL('../archive-stories.json',import.meta.url),'utf8'));
