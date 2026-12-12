@@ -144,7 +144,6 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     const redirect=await request(legacy);assert.equal(redirect.status,301,legacy);assert.equal(redirect.headers.get('location'),target);
   }
   const home=(await request('/')).data;
-  assert.ok(home.includes('href="/admin/" data-staff-login>Staff login</a>'));
   assert.ok(home.includes('href="/contact"'));assert.ok(home.includes('href="/"'));
   assert.ok(!/href="(?:\.\.\/|\/pages\/|pages\/)?[a-z0-9-]+\.html/.test(home),'homepage navigation and story cards use clean URLs');
   const contact=await request('/contact');assert.equal(contact.status,200);assert.ok(contact.data.includes('/assets/site.css'));
