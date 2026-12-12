@@ -17,7 +17,7 @@ function drawList(){
   const query=$('#content-search').value.toLowerCase(),kind=$('#type-filter').value;
   const shown=records.filter(r=>(!kind||r.kind===kind)&&(r.title+' '+r.summary).toLowerCase().includes(query));
   $('#content-count').textContent=shown.length+' of '+records.length+' items';
-  $('#content-list').replaceChildren(...shown.map(r=>{const row=el('button','','page-row'),copy=el('span');row.type='button';copy.append(el('strong',r.title),el('small',labels[r.kind]+' · /'+r.slug));row.append(copy,el('span',r.state,'badge'));row.onclick=async()=>{if(busy||!canLeave())return;try{open(await api('content/'+r.id));}catch(e){say(e.message,true);}};return row;}));
+  $('#content-list').replaceChildren(...shown.map(r=>{const row=el('button','','page-row'),copy=el('span');row.type='button';copy.append(el('strong',r.title),el('small',labels[r.kind]));row.append(copy,el('span',r.state,'badge'));row.onclick=async()=>{if(busy||!canLeave())return;try{open(await api('content/'+r.id));}catch(e){say(e.message,true);}};return row;}));
 }
 function updateKind(){const kind=fields.kind.value;document.querySelectorAll('[data-kinds]').forEach(node=>node.hidden=!node.dataset.kinds.split(' ').includes(kind));fields.kind.disabled=!!current;$('#composer-title').textContent=current?labels[kind]+': '+fields.title.value:'New '+labels[kind].toLowerCase();}
 function updateCover(){ $('#remove-cover').hidden=!fields.cover.value;const value=fields.cover.value;$('#cover-preview').hidden=!value||!validUrl(value);if(!$('#cover-preview').hidden)$('#cover-preview').src=value;}
@@ -41,7 +41,7 @@ async function save(action,revisionId){
   catch(e){say(e.message,true);}finally{busy=false;form.inert=false;}
 }
 function changed(){dirty=true;$('#content-state').textContent='Unsaved changes';}
-form.addEventListener('input',event=>{changed();if(event.target===fields.slug)slugEdited=true;if(event.target===fields.title&&!slugEdited)fields.slug.value=slugify(fields.title.value);if(event.target===fields.cover)updateCover();});
+form.addEventListener('input',event=>{changed();if(event.target===fields.title&&!slugEdited)fields.slug.value=slugify(fields.title.value);if(event.target===fields.cover)updateCover();});
 fields.kind.addEventListener('change',updateKind);
 $('#body-editor').addEventListener('input',changed);
 $('#body-editor').addEventListener('paste',event=>{event.preventDefault();document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));changed();});
@@ -96,10 +96,10 @@ function updateAuthor(){
 fields.authorId.onchange=()=>{updateAuthor();changed();};
 $('#refresh-authors').onclick=async()=>{if(busy)return;const selected=fields.authorId.value;try{await refresh();authorOptions(selected);say('Author profiles refreshed. Your unsaved content is preserved.');}catch(e){say(e.message,true);}};
 $('#authors-nav').onclick=()=>{if(busy||!canLeave())return;dirty=false;$('#composer-panel').hidden=true;$('#library-panel').hidden=false;$('#type-filter').value='author';$('#content-search').value='';drawList();};
-let authorSlugEdited=false,authorPhoto=null,authorPhotoFile=null;
+let authorPhoto=null,authorPhotoFile=null;
 const authorForm=$('#author-form'),af=authorForm.elements;
-$('#create-author').onclick=()=>{if(busy)return;authorForm.reset();authorSlugEdited=false;authorPhoto=null;authorPhotoFile=null;$('#author-status').textContent='';$('#author-dialog').showModal();};
-af.slug.oninput=()=>{authorSlugEdited=true;};af.namedItem('name').oninput=()=>{if(!authorSlugEdited)af.slug.value=slugify('author-'+af.namedItem('name').value);};
+$('#create-author').onclick=()=>{if(busy)return;authorForm.reset();authorPhoto=null;authorPhotoFile=null;$('#author-status').textContent='';$('#author-dialog').showModal();};
+af.namedItem('name').oninput=()=>{af.slug.value=slugify('author-'+af.namedItem('name').value);};
 authorForm.onsubmit=async event=>{
   event.preventDefault();if(busy)return;const action=event.submitter.value;busy=true;authorForm.inert=true;form.inert=true;$('#author-status').textContent='Saving author…';
   try{const photo=af.photo.files[0];if(photo&&photo!==authorPhotoFile){if(!['image/jpeg','image/png','image/webp'].includes(photo.type))throw Error('Choose a JPG, PNG or WebP portrait.');authorPhoto=await uploadFile(photo);authorPhotoFile=photo;}
