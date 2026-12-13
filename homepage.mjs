@@ -29,7 +29,7 @@ function latest(records,main){
  return `<section class="sq-section wrap"><div class="sq-row"><h2>Latest publications</h2>${link('library','All publications')}</div><div class="sq-grid">${publications.map(({slug,live:d})=>`<article><small>${date(d.date)}</small><h3><a href="/${esc(slug)}">${esc(d.title)}</a></h3><p>${esc(authorName(d,records))}</p></article>`).join('')}</div>${lead && !publications.includes(lead)?`<p class="sq-pick">Editor selection · <a href="/${esc(lead.slug)}">${esc(lead.live.title)}</a></p>`:''}</section>`;
 }
 
-const mission='Public Square EA is a non-partisan think tank and civil society organisation based in Kampala. We help East Africans scrutinise public spending and measure the air they breathe.';
+const mission='Public Square EA is a non-partisan East African think tank and civil society organisation. We bring people together to debate ideas, shape public decisions and hold power accountable.';
 
 const hero = gallery => `<section class="sq-hero"><div class="wrap">
  <div class="sq-intro"><div class="sq-kicker">Independent think tank · East Africa</div>

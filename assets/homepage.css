@@ -58,3 +58,31 @@
 }
 .square .sq-pick{margin:36px 0 0}.sq-grid article{overflow-wrap:anywhere}
 @media(max-width:370px){.sq-gallery figcaption>div:not([hidden]){display:flex}}
+
+/* Homepage lockup. Show the original mark and wordmark beside the hero tagline.
+   A replacement logo from Site manager keeps its own proportions. */
+@supports selector(a:has(img)){
+  .top .bar>a:has(>img.logo[src="/assets/images/public-square-logo.webp"]){
+    position:relative;
+    width:min(222px,62vw);
+    aspect-ratio:5/1;
+    min-height:44px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    mix-blend-mode:multiply;
+  }
+  .top .bar>a>img.logo[src="/assets/images/public-square-logo.webp"]{
+    width:100%;
+    height:auto;
+    clip-path:inset(0 75% 0 0);
+  }
+  .top .bar>a:has(>img.logo[src="/assets/images/public-square-logo.webp"])::after{
+    content:"";
+    position:absolute;
+    inset-inline:25% 0;
+    height:auto;
+    aspect-ratio:315/54;
+    background:url("/assets/images/public-square-logo.webp") right 17% / 133.333% auto no-repeat;
+  }
+}
