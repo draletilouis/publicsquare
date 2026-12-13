@@ -14,11 +14,13 @@ export const defaultSocials=[
 ];
 const photoField=(name,label)=>field(name,label,'media',{imagesOnly:true});
 const defaultPhotos=[
- ['students','Track the Air, Kampala','Participants in the Track the Air run in Kampala'],
- ['market','Market day, Uganda','A busy market in Uganda'],
- ['campus','Student fieldwork','Students taking part in a clean air activity'],
- ['circle','Community dialogue','An outdoor community discussion']
-].map(([file,caption,alt])=>({image:'/assets/images/'+file+'.webp',caption,alt}));
+ ["students.webp","Track the Air, Kampala","Participants in the Track the Air run in Kampala"],
+ ["a-speaker-addresses-an-audience-beside-seated-1c5c42689.jpeg","Public debate","A speaker addresses an audience alongside seated panellists"],
+ ["field-art.webp","Art & Activism","Visitors discuss a portrait at an art exhibition"],
+ ["circle.webp","Community dialogue","An outdoor community discussion"],
+ ["field-air.webp","Air is Life","Four Air is Life participants in reflective vests beside a low wall"],
+ ["owino-wide.webp","Owino Market, Kampala","Owino Market in central Kampala seen from above"]
+].map(([file,caption,alt])=>({image:'/assets/images/'+file,caption,alt}));
 
 export const modules={
  photos:{

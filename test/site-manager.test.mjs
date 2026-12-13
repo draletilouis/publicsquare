@@ -135,7 +135,7 @@ test('homepage images have independent drafts, previews, publication and rollbac
  assert.ok(initial.includes('students.webp'));
  assert.ok(!initial.includes('Join the work'));
  assert.match(initial,/footer-links/);
- const value={...original,gallery:[{...original.gallery[2],caption:'Test <caption> & text'},original.gallery[0]],feature:'/assets/images/circle.webp',featureAlt:'Example feature'};
+ const value={...original,gallery:[{...original.gallery[2],image:'/assets/images/campus.webp',caption:'Test <caption> & text'},original.gallery[0]],feature:'/assets/images/circle.webp',featureAlt:'Example feature'};
  saveSite({key:'photos',action:'save',version:0,value},'test');
  assert.equal(await render(),initial);
  const preview=await previewSite('photos',value,render);
