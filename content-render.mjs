@@ -1,9 +1,10 @@
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
 import { htmlEscape as esc, summaryRepeatsOpening } from './rich-text.mjs';
 import { dateLabel } from './editions.mjs';
-import { readingLabel } from './reading-time.mjs';
+import { readingMinutes } from './reading-time.mjs';
 
 const pageLink = slug => '{{page:'+slug+'}}';
+export const publicationShare='<div class="publication-share" data-publication-share><details><summary aria-label="Share this publication"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.1M8.7 13.4 15.3 17.5"/></svg><span>Share</span></summary><div class="publication-share-popover" role="group" aria-label="Share publication"><button type="button" data-share-native>Share…</button><button type="button" data-copy-publication-link>Copy link</button></div></details><span role="status" aria-live="polite"></span></div>';
 export function authorName(data, records) {
   const author=records.find(r=>r.id===data.authorId && r.live);
   return author ? author.live.bylineName || author.live.title : data.author || '';
@@ -14,9 +15,10 @@ export function contentPage(data, records=[]) {
   // inserted between the headline and byline. Render the complete body once.
   const deck=data.kind!=='article' && data.summary?.trim() && !summaryRepeatsOpening(data.summary,data.bodyHtml) ? '<p class="deck">'+esc(data.summary)+'</p>' : '';
   const metadata=[author,data.date && dateLabel(data.date)].filter(Boolean).join(' · ');
-  const share='<div class="publication-share" data-publication-share><details><summary aria-label="Share this publication"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.1M8.7 13.4 15.3 17.5"/></svg><span>Share</span></summary><div class="publication-share-popover" role="group" aria-label="Share publication"><button type="button" data-share-native>Share…</button><button type="button" data-copy-publication-link>Copy link</button></div></details><span role="status" aria-live="polite"></span></div>';
+
   const authorRecord=records.find(r=>r.id===data.authorId && r.live);
-  const reading=data.kind==='article'?' · <span class="reading-time" title="Estimated reading time">'+readingLabel(data.bodyHtml)+'</span>':'';
+  const minutes=data.kind==='article'?readingMinutes(data.bodyHtml):0;
+  const reading=minutes?' · <span class="reading-time" title="Estimated reading time">'+minutes+' min read'+'</span>':'';
   const byline=(authorRecord ? '<a href="'+pageLink(authorRecord.slug)+'">'+esc(author)+'</a>'+(data.date?' · '+esc(dateLabel(data.date)):'') : esc(metadata))+reading;
   const image=data.cover && !data.bodyHtml.includes('src="'+data.cover+'"') ? '<figure class="field-photo"><img src="'+esc(data.cover)+'" alt="'+esc(data.coverAlt||'')+'"></figure>' : '';
   const metric=data.kind==='bulletin' && data.average ? '<section class="metric"><span class="label">Weekly average PM2.5</span><strong>'+esc(data.average)+' <span class="unit">µg/m³</span></strong><p>'+esc([data.start,data.end].filter(Boolean).join(' – '))+'</p><small>'+(data.sourceUrl?'<a href="'+esc(data.sourceUrl)+'">'+esc(data.source)+'</a>':esc(data.source))+'</small></section>' : '';
@@ -30,7 +32,7 @@ export function contentPage(data, records=[]) {
   const authorsArticles=data.kind==='author' ? records.filter(r=>r.live?.kind==='article' && r.live.authorId===data.id) : [];
   const related=authorsArticles.length ? '<aside><h2>Articles by '+title+'</h2>'+authorsArticles.map(r=>'<p><a href="'+pageLink(r.slug)+'">'+esc(r.live.title)+'</a></p>').join('')+'</aside>' : '';
   const tags=data.tags?'<nav class="article-tags" aria-label="Tags">'+data.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>'<a href="/pages/articles.html?q='+encodeURIComponent(t)+'">'+esc(liveSite('taxonomy')?.terms.find(term=>term.type==='tag'&&term.slug===t)?.name||t)+'</a>').join(' · ')+'</nav>':'';
-  return {title:title+' | Public Square EA',main:'<main id="main" class="'+cls+'" tabindex="-1"><article class="'+(data.kind==='article'?'story':'managed-detail')+'">'+info+profile+'<h1>'+title+'</h1>'+deck+(metadata?'<p class="byline">'+byline+'</p>':'')+share+event+image+metric+'<div class="prose">'+data.bodyHtml+'</div>'+download+video+tags+related+'</article><nav class="related"><a href="'+pageLink(back[0])+'">'+back[1]+'</a><a href="'+pageLink('library')+'">Research library</a></nav></main>'};
+  return {title:title+' | Public Square EA',main:'<main id="main" class="'+cls+'" tabindex="-1"><article class="'+(data.kind==='article'?'story':'managed-detail')+'">'+info+profile+'<h1>'+title+'</h1>'+deck+(metadata?'<p class="byline">'+byline+'</p>':'')+publicationShare+event+image+metric+'<div class="prose">'+data.bodyHtml+'</div>'+download+video+tags+(minutes>=5?publicationShare:'')+related+'</article><nav class="related"><a href="'+pageLink(back[0])+'">'+back[1]+'</a><a href="'+pageLink('library')+'">Research library</a></nav></main>'};
 }
 export function contentListing(kind, records, sourceMain='') {
   const names={project:['Our projects','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};

@@ -10,7 +10,7 @@ import { keyOf, editionPage, libraryEntry, populate } from "./editions.mjs";
 import { icon } from "./icons.mjs";
 import { effectiveSource } from "./cms-content.mjs";
 import { contentRecords } from "./content-store.mjs";
-import { contentPage, contentListing, refreshHomepage, authorName } from "./content-render.mjs";
+import { publicationShare, contentPage, contentListing, refreshHomepage, authorName } from "./content-render.mjs";
 import {pagePath,rewritePublicLinks} from './public-urls.mjs';
 import {publicOrigin} from './http-utils.mjs';
 
@@ -86,6 +86,14 @@ export async function loadTemplates(override = null) {
   function format({title,main},home,archiveCurrent = "",file="") {
     const root = '/';
     if(home) main=homepage(main,managed,!!liveSite('home')||override?.id==='index');
+    if(file==='air-data-guide.html') main=main.replace('<section',publicationShare+'<section');
+    if(file==='library.html'){
+      const resultsShare=publicationShare.replace('Share this publication','Share library results').replace('<span>Share</span>','<span>Share results</span>');
+      main=main.replace(/<p [^>]*id="results-count"[^>]*><\/p>/,count=>'<div class="library-results-bar">'+count+resultsShare+'</div>');
+    }
+    if(['articles','reports','videos','bulletins','air-archive','morning-archive','library'].includes(file.replace(/\.html$/,''))){
+      main+='<template id="card-share">'+publicationShare+'</template>';
+    }
     const formatted=layout
       .replace('</head>',file==='articles.html'?'<link rel="stylesheet" href="/assets/archive.css"></head>':'</head>')
       .replace('</head>',home?'<link rel="stylesheet" href="/assets/homepage.css"><script defer src="/assets/homepage.js"></script></head>':'</head>')

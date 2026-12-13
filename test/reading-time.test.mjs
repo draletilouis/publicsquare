@@ -32,3 +32,14 @@ test('reading time uses complete minutes with a 265 WPM baseline and declining i
   assert.equal(readingStats('<img>'.repeat(12)).imageSeconds,81);
   assert.equal(readingStats('<p>20,000 air-quality PM2.5 <em>cit</em>izens</p><a href="/x">report</a> https://x.org/a-very-long-url <div hidden>skip me</div>').words,5);
 });
+
+test('only articles of five minutes or more repeat Share after the body',()=>{
+  const article={kind:'article',title:'Story',date:'2026-12-13',author:'Writer',bodyHtml:'<p>'+'word '.repeat(1200)+'</p>'};
+  const long=contentPage(article).main;
+  assert.equal(long.match(/data-publication-share/g).length,2);
+  assert.ok(long.indexOf('data-publication-share')>long.indexOf('class="byline"'));
+  assert.ok(long.lastIndexOf('data-publication-share')>long.lastIndexOf('word '));
+  for(const item of [{...article,bodyHtml:'word '.repeat(1100)},{...article,kind:'report'}]){
+    assert.equal(contentPage(item).main.match(/data-publication-share/g).length,1);
+  }
+});

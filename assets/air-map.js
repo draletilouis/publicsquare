@@ -15,7 +15,7 @@ function toast(text){el('toast').textContent=text;el('toast').style.display='blo
 function state(){const center=map.getCenter();return new URLSearchParams({c:el('selContributor').value,min:el('minPM').value,max:el('maxPM').value,p:el('chkPoints').checked?'1':'0',l:el('chkLabels').checked?'1':'0',z:el('chkAutoZoom').checked?'1':'0',lat:center.lat.toFixed(5),lng:center.lng.toFixed(5),zoom:map.getZoom()});}
 function updateURL(){if(window.parent===window&&!new URLSearchParams(location.search).has('preview'))history.replaceState(null,'',location.pathname+'?'+state());}
 function applyURL(){const p=new URLSearchParams(location.search);const contributor=p.get('c');if([...el('selContributor').options].some(o=>o.value===contributor))el('selContributor').value=contributor;for(const id of ['minPM','maxPM']){const value=Number(p.get(id==='minPM'?'min':'max'));if(p.has(id==='minPM'?'min':'max')&&Number.isFinite(value)&&value>=0)el(id).value=value;}for(const [key,id]of [['p','chkPoints'],['l','chkLabels'],['z','chkAutoZoom']])if(p.has(key))el(id).checked=p.get(key)==='1';const lat=Number(p.get('lat')),lng=Number(p.get('lng')),zoom=Number(p.get('zoom'));if(p.has('lat')&&p.has('lng')&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-2&&lat<=5&&lng>=29&&lng<=36&&Number.isInteger(zoom)&&zoom>=3&&zoom<=20)map.setView([lat,lng],zoom);}
-function render(){
+function render(preserveView=false){
   if(!loaded)return;points.clearLayers();labels.clearLayers();
   const min=Number(el('minPM').value),max=Number(el('maxPM').value),who=el('selContributor').value;
   if(!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<min){el('statNote').textContent='Enter a nonnegative minimum and a maximum at least as large.';for(const id of ['statReadings','statContrib','statAvg','statMax'])el(id).textContent='—';return;}
@@ -27,7 +27,7 @@ function render(){
   if(el('chkPoints').checked)for(let i=0;i<shown;i++){const r=filtered[Math.floor(i*filtered.length/shown)],popup=node('div');popup.append(node('strong',r.contributor),node('p',r.pm+' µg/m³'),node('small',r.time?'Recorded local time: '+r.time+' (timezone unconfirmed)':'Recording time unavailable'));L.circleMarker([r.lat,r.lng],{radius:4,fillColor:color(r.pm),color:'transparent',weight:0,fillOpacity:.72}).bindPopup(popup).addTo(points);}
   if(el('chkLabels').checked)for(const [name,list]of groups){const mid=list[Math.floor(list.length/2)],label=node('div',name);label.className='start-label';L.marker([mid.lat,mid.lng],{icon:L.divIcon({className:'',html:label,iconSize:[1,1]}),interactive:false}).addTo(labels);}
   el('statNote').textContent=filtered.length?(el('chkPoints').checked&&shown<filtered.length?'Showing '+shown.toLocaleString()+' sampled points. ':'')+'Statistics include all '+filtered.length.toLocaleString()+' matching readings.':'No published readings match these filters.';
-  if(filtered.length&&el('chkAutoZoom').checked)map.fitBounds(filtered.map(r=>[r.lat,r.lng]),{padding:[35,35],maxZoom:17});updateURL();
+  if(!preserveView&&filtered.length&&el('chkAutoZoom').checked)map.fitBounds(filtered.map(r=>[r.lat,r.lng]),{padding:[35,35],maxZoom:17});updateURL();
 }
 async function load(){
   if(loading)return;loading=true;el('retryData').hidden=true;
@@ -38,13 +38,24 @@ async function load(){
     if(!initialState){applyURL();initialState=true;}
     el('lastUpdated').textContent=(data.preview?'PRIVATE DRAFT PREVIEW · ':'Published community monitoring · ')+records.length.toLocaleString()+' validated readings. Recorded times have no confirmed timezone.';
     el('dataQuality').textContent=Number(data.quality.invalidCoordinates||0).toLocaleString()+' archived source rows with invalid coordinates are withheld pending review. Recent-time filters are unavailable until recording timezones are confirmed. The default maximum filter is 500; raise it to include higher readings.';
-    el('downloadLinks').replaceChildren(...data.collections.map(c=>{const li=node('li');if(c.readings.length){const a=node('a',(c.title||c.file)+' · '+c.contributor+' — '+c.readings.length.toLocaleString()+' readings');if(data.preview)li.append(document.createTextNode(a.textContent+' (downloads available after publishing)'));else{a.href='/api/air-map/download/'+encodeURIComponent(c.file);li.append(a);}}else li.textContent=c.contributor+' — withheld for coordinate review';return li;}));render();
+    el('downloadLinks').replaceChildren(...data.collections.map(c=>{const li=node('li');if(c.readings.length){const a=node('a',(c.title||c.file)+' · '+c.contributor+' — '+c.readings.length.toLocaleString()+' readings');if(data.preview)li.append(document.createTextNode(a.textContent+' (downloads available after publishing)'));else{a.href='/api/air-map/download/'+encodeURIComponent(c.file);li.append(a);}}else li.textContent=c.contributor+' — withheld for coordinate review';return li;}));render(requestedMapView);
   }catch(error){el('lastUpdated').textContent=loaded?'Could not refresh readings. Showing the last successfully loaded dataset.':'Map readings are unavailable. Please retry shortly.';el('retryData').hidden=false;}
   finally{loading=false;}
 }
-for(const id of ['selContributor','minPM','maxPM','chkPoints','chkLabels','chkAutoZoom'])el(id).addEventListener('change',render);
+for(const id of ['selContributor','minPM','maxPM','chkPoints','chkLabels','chkAutoZoom'])el(id).addEventListener('change',()=>render());
 let rangeTimer;for(const id of ['minPM','maxPM'])el(id).addEventListener('input',()=>{clearTimeout(rangeTimer);rangeTimer=setTimeout(render,150);});
 el('btnReset').onclick=()=>{el('selContributor').value='__ALL__';el('minPM').value=0;el('maxPM').value=500;el('chkPoints').checked=true;el('chkLabels').checked=false;el('chkAutoZoom').checked=false;map.setView([defaultMapView.latitude,defaultMapView.longitude],defaultMapView.zoom);render();};
+// Reuse the same view action outside the collapsed phone filter panel.
+const shareView=el('btnShare');
+const desktopShareRow=shareView.parentElement;
+const compactMap=matchMedia('(max-width:700px)');
+function placeShareView(){
+  if(compactMap.matches)el('filterSwitch').after(shareView);
+  else desktopShareRow.append(shareView);
+}
+compactMap.addEventListener('change',placeShareView);
+placeShareView();
+shareView.disabled=true;
 el('btnShare').onclick=async()=>{const url=new URL('/map/index.html',location.origin);url.search=state().toString();try{await navigator.clipboard.writeText(url.href);toast('Map link copied');}catch{prompt('Copy this map link:',url.href);}};
 el('btnDownloadList').onclick=()=>el('downloads').showModal();el('closeDownloads').onclick=()=>el('downloads').close();
 el('btnCopyMethods').onclick=async()=>{const text=el('methodText').textContent;try{await navigator.clipboard.writeText(text);toast('Methodology copied');}catch{prompt('Copy methodology:',text);}};
@@ -52,4 +63,4 @@ el('filterSwitch').onclick=()=>{const open=document.body.classList.toggle('filte
 el('retryData').onclick=load;map.on('moveend',()=>{if(loaded)updateURL();});load();
 setInterval(()=>{if(!document.hidden)load();},300000);
 
-(document.getElementById('mapDraftSettings')?Promise.resolve(JSON.parse(document.getElementById('mapDraftSettings').textContent)):fetch('/api/map-settings').then(r=>r.ok?r.json():{})).then(settings=>{if(settings.legend?.length){legendItems=settings.legend;legendSource=settings.legendSource||'';legend.remove();legend.addTo(map);render();}if(settings.title)document.title=settings.title;if(settings.intro)el('mapIntro').textContent=settings.intro;if(settings.methodology)el('methodText').textContent=settings.methodology;if(settings.guidance)el('guidanceText').textContent=settings.guidance;if(Number.isFinite(settings.latitude)&&Number.isFinite(settings.longitude)&&Number.isFinite(settings.zoom)){defaultMapView=settings;if(!requestedMapView)map.setView([settings.latitude,settings.longitude],settings.zoom);}}).catch(()=>{});
+(document.getElementById('mapDraftSettings')?Promise.resolve(JSON.parse(document.getElementById('mapDraftSettings').textContent)):fetch('/api/map-settings').then(r=>r.ok?r.json():{})).then(settings=>{if(settings.legend?.length){legendItems=settings.legend;legendSource=settings.legendSource||'';legend.remove();legend.addTo(map);render(requestedMapView);}if(settings.title)document.title=settings.title;if(settings.intro)el('mapIntro').textContent=settings.intro;if(settings.methodology)el('methodText').textContent=settings.methodology;if(settings.guidance)el('guidanceText').textContent=settings.guidance;if(Number.isFinite(settings.latitude)&&Number.isFinite(settings.longitude)&&Number.isFinite(settings.zoom)){defaultMapView=settings;if(!requestedMapView)map.setView([settings.latitude,settings.longitude],settings.zoom);}}).catch(()=>{});

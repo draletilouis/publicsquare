@@ -34,17 +34,6 @@ if (shareButton) shareButton.addEventListener("click", async () => {
     if (error.name !== "AbortError") status.textContent = url;
   }
 });
-document.querySelectorAll('[data-publication-share]').forEach(menu=>{
-  const pageUrl=new URL(location.href);pageUrl.hash='';pageUrl.search='';
-  const url=pageUrl.href,title=document.querySelector('main h1')?.textContent?.trim()||document.title;
-  const text=title+' — Public Square EA';
-  const status=menu.querySelector('[role=status]');
-  menu.querySelector('[data-share-native]').addEventListener('click',async()=>{if(!navigator.share){status.textContent='Sharing is unavailable in this browser. Copy the link instead.';return;}try{await navigator.share({title,text,url});menu.querySelector('details').open=false;}catch(error){if(error.name!=='AbortError')status.textContent='Sharing is unavailable right now.';}});
-  menu.querySelector('[data-copy-publication-link]').addEventListener('click',async()=>{
-    try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else throw Error('Clipboard unavailable');status.textContent='Link copied';menu.querySelector('details').open=false;}
-    catch{window.prompt('Copy this publication link:',url);status.textContent='Copy the link to share this publication.';}
-  });
-});
 const library = document.querySelector("#library-search");
 if (library) {
   const query = library.elements.q;
@@ -198,3 +187,76 @@ if (archive) {
   archive.hidden = false;
   window.addEventListener("popstate", restore);
 }
+
+// Add compact actions after building the search indexes so menu text isn't searchable.
+const shareTemplate=document.querySelector('#card-share');
+if(shareTemplate){
+  for(const card of document.querySelectorAll('.feed-item, .managed-card, #library-list > li')){
+    const link=card.querySelector('h2 a');
+    if(!link)continue;
+    const action=shareTemplate.content.firstElementChild.cloneNode(true);
+    action.classList.add('card-share');
+    const trigger=action.querySelector('summary');
+    trigger.setAttribute('aria-label','Share '+link.textContent.trim());
+    trigger.title='Share';
+    trigger.querySelector('span').remove();
+    if(card.matches('.feed-item'))card.querySelector('.feed-author').append(action);
+    else if(card.matches('.managed-card'))link.closest('h2').parentElement.append(action);
+    else link.closest('h2').before(action);
+  }
+}
+
+window.addEventListener('resize',()=>{
+  document.querySelectorAll('[data-publication-share] details[open]').forEach(details=>details.open=false);
+});
+document.querySelectorAll('[data-publication-share]').forEach(menu=>{
+  const details=menu.querySelector('details');
+  const trigger=menu.querySelector('summary');
+  const panel=menu.querySelector('.publication-share-popover');
+  const status=menu.querySelector('[role=status]');
+  const link=menu.closest('.feed-item,.managed-card,#library-list > li')?.querySelector('h2 a');
+  const results=menu.closest('.library-results-bar');
+  const title=link?.textContent.trim()||document.querySelector('main h1')?.textContent.trim()||document.title;
+  function shareUrl(){
+    const url=new URL(link?.href||location.href);
+    url.hash='';
+    url.search='';
+    if(results){
+      for(const key of ['q','format']){
+        const value=library.elements[key].value.trim();
+        if(value)url.searchParams.set(key,value);
+      }
+    }
+    return url.href;
+  }
+  let timer;
+  function notify(message){
+    clearTimeout(timer);
+    status.textContent=message;
+    timer=setTimeout(()=>status.textContent='',3500);
+  }
+  details.addEventListener('toggle',()=>{
+    if(!details.open)return;
+    status.textContent='';
+    const box=trigger.getBoundingClientRect();
+    panel.style.left=Math.min(0,innerWidth-box.left-panel.offsetWidth-12)+'px';
+    const above=box.bottom+panel.offsetHeight+10>innerHeight&&box.top>panel.offsetHeight+10;
+    panel.style.top=above?'auto':'calc(100% + 6px)';
+    panel.style.bottom=above?'calc(100% + 6px)':'auto';
+  });
+  const native=menu.querySelector('[data-share-native]');
+  native.hidden=!navigator.share;
+  native.addEventListener('click',async()=>{
+    try{
+      await navigator.share({title,text:title+' — Public Square EA',url:shareUrl()});
+      details.open=false;
+    }catch(error){if(error.name!=='AbortError')notify('Sharing unavailable. Try Copy link.');}
+  });
+  menu.querySelector('[data-copy-publication-link]').addEventListener('click',async()=>{
+    const url=shareUrl();
+    try{await navigator.clipboard.writeText(url);notify('Link copied');}
+    catch{window.prompt('Copy this link:',url);}
+    details.open=false;
+    trigger.focus({preventScroll:true});
+  });
+});
