@@ -1,3 +1,4 @@
+import {homepage} from './homepage.mjs';
 import {liveSite,listingSettings} from './site-manager.mjs';
 import {applySiteHtml,managedHomepage,homepageLabels,blockMarkup,partnerMarkup} from './site-render.mjs';
 import { readFile, readdir } from "node:fs/promises";
@@ -83,7 +84,9 @@ export async function loadTemplates(override = null) {
   }
   function format({title,main},home,archiveCurrent = "",file="") {
     const root = '/';
+    if(home) main=homepage(main,managed,!!liveSite('home')||override?.id==='index');
     const formatted=layout
+      .replace('</head>',home?'<link rel="stylesheet" href="/assets/homepage.css"><script defer src="/assets/homepage.js"></script></head>':'</head>')
       .replace("{{archive-current}}",archiveCurrent ? ' aria-current="' + archiveCurrent + '"' : "")
       .replace("{{title}}", () => title)
       .replace("{{main}}", () => main)
