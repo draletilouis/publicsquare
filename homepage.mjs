@@ -3,7 +3,7 @@ import {authorName} from './content-render.mjs';
 
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
 const link = (path,title,style='jump') => `<a class="${style}" href="/${path}">${title} <span aria-hidden="true">→</span></a>`;
-const image = (file,alt) => `<img loading="lazy" src="/assets/images/${file}.webp" alt="${alt}">`;
+import {liveSite,modules} from './site-manager.mjs';
 const paths = [
  'M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
  'M20 3C20 16 18 21 7 18 2 7 12 6 20 3ZM3 22 15 10',
@@ -31,22 +31,23 @@ function latest(records,main){
 
 const mission='Public Square EA is a non-partisan think tank and civil society organisation based in Kampala. We help East Africans scrutinise public spending and measure the air they breathe.';
 
-const hero = `<section class="sq-hero"><div class="wrap">
+const hero = gallery => `<section class="sq-hero"><div class="wrap">
  <div class="sq-intro"><div class="sq-kicker">Independent think tank · East Africa</div>
  <h1>Ideas.<br>Organizing.<br><em>People.</em></h1>
  <p>${mission}</p>
  <div class="sq-actions">${link('projects','Explore our work','sq-btn')}${link('about','About us')}</div></div>
- <figure class="sq-gallery"><img src="/assets/images/students.webp" alt="Participants in the Track the Air run in Kampala" fetchpriority="high">
- <figcaption><span aria-live="polite">Track the Air, Kampala</span><div hidden><button type="button" aria-label="Previous photograph">←</button><button type="button" aria-label="Next photograph">→</button></div></figcaption></figure>
+ <figure class="sq-gallery" data-photos="${esc(JSON.stringify(gallery))}">
+ <img src="${esc(gallery[0].image)}" alt="${esc(gallery[0].alt)}" fetchpriority="high">
+ <figcaption><span aria-live="polite">${esc(gallery[0].caption)}</span><div hidden><button type="button" aria-label="Previous photograph">←</button><button type="button" aria-label="Next photograph">→</button></div></figcaption></figure>
  </div></section>`;
-const involvement=`<section class="sq-end"><div class="wrap"><div><h2>Join the work</h2><p>Measure air quality, organise on campus or support our research.</p></div>${link('contact','Get involved','sq-btn')}</div></section>`;
-const feature=`<section class="sq-feature wrap">${image('research','Participants in the AirTrack field project')}<div><div class="sq-kicker">Air is Life</div><h2 lang="lg">Empewo bwe bulamu</h2><p>What happens between one monitor and the next? Kampala residents carry portable sensors on school runs, market trips and walks to work to find out.</p><div class="sq-actions">${link('portable-monitors','Borrow a monitor','sq-btn')}${link('air-quality-map','Open map')}</div></div></section>`;
+const feature=photos=>`<section class="sq-feature wrap"><img loading="lazy" src="${esc(photos.feature)}" alt="${esc(photos.featureAlt)}"><div><div class="sq-kicker">Air is Life</div><h2 lang="lg">Empewo bwe bulamu</h2><p>What happens between one monitor and the next? Kampala residents carry portable sensors on school runs, market trips and walks to work to find out.</p><div class="sq-actions">${link('portable-monitors','Borrow a monitor','sq-btn')}${link('air-quality-map','Open map')}</div></div></section>`;
 const impact=`<section class="sq-section wrap"><div class="sq-row"><h2>What changed?</h2>${link('articles','All articles')}</div><div class="sq-grid two">
  <article><small>12 Dec 2026 · Closed</small><h3>Uganda Telecom transaction</h3><p>Public Square closed #UTLHeist following a directive to terminate the transaction with Rowad Capital.</p>${link('public-square-ea-statement-closing-the-utlheist-campaign','Follow the decision')}</article>
  <article><small>5 Dec 2026 · Closed</small><h3>Justice for pensioners</h3><p>The Court of Appeal dismissed a bid for 20% of awards due to more than 1,600 former employees.</p>${link('justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners','Read the case')}</article></div></section>`;
 
 export function homepage(main,records,configured){
+ const photos=liveSite('photos')||modules.photos.defaults;
  // Preserve editorial selections and custom sections below the permanent introduction.
  const news=configured?main.replace(/^<main[^>]*>|<\/main>$/g,'').replaceAll('<h1','<h2').replaceAll('</h1>','</h2>').replaceAll('owino-market-in-central-kampala-seen-from-abo-214760dca.jpg','owino-small.webp'):latest(records,main);
- return `<main id="main" class="square" tabindex="-1">${hero}${programmes()}${impact}${feature}${news}${involvement}</main>`;
+ return `<main id="main" class="square" tabindex="-1">${hero(photos.gallery)}${programmes()}${impact}${feature(photos)}${news}</main>`;
 }

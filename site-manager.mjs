@@ -7,9 +7,30 @@ import {AsyncLocalStorage} from 'node:async_hooks';
 const previewContext=new AsyncLocalStorage();
 const field=(name,label,type='text',extra={})=>({name,label,type,...extra});
 const blockFields=[field('type','Section type','choice',{options:['text','heading','image','gallery','cards','quote','statistic','download','video','cta','related']}),field('title','Heading'),field('text','Text','textarea'),field('image','Image','media'),field('alt','Image description'),field('url','Link / download / video address','url'),field('images','Gallery images','rows',{fields:[field('image','Image','media'),field('alt','Image description')]}),field('items','Selected publications','rows',{fields:[field('contentId','Publication','content')]}),field('hidden','Hide section','boolean')];
+
+export const defaultSocials=[
+ {label:'X',url:'https://x.com/PublicSquareEA'},
+ {label:'YouTube',url:'https://www.youtube.com/@PublicSquareEastAfrica'}
+];
+const photoField=(name,label)=>field(name,label,'media',{imagesOnly:true});
+const defaultPhotos=[
+ ['students','Track the Air, Kampala','Participants in the Track the Air run in Kampala'],
+ ['market','Market day, Uganda','A busy market in Uganda'],
+ ['campus','Student fieldwork','Students taking part in a clean air activity'],
+ ['circle','Community dialogue','An outdoor community discussion']
+].map(([file,caption,alt])=>({image:'/assets/images/'+file+'.webp',caption,alt}));
+
 export const modules={
+ photos:{
+  label:'Homepage images',
+  fields:[
+   field('gallery','Homepage gallery','rows',{fields:[photoField('image','Photograph'),field('caption','Caption'),field('alt','Image description')]}),
+   photoField('feature','Air is Life photograph'),field('featureAlt','Air is Life image description')
+  ],
+  defaults:{gallery:defaultPhotos,feature:'/assets/images/research.webp',featureAlt:'Participants in the AirTrack field project'}
+ },
  listings:{label:'Listing pages',fields:[field('articlePageSize','Articles per page (1–100)','number',{min:1,max:100,step:1}),field('lists','Listing settings','rows',{fields:[field('kind','Listing','choice',{options:['article','project','report','video','event','author','bulletin','library']}),field('heading','Page heading (blank keeps existing)'),field('intro','Introduction','textarea'),field('emptyText','Empty / no matching results message'),field('sort','Order','choice',{options:['default','newest','oldest','title','manual']})]})],defaults:{articlePageSize:6,lists:[]}},
- site:{label:'Site settings',fields:[field('name','Site name'),field('logo','Logo','media'),field('description','Footer description','textarea'),field('email','Contact email','email'),field('phone','Phone'),field('address','Address','textarea'),field('copyright','Copyright'),field('menu','Navigation','rows',{fields:[field('label','Label'),field('url','Destination','url'),field('group','Dropdown group (optional)')]}),field('socials','Social links','rows',{fields:[field('label','Label'),field('url','Address','url')]})],defaults:{name:'Public Square EA',logo:'/assets/images/public-square-logo.webp',description:'An East African think tank working on civic participation, public accountability and the environment.',email:'info@publicsquareea.org',menu:[{label:'Articles & analysis',url:'/articles',group:'Publications'},{label:'Reports & briefs',url:'/reports',group:'Publications'},{label:'Bulletins',url:'/bulletins',group:'Publications'},{label:'Videos',url:'/videos',group:'Publications'},{label:'Research library',url:'/library',group:'Publications'},{label:'Projects',url:'/projects'},{label:'Air quality map',url:'/air-quality-map'},{label:'About Public Square',url:'/about',group:'About'},{label:'Our team',url:'/team',group:'About'},{label:'Contact',url:'/contact'}],socials:[]}},
+ site:{label:'Site settings',fields:[field('name','Site name'),field('logo','Logo','media'),field('description','Footer description','textarea'),field('email','Contact email','email'),field('phone','Phone'),field('address','Address','textarea'),field('copyright','Copyright'),field('menu','Navigation','rows',{fields:[field('label','Label'),field('url','Destination','url'),field('group','Dropdown group (optional)')]}),field('socials','Social links','rows',{fields:[field('label','Label'),field('url','Address','url')]})],defaults:{name:'Public Square EA',logo:'/assets/images/public-square-logo.webp',description:'Ideas, Organizing, People',address:'Kampala, Uganda',email:'info@publicsquareea.org',menu:[{label:'Articles & analysis',url:'/articles',group:'Publications'},{label:'Reports & briefs',url:'/reports',group:'Publications'},{label:'Bulletins',url:'/bulletins',group:'Publications'},{label:'Videos',url:'/videos',group:'Publications'},{label:'Research library',url:'/library',group:'Publications'},{label:'Projects',url:'/projects'},{label:'Air quality map',url:'/air-quality-map'},{label:'About Public Square',url:'/about',group:'About'},{label:'Our team',url:'/team',group:'About'},{label:'Contact',url:'/contact'}],socials:defaultSocials}},
  home:{label:'Homepage',fields:[field('enabled','Use managed homepage','boolean'),field('latest','Automatically select latest article as lead','boolean'),field('lead','Lead story','content'),field('leadSnippet','Lead story snippet (blank uses article summary)','textarea'),field('leadImage','Override lead image','media'),field('leadAlt','Lead image description'),field('intro','Homepage introduction','textarea'),field('leadEyebrow','Lead topic label'),field('leadButton','Lead button label'),field('leadCaption','Lead image caption'),field('storiesHeading','Featured stories heading'),field('storiesButton','All articles link label'),field('bulletinEyebrow','Bulletin topic label'),field('bulletinButton','Bulletin button label'),field('mapButton','Air map link label'),field('bulletinCaption','Bulletin image caption'),field('partnersHeading','Partners heading'),field('bulletin','Featured bulletin','content'),field('project','Featured project','content'),field('sections','Homepage sections (move to reorder)','rows',{fields:[field('type','Section','choice',{options:['lead','bulletin','project','stories','partners']}),field('hidden','Hide section','boolean')]}),field('stories','Featured stories','rows',{fields:[field('contentId','Publication','content')]})],defaults:{enabled:false,latest:true,sections:[{type:'lead'},{type:'bulletin'},{type:'stories'},{type:'partners'}],stories:[]}},
  pages:{label:'Page sections',fields:[field('pages','Pages','rows',{fields:[field('slug','Page address'),field('title','Page title'),field('blocks','Sections','rows',{fields:blockFields})]})],defaults:{pages:[]}},
  taxonomy:{label:'Categories & tags',fields:[field('terms','Reusable terms','rows',{fields:[field('slug','Stable identifier'),field('name','Display name'),field('type','Type','choice',{options:['category','tag']})]}),field('relations','Related publications','rows',{fields:[field('source','Publication','content'),field('target','Related publication','content')]})],defaults:{terms:[{slug:'politics',name:'Politics & accountability',type:'category'},{slug:'economy',name:'Economy',type:'category'},{slug:'climate',name:'Climate & environment',type:'category'},{slug:'air',name:'Air quality',type:'category'},{slug:'society',name:'Society',type:'category'}],relations:[]}},
@@ -30,8 +51,20 @@ export function siteDocument(key){
  return {key,label:schema.label,fields:schema.fields,version:row?.version||0,draft,live:row?.live?JSON.parse(row.live):null,revisions:db.prepare('SELECT id,version,action,actor,created FROM site_revisions WHERE key=? ORDER BY id DESC LIMIT 30').all(key)};
 }
 export function liveSite(key){const preview=previewContext.getStore();if(preview?.key===key)return preview.value;if(!modules[key])throw problem('Settings not found.',404);const row=db.prepare('SELECT live FROM site_documents WHERE key=?').get(key);return row?.live?JSON.parse(row.live):null;}
-export function previewSite(key,value,work){if(!modules[key])throw problem('Settings not found.');return previewContext.run({key,value:clean(modules[key].fields,value)},work);}
-export function saveSite(input,actor){const old=siteDocument(input.key);if(!['save','publish','restore','unpublish'].includes(input.action))throw problem('Choose a save action.');let value=input.value;if(input.action==='restore'){const r=db.prepare('SELECT data FROM site_revisions WHERE id=? AND key=?').get(input.revisionId,input.key);if(!r)throw problem('Revision not found.');value=JSON.parse(r.data);}const data=clean(modules[input.key].fields,value);
+function cleanDocument(key,value){
+ const data=clean(modules[key].fields,value);
+ if(key==='photos'){
+  const validImage=url=>/^\/(assets|media)\/[^?#]+\.(jpe?g|png|webp)$/i.test(url);
+  if(!data.gallery.length)throw problem('Keep at least one gallery photograph.');
+  for(const [i,item] of data.gallery.entries()){
+   if(!validImage(item.image)||!item.alt)throw problem('Choose an image and enter a description for photograph '+(i+1)+'.');
+  }
+  if(!validImage(data.feature)||!data.featureAlt)throw problem('Choose an Air is Life photograph and enter its description.');
+ }
+ return data;
+}
+export function previewSite(key,value,work){if(!modules[key])throw problem('Settings not found.');return previewContext.run({key,value:cleanDocument(key,value)},work);}
+export function saveSite(input,actor){const old=siteDocument(input.key);if(!['save','publish','restore','unpublish'].includes(input.action))throw problem('Choose a save action.');let value=input.value;if(input.action==='restore'){const r=db.prepare('SELECT data FROM site_revisions WHERE id=? AND key=?').get(input.revisionId,input.key);if(!r)throw problem('Revision not found.');value=JSON.parse(r.data);}const data=cleanDocument(input.key,value);
  if(input.key==='listings'&&data.lists.some(l=>l.kind==='library'&&!['default','title'].includes(l.sort)))throw problem('Use default or title order for the research library.');
  if(input.key==='listings'&&new Set(data.lists.map(l=>l.kind)).size!==data.lists.length)throw problem('Use one settings entry per listing.');
  if(input.key==='pages'){const seen=new Set();for(const p of data.pages){if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)||!p.title||seen.has(p.slug))throw problem('Each page needs a unique lowercase address and title.');if(reservedSlugs.has(p.slug)||['index','site-layout'].includes(p.slug))throw problem('Manage the homepage separately.');if(db.prepare('SELECT id FROM content_records WHERE slug=? OR source_key=?').get(p.slug,p.slug))throw problem('Edit publication pages in the Content library.');seen.add(p.slug);}}

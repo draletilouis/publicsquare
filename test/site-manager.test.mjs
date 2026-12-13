@@ -127,3 +127,26 @@ test('admin lead snippets display in full on either homepage without altering th
  }
  publish('home',original);
 });
+
+test('homepage images have independent drafts, previews, publication and rollback',async()=>{
+ const render=async()=> (await loadTemplates()).render('index.html');
+ const original=siteDocument('photos').draft;
+ const initial=await render();
+ assert.ok(initial.includes('students.webp'));
+ assert.ok(!initial.includes('Join the work'));
+ assert.match(initial,/footer-links/);
+ const value={...original,gallery:[{...original.gallery[2],caption:'Test <caption> & text'},original.gallery[0]],feature:'/assets/images/circle.webp',featureAlt:'Example feature'};
+ saveSite({key:'photos',action:'save',version:0,value},'test');
+ assert.equal(await render(),initial);
+ const preview=await previewSite('photos',value,render);
+ assert.match(preview,/src="\/assets\/images\/campus.webp"/);
+ assert.match(preview,/Test &lt;caption&gt; &amp; text/);
+ assert.match(preview,/circle.webp" alt="Example feature"/);
+ publish('photos',value);
+ assert.equal(await render(),preview);
+ assert.throws(()=>publish('photos',{...value,gallery:[]}),/at least one/);
+ assert.throws(()=>publish('photos',{...value,feature:'/media/test.pdf'}),/Air is Life/);
+ assert.throws(()=>publish('photos',{...value,gallery:[{...value.gallery[0],alt:''}]}),/description/);
+ saveSite({key:'photos',action:'unpublish',version:siteDocument('photos').version,value},'test');
+ assert.equal(await render(),initial);
+});
