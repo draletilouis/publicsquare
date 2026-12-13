@@ -1,6 +1,6 @@
 {
   "origin": "https://publicsquareea.org",
-  "checkedAt": "2026-12-13T00:14:51.894Z",
+  "checkedAt": "2026-12-13T00:22:08.253Z",
   "articles": 43,
   "passed": 43,
   "failures": [],
@@ -10,6 +10,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -18,6 +19,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -26,6 +28,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -34,6 +37,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -42,6 +46,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "6 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -50,6 +55,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -58,6 +64,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "7 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -66,6 +73,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -74,6 +82,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "7 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -82,6 +91,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -90,6 +100,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -98,6 +109,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "9 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -106,6 +118,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -114,6 +127,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "4 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -122,6 +136,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -130,6 +145,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -138,6 +154,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "2 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -146,6 +163,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -154,6 +172,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -162,6 +181,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -170,6 +190,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -178,6 +199,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "2 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -186,6 +208,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -194,6 +217,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -202,6 +226,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -210,6 +235,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -218,6 +244,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -226,6 +253,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "1 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -234,6 +262,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -242,6 +271,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "6 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -250,6 +280,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "6 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -258,6 +289,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "4 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -266,6 +298,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "4 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -274,6 +307,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -282,6 +316,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "6 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -290,6 +325,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "7 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -298,6 +334,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "7 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -306,6 +343,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -314,6 +352,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -322,6 +361,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "6 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -330,6 +370,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "3 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -338,6 +379,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "2 min read",
       "fullTextPreserved": true,
       "pass": true
     },
@@ -346,6 +388,7 @@
       "status": 200,
       "noExcerptHeader": true,
       "bylineAfterHeadline": true,
+      "readingTime": "5 min read",
       "fullTextPreserved": true,
       "pass": true
     }
