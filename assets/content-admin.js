@@ -17,7 +17,7 @@ async function api(path,body){
 function canLeave(){return !dirty||confirm('Discard unsaved changes?');}
 const slugify=text=>text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,140).replace(/-$/,'');
 function authorOptions(selected=''){
-  fields.authorId.replaceChildren(new Option('Type an author name',''),...records.filter(r=>r.kind==='author').map(r=>new Option((r.writingName||r.title)+(r.state==='Draft'?' (draft — publish before use)':''),r.id)));
+  fields.authorId.replaceChildren(new Option('Type an author name',''),...records.filter(r=>r.kind==='author').sort((a,b)=>(a.writingName||a.title).localeCompare(b.writingName||b.title)).map(r=>new Option((r.writingName||r.title)+(r.state==='Draft'?' (draft — publish before use)':''),r.id)));
   fields.authorId.value=selected;updateAuthor();
 }
 async function refresh(){records=await api('content');drawList();}
@@ -60,6 +60,7 @@ function data(){
     if(!paragraph){paragraph=el('p');body.insertBefore(paragraph,node);}paragraph.append(node);
   }
   d.bodyHtml=body.innerHTML;
+  if(current?.draft.contributorOnly)d.contributorOnly=true;
   d.summaryAuto=!d.summary.trim();
   if(d.summaryAuto){body.querySelectorAll('figcaption').forEach(node=>node.remove());const opening=(body.querySelector('p')||body).textContent.replace(/\s+/g,' ').trim();d.summary=opening.length>280?opening.slice(0,277).trimEnd()+'…':opening;}
   return d;

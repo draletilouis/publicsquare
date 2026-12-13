@@ -1,0 +1,275 @@
+{
+  "checkedAt": "2026-12-12T23:59:39.721Z",
+  "origin": "local",
+  "articles": 43,
+  "authors": 8,
+  "categories": {
+    "politics": 15,
+    "economy": 4,
+    "climate": 2,
+    "air": 17,
+    "society": 4,
+    "news": 1
+  },
+  "failures": [],
+  "rows": [
+    {
+      "slug": "jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe",
+      "author": "Anthony Natif",
+      "profile": "author-anthony-natif",
+      "category": "politics"
+    },
+    {
+      "slug": "dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work",
+      "author": "Anthony Natif",
+      "profile": "author-anthony-natif",
+      "category": "economy"
+    },
+    {
+      "slug": "public-square-ea-at-cop31",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "climate"
+    },
+    {
+      "slug": "better-days-at-uganda-telecom",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "politics"
+    },
+    {
+      "slug": "public-square-ea-at-the-africa-clean-air-forum-2026-from-clean-air-data-to-public-accountability",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "letter-to-president-museveni-on-choosing-bugisu-leaders",
+      "author": "Anthony Natif",
+      "profile": "author-anthony-natif",
+      "category": "politics"
+    },
+    {
+      "slug": "kampala-s-air-crisis-is-a-policy-crisis",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "when-air-quality-information-speaks-the-people-s-language-policy-becomes-stronger-1",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "democratizing-air-quality-information-and-advocacy-in-uganda",
+      "author": "Dicta Asiimwe",
+      "profile": "author-asiimwe-benedicta",
+      "category": "air"
+    },
+    {
+      "slug": "public-square-ea-at-cop30",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "climate"
+    },
+    {
+      "slug": "time-to-pass-on-the-air-quality-running-rod",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "from-data-to-dialogue-public-square-on-ntv-uganda",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "from-the-streets-of-kalerwe-to-the-global-stage-in-new-orleans",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "it-is-one-thing-to-collect-data-it-is-another-entirely-to-ensure-that-data-speaks-to-the-heart-of-p",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "expansion-of-the-citizen-science-initiative-under-the-portable-monitor-borrowing-programme",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "ac-may-become-a-concentrated-source-of-the-very-pollutants-you-re-trying-to-escape",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "charcoal-usage-can-push-pm-2-5-levels-to-473-31-times-over-the-daily-health-limit",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "successful-installation-of-air-quality-monitors-at-bulange-a-significant-achievement-for-the-health",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "the-portable-monitor-borrowing-programme-1",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "transition-to-full-authoritarianism-through-the-performance-of-change-politics",
+      "author": "Dicta Asiimwe",
+      "profile": "author-asiimwe-benedicta",
+      "category": "politics"
+    },
+    {
+      "slug": "a-case-for-simplifying-and-popularizing-philosophical-thought-in-uganda-s-context",
+      "author": "Joe M. Watema",
+      "profile": "author-joe-m-watema",
+      "category": "society"
+    },
+    {
+      "slug": "the-folly-in-imposing-socially-conservative-values-on-pluralistic-societies",
+      "author": "Joe M. Watema",
+      "profile": "author-joe-m-watema",
+      "category": "society"
+    },
+    {
+      "slug": "uganda-s-economic-house-of-cards-how-stable-is-it-really",
+      "author": "Herbert Abaho",
+      "profile": "author-abaho-herbert",
+      "category": "economy"
+    },
+    {
+      "slug": "when-offered-a-taste-of-real-life-freedom-majority-ugandans-choose-aversion",
+      "author": "Joe M. Watema",
+      "profile": "author-joe-m-watema",
+      "category": "society"
+    },
+    {
+      "slug": "permissible-prejudice-an-observation-about-online-discourse-on-whether-prejudice-can-ever-have-a-re",
+      "author": "Joe M. Watema",
+      "profile": "author-joe-m-watema",
+      "category": "society"
+    },
+    {
+      "slug": "to-collaborate-or-not-the-dilemma-of-engaging-with-president-museveni-s-regime",
+      "author": "Dicta Asiimwe",
+      "profile": "author-asiimwe-benedicta",
+      "category": "politics"
+    },
+    {
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-2",
+      "author": "Draleti Louis",
+      "profile": "author-draleti-louis",
+      "category": "politics"
+    },
+    {
+      "slug": "the-political-education-of-an-activist",
+      "author": "Draleti Louis",
+      "profile": "author-draleti-louis",
+      "category": "politics"
+    },
+    {
+      "slug": "press-statement-for-immediate-release",
+      "author": "Public Square",
+      "profile": "author-public-square",
+      "category": "politics"
+    },
+    {
+      "slug": "ideology-and-development-lessons-from-post-independent-africa",
+      "author": "Draleti Louis",
+      "profile": "author-draleti-louis",
+      "category": "economy"
+    },
+    {
+      "slug": "banks-and-telecom-companies-the-parasitic-tapeworms-of-uganda-s-economy",
+      "author": "Anthony Natif",
+      "profile": "author-anthony-natif",
+      "category": "economy"
+    },
+    {
+      "slug": "open-letter-to-president-yoweri-museveni-a-call-for-urgent-action-on-transparency-and-accountabilit",
+      "author": "Public Square",
+      "profile": "author-public-square",
+      "category": "politics"
+    },
+    {
+      "slug": "we-should-all-defend-tiktoker-pressure-24-7-even-if-we-abhor-his-words",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "politics"
+    },
+    {
+      "slug": "public-square-ea-statement-closing-the-utlheist-campaign",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "politics"
+    },
+    {
+      "slug": "our-clean-air-pledge-building-a-student-led-movement-across-uganda-s-universities",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "mubs-students-take-clean-air-learning-beyond-the-classroom",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "what-testing-airtrack-in-kampala-means-to-us",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "public-square-in-the-press",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "news"
+    },
+    {
+      "slug": "a-university-can-help-an-entire-community-understand-the-air-it-breathes",
+      "author": "Owomugisha Julian Tabaro",
+      "profile": "author-owomugisha-julian-tabaro",
+      "category": "air"
+    },
+    {
+      "slug": "why-official-vehicles-are-for-official-work",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "politics"
+    },
+    {
+      "slug": "justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "politics"
+    },
+    {
+      "slug": "court-of-appeal-dismisses-bid-to-divert-20-percent-of-pensioners-awards",
+      "author": "Pamoja Public Square EA",
+      "profile": "author-pamoja-public-square-ea",
+      "category": "politics"
+    },
+    {
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-1",
+      "author": "Draleti Louis",
+      "profile": "author-draleti-louis",
+      "category": "politics"
+    }
+  ]
+}

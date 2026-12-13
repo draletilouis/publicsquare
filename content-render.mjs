@@ -33,7 +33,7 @@ export function contentListing(kind, records, sourceMain='') {
   const [defaultHeading,layout]=names[kind];
   const config=listingSettings(kind);
   const heading=config.heading?esc(config.heading):sourceMain.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1] || defaultHeading;
-  const selected=records.filter(r=>r.live?.kind===kind);
+  const selected=records.filter(r=>r.live?.kind===kind && !(kind==='author' && r.live.contributorOnly));
   const ordered=sortListing(selected.map(r=>({...r.live,id:r.id})),config.sort,kind==='project'||kind==='author'?'manual':'newest');
   const byId=new Map(selected.map(r=>[r.id,r]));
   const items=ordered.map(r=>byId.get(r.id));
