@@ -69,7 +69,7 @@ test('publication intros suppress truncated repeats after media and preserve dis
     const html=contentPage({kind,title:'Publication',summary,bodyHtml:body}).main;
     assert.ok(!html.includes('class="deck"'),kind+' repeats its excerpt');
     assert.ok(html.includes(opening));assert.ok(html.includes('The rest of the article.'));
-    assert.ok(contentPage({kind,title:'Publication',summary:'A distinct overview with additional information.',bodyHtml:body}).main.includes('class="deck"'));
+    assert.equal(contentPage({kind,title:'Publication',summary:'A distinct overview with additional information.',bodyHtml:body}).main.includes('class="deck"'),kind!=='article');
   }
   assert.ok(summaryRepeatsOpening(summary.replace(/\.\.\.$/,'…'),body));
   assert.ok(!summaryRepeatsOpening('Public...',body),'a very short overlap is insufficient');
@@ -83,6 +83,10 @@ test('publication intros suppress truncated repeats after media and preserve dis
     const html=await templates.render(record.slug+'.html'),tree=parse(html);
     const prose=findNode(tree,n=>hasClass(n,'prose'));
     assert.equal(plainText(serialize(prose)),plainText(record.live.bodyHtml),record.slug+' must retain its full body text');
+    if(record.kind==='article'){
+      assert.ok(!findNode(tree,n=>hasClass(n,'deck')),record.slug+' must not show its listing excerpt as an article introduction');
+      assert.match(html,/<h1>[^]*?<\/h1><p class="byline">/,record.slug+' places the author directly after the headline');
+    }
     if(summaryRepeatsOpening(record.live.summary,record.live.bodyHtml))assert.ok(!findNode(tree,n=>hasClass(n,'deck')),record.slug+' repeats its opening summary');
   }
   const example=all.find(r=>r.slug==='jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe');
@@ -90,6 +94,15 @@ test('publication intros suppress truncated repeats after media and preserve dis
   assert.ok(!rendered.includes('class="deck"'),'the screenshot article must not show a second, truncated introduction');
   assert.ok(rendered.includes('Anthony Natif'));
   assert.ok((await templates.render('articles.html')).includes(example.live.summary.replaceAll('&','&amp;').replaceAll("'",'&#39;')),'listing excerpts remain available');
+});
+
+test('Wix article headers omit excerpts even when they span paragraphs or start with image captions',()=>{
+  const {main}=contentPage({kind:'article',title:'Article',author:'Writer',date:'2026-12-13',summary:'Caption. First paragraph. The next paragraph begins,...',bodyHtml:'<figure><img src="/media/image.jpg" alt=""><figcaption>Caption.</figcaption></figure><p>First paragraph.</p><p>The next paragraph begins, then continues in full.</p>'});
+  assert.ok(!main.includes('class="deck"'));
+  assert.ok(!main.includes('begins,...'));
+  assert.match(main,/<h1>Article<\/h1><p class="byline">Writer/);
+  assert.ok(main.includes('<figcaption>Caption.</figcaption>'));
+  assert.ok(main.includes('<p>The next paragraph begins, then continues in full.</p>'));
 });
 
 test('published metadata and rich content drive detail pages, archives, library and homepage',async()=>{

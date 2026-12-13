@@ -9,7 +9,9 @@ export function authorName(data, records) {
 }
 export function contentPage(data, records=[]) {
   const title=esc(data.title),author=authorName(data,records);
-  const deck=data.summary?.trim() && !summaryRepeatsOpening(data.summary,data.bodyHtml) ? '<p class="deck">'+esc(data.summary)+'</p>' : '';
+  // Article summaries are listing excerpts, as on Wix, not an extra paragraph
+  // inserted between the headline and byline. Render the complete body once.
+  const deck=data.kind!=='article' && data.summary?.trim() && !summaryRepeatsOpening(data.summary,data.bodyHtml) ? '<p class="deck">'+esc(data.summary)+'</p>' : '';
   const metadata=[author,data.date && dateLabel(data.date)].filter(Boolean).join(' · ');
   const share='<div class="publication-share" data-publication-share><details><summary aria-label="Share this publication"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.1M8.7 13.4 15.3 17.5"/></svg><span>Share</span></summary><div class="publication-share-popover" role="group" aria-label="Share publication"><button type="button" data-share-native>Share…</button><button type="button" data-copy-publication-link>Copy link</button></div></details><span role="status" aria-live="polite"></span></div>';
   const authorRecord=records.find(r=>r.id===data.authorId && r.live);
