@@ -36,7 +36,7 @@ export async function libraryMarkup(files, directory, editions = []) {
     const title = textOnly(markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "");
     const summary = key === "air-quality-map" ? "Explore portable monitor readings recorded by community contributors in Kampala." :
       [...markup.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(match => textOnly(match[1])).find(value => value.length >= 48 && value !== byline) || "";
-    const excerpt = summary.length > 155 ? summary.slice(0, 154).replace(/\s+\S*$/, "") + "…" : summary;
+    const excerpt = summary;
     return { key, kind, title, byline, excerpt };
   }));
   const entries = records.filter(Boolean).concat(editions).sort((a, b) => a.title.localeCompare(b.title, "en"));

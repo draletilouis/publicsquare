@@ -1,3 +1,4 @@
+import {publicationCopy} from '../publication-copy.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parse, parseFragment } from 'parse5';
 import { readingLabel } from '../reading-time.mjs';
@@ -12,7 +13,7 @@ const normalize = value => value.replace(/\s+/g, ' ').trim();
 const rows = [];
 for (let offset = 0; offset < snapshot.records.length; offset += 4) {
   rows.push(...await Promise.all(snapshot.records.slice(offset, offset + 4).map(async source => {
-    const expected = source.draft;
+    const expected = publicationCopy(source.draft);
     const response = await fetch(new URL('/' + expected.slug, origin), { signal: AbortSignal.timeout(30000) });
     const document = parse(await response.text());
     const title = normalize(text(find(document, n => n.tagName === 'h1') || {}));

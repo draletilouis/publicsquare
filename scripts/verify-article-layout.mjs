@@ -1,3 +1,4 @@
+import {publicationCopy} from '../publication-copy.mjs';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { parse, parseFragment } from 'parse5';
 import { readingLabel } from '../reading-time.mjs';
@@ -12,7 +13,8 @@ const norm=s=>s.replace(/\s+/g,' ').trim();
 const rows=[];
 const articles=snapshot.records.filter(r=>r.draft.kind==='article');
 for(let offset=0;offset<articles.length;offset+=4){
- rows.push(...await Promise.all(articles.slice(offset,offset+4).map(async({draft:d})=>{
+ rows.push(...await Promise.all(articles.slice(offset,offset+4).map(async({draft})=>{
+  const d=publicationCopy(draft);
   const response=await fetch(new URL('/'+d.slug,origin));
   const page=parse(await response.text()),story=find(page,n=>n.tagName==='article'&&has(n,'story'));
   if(!story)return {slug:d.slug,status:response.status,pass:false};

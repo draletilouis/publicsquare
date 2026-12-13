@@ -1,3 +1,4 @@
+import {publicationCopy} from './publication-copy.mjs';
 import {homepage} from './homepage.mjs';
 import {liveSite,listingSettings} from './site-manager.mjs';
 import {applySiteHtml,managedHomepage,homepageLabels,blockMarkup,partnerMarkup} from './site-render.mjs';
@@ -31,7 +32,7 @@ function articleLinks(markup) {
 export async function loadTemplates(override = null) {
   const custom=liveSite('pages')?.pages||[];
   const originals = (await readdir(content)).filter(file => /^[a-z0-9-]+\.html$/.test(file));
-  const managed = await contentRecords();
+  const managed = (await contentRecords()).map(r=>r.live ? {...r,live:publicationCopy(r.live)} : r);
   const managedSources = new Set(managed.map(r=>r.sourceKey).filter(Boolean));
   const liveManaged = managed.filter(r=>r.live);
   const published = (await records()).filter(r=>r.live).sort((a,b)=>b.live.date.localeCompare(a.live.date) || b.published.localeCompare(a.published));
@@ -100,7 +101,7 @@ export async function loadTemplates(override = null) {
       });
     return rewritePublicLinks(applySiteHtml(formatted,home?'/':'/pages/'+file,managed),publicOrigin);
   }
-  return { files, render, preview: draft => format(draft.kind ? contentPage(draft,managed) : editionPage(draft),false).replace("<head>",'<head><base href="/">') };
+  return { files, render, preview: draft => format(draft.kind ? contentPage(publicationCopy(draft),managed) : editionPage(draft),false).replace("<head>",'<head><base href="/">') };
 }
 function dateLabelForLibrary(date) { return new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z')); }
 

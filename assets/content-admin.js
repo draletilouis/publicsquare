@@ -62,7 +62,15 @@ function data(){
   d.bodyHtml=body.innerHTML;
   if(current?.draft.contributorOnly)d.contributorOnly=true;
   d.summaryAuto=!d.summary.trim();
-  if(d.summaryAuto){body.querySelectorAll('figcaption').forEach(node=>node.remove());const opening=(body.querySelector('p')||body).textContent.replace(/\s+/g,' ').trim();d.summary=opening.length>280?opening.slice(0,277).trimEnd()+'…':opening;}
+  if(d.summaryAuto){
+    body.querySelectorAll('figcaption').forEach(node=>node.remove());
+    const opening=([...body.querySelectorAll('p')].find(p=>p.textContent.trim())||body).textContent.replace(/\s+/g,' ').trim();
+    d.summary=opening;
+    if(opening.length>280 && typeof Intl.Segmenter==='function'){
+      const sentences=new Intl.Segmenter('en',{granularity:'sentence'}).segment(opening);
+      d.summary=sentences[Symbol.iterator]().next().value.segment.trim();
+    }
+  }
   return d;
 }
 function scheduleAutosave(){clearTimeout(autosaveTimer);if(!saveBlocked)autosaveTimer=setTimeout(autosave,1800);}

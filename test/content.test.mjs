@@ -1,3 +1,4 @@
+import {publicationCopy} from '../publication-copy.mjs';
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile} from 'node:fs/promises';
@@ -82,7 +83,7 @@ test('publication intros suppress truncated repeats after media and preserve dis
   for(const record of all.filter(r=>r.live&&['article','bulletin','report','video','event'].includes(r.kind))){
     const html=await templates.render(record.slug+'.html'),tree=parse(html);
     const prose=findNode(tree,n=>hasClass(n,'prose'));
-    assert.equal(plainText(serialize(prose)),plainText(record.live.bodyHtml),record.slug+' must retain its full body text');
+    assert.equal(plainText(serialize(prose)),plainText(publicationCopy(record.live).bodyHtml),record.slug+' must retain its reviewed body text');
     if(record.kind==='article'){
       assert.ok(!findNode(tree,n=>hasClass(n,'deck')),record.slug+' must not show its listing excerpt as an article introduction');
       assert.match(html,/<h1>[^]*?<\/h1><p class="byline">/,record.slug+' places the author directly after the headline');

@@ -14,7 +14,7 @@ text and metadata. Source Sans 3 is self-hosted as a variable WOFF2 with weights
 Article and bulletin text share a responsive 18–20px reading size, 1.65 line height,
 and a maximum measure of 68ch. The shared type tokens also supply the admin and map.
 
-Articles display an estimated reading time alongside the author/date and on archive cards. It is calculated from the full readable body at 250 words per minute, rounded up to at least one minute. It updates automatically on edits; summaries, markup, image alt text and link destinations are excluded.
+Articles display an estimated reading time alongside the author/date and on archive cards. It is calculated from the full readable body at 265 words per minute plus 12 seconds for the first inline image, 11 for the second and one second less per additional image down to a three-second minimum. The result rounds to the nearest minute with a one-minute minimum. It updates automatically on edits; summaries, markup, image alt text and link destinations are excluded.
 
 Use Node.js 24. Run `npm ci`, then `npm run dev` and open **http://127.0.0.1:4173/**. The site has its own CMS and requires no Wix account. Stop a foreground server with Ctrl+C.
 
