@@ -1,0 +1,353 @@
+{
+  "origin": "https://publicsquareea.org",
+  "checkedAt": "2026-12-13T00:14:51.894Z",
+  "articles": 43,
+  "passed": 43,
+  "failures": [],
+  "rows": [
+    {
+      "slug": "public-square-ea-statement-closing-the-utlheist-campaign",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "our-clean-air-pledge-building-a-student-led-movement-across-uganda-s-universities",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "mubs-students-take-clean-air-learning-beyond-the-classroom",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "what-testing-airtrack-in-kampala-means-to-us",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "public-square-in-the-press",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "a-university-can-help-an-entire-community-understand-the-air-it-breathes",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "why-official-vehicles-are-for-official-work",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "court-of-appeal-dismisses-bid-to-divert-20-percent-of-pensioners-awards",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "jajja-s-bazukulu-are-also-in-owino-kisekka-and-katwe",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "public-square-ea-at-cop31",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "better-days-at-uganda-telecom",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "public-square-ea-at-the-africa-clean-air-forum-2026-from-clean-air-data-to-public-accountability",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "letter-to-president-museveni-on-choosing-bugisu-leaders",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "kampala-s-air-crisis-is-a-policy-crisis",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "when-air-quality-information-speaks-the-people-s-language-policy-becomes-stronger-1",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "democratizing-air-quality-information-and-advocacy-in-uganda",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "public-square-ea-at-cop30",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "time-to-pass-on-the-air-quality-running-rod",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "from-data-to-dialogue-public-square-on-ntv-uganda",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "from-the-streets-of-kalerwe-to-the-global-stage-in-new-orleans",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "it-is-one-thing-to-collect-data-it-is-another-entirely-to-ensure-that-data-speaks-to-the-heart-of-p",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "expansion-of-the-citizen-science-initiative-under-the-portable-monitor-borrowing-programme",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "ac-may-become-a-concentrated-source-of-the-very-pollutants-you-re-trying-to-escape",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "charcoal-usage-can-push-pm-2-5-levels-to-473-31-times-over-the-daily-health-limit",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "successful-installation-of-air-quality-monitors-at-bulange-a-significant-achievement-for-the-health",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "the-portable-monitor-borrowing-programme-1",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "transition-to-full-authoritarianism-through-the-performance-of-change-politics",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "a-case-for-simplifying-and-popularizing-philosophical-thought-in-uganda-s-context",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "the-folly-in-imposing-socially-conservative-values-on-pluralistic-societies",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "uganda-s-economic-house-of-cards-how-stable-is-it-really",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "when-offered-a-taste-of-real-life-freedom-majority-ugandans-choose-aversion",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "permissible-prejudice-an-observation-about-online-discourse-on-whether-prejudice-can-ever-have-a-re",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "to-collaborate-or-not-the-dilemma-of-engaging-with-president-museveni-s-regime",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-2",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-1",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "the-political-education-of-an-activist",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "press-statement-for-immediate-release",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "ideology-and-development-lessons-from-post-independent-africa",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "banks-and-telecom-companies-the-parasitic-tapeworms-of-uganda-s-economy",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "open-letter-to-president-yoweri-museveni-a-call-for-urgent-action-on-transparency-and-accountabilit",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    },
+    {
+      "slug": "we-should-all-defend-tiktoker-pressure-24-7-even-if-we-abhor-his-words",
+      "status": 200,
+      "noExcerptHeader": true,
+      "bylineAfterHeadline": true,
+      "fullTextPreserved": true,
+      "pass": true
+    }
+  ]
+}
