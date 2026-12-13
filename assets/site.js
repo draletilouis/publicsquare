@@ -127,6 +127,9 @@ if (archive) {
   const pagination = document.querySelector(".feed-pages");
   const previous = pagination.querySelector('[data-move="-1"]');
   const next = pagination.querySelector('[data-move="1"]');
+  const featured = document.querySelector('.pub-feed [data-featured]');
+  const position = document.createComment('Featured article position');
+  featured?.before(position);
   const configuredPageSize = Number(archive.dataset.pageSize);
   const pageSize = Number.isInteger(configuredPageSize) && configuredPageSize >= 1 && configuredPageSize <= 100 ? configuredPageSize : 6;
   let page = 1;
@@ -143,6 +146,13 @@ if (archive) {
     const pages = Math.ceil(matches.length / pageSize);
     page = Math.max(1, Math.min(page, pages));
     const start = (page - 1) * pageSize;
+    // Move the actual article so keyboard order follows the layout and it never appears twice.
+    if (featured) {
+      const promote = page === 1 && !topic.value && !query.value.trim();
+      if (promote) archive.before(featured);
+      else position.after(featured);
+      featured.classList.toggle('archive-feature', promote);
+    }
     const visible = new Set(matches.slice(start, start + pageSize));
     for (const record of records) record.item.hidden = !visible.has(record);
     count.textContent = matches.length ? matches.length + (matches.length === 1 ? " story" : " stories") : archive.dataset.emptyText || "No matching stories";

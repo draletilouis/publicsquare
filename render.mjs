@@ -86,6 +86,7 @@ export async function loadTemplates(override = null) {
     const root = '/';
     if(home) main=homepage(main,managed,!!liveSite('home')||override?.id==='index');
     const formatted=layout
+      .replace('</head>',file==='articles.html'?'<link rel="stylesheet" href="/assets/archive.css"></head>':'</head>')
       .replace('</head>',home?'<link rel="stylesheet" href="/assets/homepage.css"><script defer src="/assets/homepage.js"></script></head>':'</head>')
       .replace("{{archive-current}}",archiveCurrent ? ' aria-current="' + archiveCurrent + '"' : "")
       .replace("{{title}}", () => title)

@@ -178,3 +178,22 @@ test('automatic summary mode survives draft saves, publishing and revisions',asy
   assert.equal(restored.draft.summaryAuto,true);
   await saveContent({id:saved.id,version:restored.version,action:'unpublish',draft:restored.draft},'test');
 });
+
+test('archive features one photo story and preserves editor changes to imported summaries and covers',async()=>{
+  const {renderArchive}=await import('../archive.mjs');
+  const notes=JSON.parse(await readFile(new URL('../archive-excerpts.json',import.meta.url),'utf8'));
+  const slug='court-of-appeal-dismisses-bid-to-divert-20-percent-of-pensioners-awards';
+  const record=(key,cover,summary,date)=>({slug:key,live:{kind:'article',title:key,cover,summary,date,author:'Public Square EA'}});
+  const scan=record(slug,notes[slug].documentCover,notes[slug].original,'2026-12-05');
+  const story=record('fieldwork','/assets/images/field-air.webp','Field report','2026-12-04');
+  const render=records=>renderArchive('{{archive-stories}}',[],records);
+  const html=await render([scan,story]);
+  assert.equal(html.match(/data-featured/g)?.length,1);
+  assert.ok(html.includes(notes[slug].summary));
+  assert.ok(!html.includes(notes[slug].documentCover));
+  assert.equal((await render([scan])).includes('data-featured'),false);
+  const updated=await render([record(slug,'/assets/images/market.webp','Updated by the editor','2026-12-05')]);
+  assert.match(updated,/data-featured/);
+  assert.match(updated,/Updated by the editor/);
+  assert.match(updated,/market\.webp/);
+});
