@@ -5,26 +5,12 @@ const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZo
 const link = (path,title,style='jump') => `<a class="${style}" href="/${path}">${title} <span aria-hidden="true">→</span></a>`;
 const image = (file,alt) => `<img loading="lazy" src="/assets/images/${file}.webp" alt="${alt}">`;
 const paths = [
- 'M3 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h10a3 3 0 1 1-3 3',
  'M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
  'M20 3C20 16 18 21 7 18 2 7 12 6 20 3ZM3 22 15 10',
  'M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14',
  'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4'
 ];
 const symbol = i => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`;
-
-export function airRows(records){
- return records.filter(r=>r.live?.kind==='bulletin' && r.live.average!=='' && r.live.average!=null && Number.isFinite(+r.live.average) && r.live.start && r.live.end)
-  .sort((a,b)=>b.live.end.localeCompare(a.live.end)).map(({slug,live:d})=>({...d,slug}));
-}
-const period = d => new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).formatRange(new Date(d.start),new Date(d.end));
-function airPanel(d){
- if(!d)return link('bulletins','Read our bulletins');
- return `<section class="sq-air"><div class="wrap">${symbol(0)}<div><strong>Kampala air quality</strong><small>${period(d)}</small></div>
- <div class="air-number">${Number(d.average).toFixed(1)} <b>µg/m³</b></div>
- <div><strong>Weekly PM2.5 average</strong><small>${esc(d.source||'Source unavailable')}</small></div>
- ${link(esc(d.slug),'Read the bulletin')}</div></section>`;
-}
 
 const areas=[
  ['Public accountability','How do public officials spend our money?','why-official-vehicles-are-for-official-work'],
@@ -33,7 +19,7 @@ const areas=[
  ['Entrepreneurship','Who benefits from state investment?','dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work']
 ];
 function programmes(){
- return `<section class="sq-section wrap"><div class="sq-row"><h2>Our work</h2>${link('projects','All projects')}</div><div class="sq-areas">${areas.map(([title,body,url],i)=>`<a href="/${url}">${symbol(i+1)}<h3>${title} <span>↗</span></h3><p>${body}</p></a>`).join('')}</div></section>`;
+ return `<section class="sq-section wrap"><div class="sq-row"><h2>Our work</h2>${link('projects','All projects')}</div><div class="sq-areas">${areas.map(([title,body,url],i)=>`<a href="/${url}">${symbol(i)}<h3>${title} <span>↗</span></h3><p>${body}</p></a>`).join('')}</div></section>`;
 }
 
 function latest(records,main){
@@ -62,5 +48,5 @@ const impact=`<section class="sq-section wrap"><div class="sq-row"><h2>What chan
 export function homepage(main,records,configured){
  // Preserve editorial selections and custom sections below the permanent introduction.
  const news=configured?main.replace(/^<main[^>]*>|<\/main>$/g,'').replaceAll('<h1','<h2').replaceAll('</h1>','</h2>').replaceAll('owino-market-in-central-kampala-seen-from-abo-214760dca.jpg','owino-small.webp'):latest(records,main);
- return `<main id="main" class="square" tabindex="-1">${hero}${airPanel(airRows(records)[0])}${programmes()}${impact}${feature}${news}${involvement}</main>`;
+ return `<main id="main" class="square" tabindex="-1">${hero}${programmes()}${impact}${feature}${news}${involvement}</main>`;
 }
