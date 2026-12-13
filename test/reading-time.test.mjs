@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readingMinutes, readingLabel } from '../reading-time.mjs';
+import { contentPage } from '../content-render.mjs';
+
+test('reading estimates count full readable text with a one-minute minimum',()=>{
+  assert.equal(readingLabel(''),'1 min read');
+  assert.equal(readingMinutes('<p>'+'word '.repeat(250)+'</p>'),1);
+  assert.equal(readingMinutes('<p>'+'word '.repeat(251)+'</p>'),2);
+  assert.equal(readingMinutes('<p>'+'word '.repeat(500)+'</p>'),2);
+  assert.equal(readingMinutes('<p>'+'word '.repeat(250)+'</p><p>Next</p>'),2);
+  assert.equal(readingMinutes('<p>'+'<strong>word</strong> '.repeat(250)+'</p><script>'+'ignored '.repeat(500)+'</script><img alt="'+'ignored '.repeat(500)+'">'),1);
+  assert.equal(readingMinutes('<p>'+'<em>wo</em>rd '.repeat(250)+'</p>'),1);
+});
+
+test('article reading time follows author/date and changes when the full story changes',()=>{
+  const data={kind:'article',title:'Story',author:'Writer',date:'2026-12-13',summary:'word '.repeat(1000),bodyHtml:'<p>Short story.</p>'};
+  const page=contentPage(data).main;
+  assert.match(page,/Writer · 13 December 2026 · <span class="reading-time"[^>]*>1 min read/);
+  assert.ok(!page.includes('class="deck"'));
+  assert.ok(contentPage({...data,bodyHtml:'<p>'+'word '.repeat(501)+'</p>'}).main.includes('>3 min read</span>'));
+  assert.ok(!contentPage({...data,kind:'project'}).main.includes('reading-time'));
+});

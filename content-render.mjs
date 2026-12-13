@@ -1,6 +1,7 @@
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
 import { htmlEscape as esc, summaryRepeatsOpening } from './rich-text.mjs';
 import { dateLabel } from './editions.mjs';
+import { readingLabel } from './reading-time.mjs';
 
 const pageLink = slug => '{{page:'+slug+'}}';
 export function authorName(data, records) {
@@ -15,7 +16,8 @@ export function contentPage(data, records=[]) {
   const metadata=[author,data.date && dateLabel(data.date)].filter(Boolean).join(' · ');
   const share='<div class="publication-share" data-publication-share><details><summary aria-label="Share this publication"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.1M8.7 13.4 15.3 17.5"/></svg><span>Share</span></summary><div class="publication-share-popover" role="group" aria-label="Share publication"><button type="button" data-share-native>Share…</button><button type="button" data-copy-publication-link>Copy link</button></div></details><span role="status" aria-live="polite"></span></div>';
   const authorRecord=records.find(r=>r.id===data.authorId && r.live);
-  const byline=authorRecord ? '<a href="'+pageLink(authorRecord.slug)+'">'+esc(author)+'</a>'+(data.date?' · '+esc(dateLabel(data.date)):'') : esc(metadata);
+  const reading=data.kind==='article'?' · <span class="reading-time" title="Estimated reading time">'+readingLabel(data.bodyHtml)+'</span>':'';
+  const byline=(authorRecord ? '<a href="'+pageLink(authorRecord.slug)+'">'+esc(author)+'</a>'+(data.date?' · '+esc(dateLabel(data.date)):'') : esc(metadata))+reading;
   const image=data.cover && !data.bodyHtml.includes('src="'+data.cover+'"') ? '<figure class="field-photo"><img src="'+esc(data.cover)+'" alt="'+esc(data.coverAlt||'')+'"></figure>' : '';
   const metric=data.kind==='bulletin' && data.average ? '<section class="metric"><span class="label">Weekly average PM2.5</span><strong>'+esc(data.average)+' <span class="unit">µg/m³</span></strong><p>'+esc([data.start,data.end].filter(Boolean).join(' – '))+'</p><small>'+(data.sourceUrl?'<a href="'+esc(data.sourceUrl)+'">'+esc(data.source)+'</a>':esc(data.source))+'</small></section>' : '';
   const download=data.attachment ? '<p class="report-actions"><a class="cta" href="'+esc(data.attachment)+'">Download report</a></p>' : '';

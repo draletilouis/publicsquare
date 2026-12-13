@@ -14,6 +14,8 @@ text and metadata. Source Sans 3 is self-hosted as a variable WOFF2 with weights
 Article and bulletin text share a responsive 18–20px reading size, 1.65 line height,
 and a maximum measure of 68ch. The shared type tokens also supply the admin and map.
 
+Articles display an estimated reading time alongside the author/date and on archive cards. It is calculated from the full readable body at 250 words per minute, rounded up to at least one minute. It updates automatically on edits; summaries, markup, image alt text and link destinations are excluded.
+
 Use Node.js 24. Run `npm ci`, then `npm run dev` and open **http://127.0.0.1:4173/**. The site has its own CMS and requires no Wix account. Stop a foreground server with Ctrl+C.
 
 Open **http://127.0.0.1:4173/admin/** to manage content. On the first run, the server console prints a one-time setup link for creating the administrator. The **Content library** at `/admin/content/` edits existing and new articles, projects, bulletins, reports, videos, events and author profiles. It supports rich text, media selection, drafts, previews, publishing, revisions, unpublishing and address redirects. Existing general pages and shared navigation/footer remain in Pages & site content. The media library accepts images and PDFs and includes imported local media.

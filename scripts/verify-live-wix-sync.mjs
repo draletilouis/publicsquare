@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parse, parseFragment } from 'parse5';
+import { readingLabel } from '../reading-time.mjs';
 
 const origin = new URL(process.argv[2]);
 if (origin.protocol !== 'https:' && origin.hostname !== '127.0.0.1') throw Error('HTTPS required');
@@ -18,7 +19,7 @@ for (let offset = 0; offset < snapshot.records.length; offset += 4) {
     const byline = normalize(text(find(document, n => hasClass(n, 'byline')) || {}));
     const body = normalize(text(find(document, n => hasClass(n, 'prose')) || {}));
     const date = expected.date ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(expected.date + 'T12:00:00Z')) : '';
-    const expectedByline = [expected.author, date].filter(Boolean).join(' · ');
+    const expectedByline = [expected.author, date, expected.kind==='article'?readingLabel(expected.bodyHtml):''].filter(Boolean).join(' · ');
     return { slug: expected.slug, status: response.status, title: title === expected.title, byline, expectedByline, authorAndDateMatch: byline === expectedByline, fullTextMatch: body === normalize(text(parseFragment(expected.bodyHtml))) };
   })));
 }

@@ -1,4 +1,5 @@
 import {summaryRepeatsOpening} from './rich-text.mjs';
+import {readingLabel} from './reading-time.mjs';
 const escaped = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;", "{":"&#123;", "}":"&#125;"};
 export const esc = value => String(value ?? "").replace(/[&<>"'{}]/g, ch=>escaped[ch]);
 export const keyOf = record => record.live.type + "-" + record.id;
@@ -14,7 +15,7 @@ export function editionPage(d) {
   const air=d.type==="bulletin", title=esc(d.title || "Untitled draft");
   const sections=d.body.split(/\r?\n\s*\n/).filter(Boolean).map(p=>"<p>"+esc(p).replace(/\r?\n/g,"<br>")+"</p>").join("");
   const metric=air?'<section class="metric"><span class="label">Weekly average PM2.5</span><strong>'+esc(d.average || "—")+' <small class="unit">µg/m³</small></strong><p>'+esc(period(d))+'</p><small>Data source: '+(source(d)||"—")+'</small><a href="{{page:air-data-guide}}">How to read these figures</a></section>':"";
-  const byline=[esc(d.author),dateLabel(d.date)].filter(Boolean).join(", ");
+  const byline=[esc(d.author),dateLabel(d.date)].filter(Boolean).join(", ")+(d.type==='article'?' · <span class="reading-time" title="Estimated reading time">'+readingLabel(sections)+'</span>':'');
   const deck=d.type==='article'||summaryRepeatsOpening(d.summary,sections)?'':'<p class="deck edition-deck">'+esc(d.summary)+'</p>';
   return {title:title+" | Public Square EA", main:'<main id="main" class="wrap story-wrap" tabindex="-1"><article class="story"><p class="eyebrow edition-type">'+(air?"Kampala air quality bulletin":"Articles &amp; analysis")+'</p><h1>'+title+'</h1>'+deck+'<p class="byline">'+byline+'</p>'+metric+'<div class="prose">'+sections+'</div>'+(!air&&(d.source||d.url)?'<p class="reader-note">Source: '+source(d)+'</p>':'')+'</article><nav class="related"><a href="{{page:'+(air?'air-archive':'articles')+'}}">'+(air?'Weekly bulletin archive':'All articles &amp; blogs')+'</a><a href="{{page:library}}">Research library</a></nav></main>'};
 }

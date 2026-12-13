@@ -1,5 +1,6 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { parse, parseFragment } from 'parse5';
+import { readingLabel } from '../reading-time.mjs';
 const origin=new URL(process.argv[2]);
 if(origin.protocol!=='https:')throw Error('Use HTTPS');
 const snapshot=JSON.parse(await readFile(new URL('../content-snapshots/wix-2026-12-12.json',import.meta.url),'utf8'));
@@ -19,8 +20,8 @@ for(let offset=0;offset<articles.length;offset+=4){
   const body=find(story,n=>has(n,'prose')),actual=norm(text(body)),expected=norm(text(parseFragment(d.bodyHtml)));
   // Preserve the existing, separately reviewed single-letter Finance ministry correction.
   const reviewedEdit=d.slug==='dei-biopharma-atiak-sugar-and-inspire-africa-how-state-investment-could-work'&&actual===expected.replace('the finance ministry','the Finance ministry');
-  const result={slug:d.slug,status:response.status,noExcerptHeader:!find(story,n=>has(n,'deck')),bylineAfterHeadline:heading>=0&&has(children[heading+1],'byline'),fullTextPreserved:actual===expected||reviewedEdit};
-  return {...result,pass:result.status===200&&result.noExcerptHeader&&result.bylineAfterHeadline&&result.fullTextPreserved};
+  const result={slug:d.slug,status:response.status,noExcerptHeader:!find(story,n=>has(n,'deck')),bylineAfterHeadline:heading>=0&&has(children[heading+1],'byline'),readingTime:text(find(story,n=>has(n,'reading-time'))),fullTextPreserved:actual===expected||reviewedEdit};
+  return {...result,pass:result.status===200&&result.noExcerptHeader&&result.bylineAfterHeadline&&result.fullTextPreserved&&result.readingTime===readingLabel(d.bodyHtml)};
  })));
 }
 const report={origin:origin.origin,checkedAt:new Date().toISOString(),articles:rows.length,passed:rows.filter(r=>r.pass).length,failures:rows.filter(r=>!r.pass),rows};

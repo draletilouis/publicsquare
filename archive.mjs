@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { dateLabel, esc, keyOf } from "./editions.mjs";
 import { topics, topicOptions } from "./article-topics.mjs";
 import { authorName } from "./content-render.mjs";
+import { readingLabel } from './reading-time.mjs';
 
 function storyCard(story,topicLabels=topics) {
   const href = "{{page:" + story.key + "}}";
@@ -12,7 +13,7 @@ function storyCard(story,topicLabels=topics) {
   return '<article class="feed-item" data-topic="' + esc(story.topic || "uncategorised") + '" data-tags="'+esc(story.tags||'')+'">' + thumb +
     '<div class="feed-copy"><p class="archive-topic">' + topic + '</p><h2><a href="' + href + '">' + esc(story.title) + '</a></h2>' +
     '<div class="feed-author">' + (story.portrait ? image(story.portrait) : "") +
-    '<small><span class="archive-author">' + esc(story.author) + '</span>, <time datetime="' + esc(story.date) + '">' + dateLabel(story.date) + '</time></small></div>' +
+    '<small><span class="archive-author">' + esc(story.author) + '</span>, <time datetime="' + esc(story.date) + '">' + dateLabel(story.date) + '</time>'+(story.bodyHtml?' · <span class="reading-time" title="Estimated reading time">'+readingLabel(story.bodyHtml)+'</span>':'')+'</small></div>' +
     '<p>' + esc(story.summary) + '</p></div></article>';
 }
 
