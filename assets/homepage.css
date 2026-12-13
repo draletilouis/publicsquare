@@ -86,3 +86,13 @@
     background:url("/assets/images/public-square-logo.webp") right 17% / 133.333% auto no-repeat;
   }
 }
+
+.sq-gallery figcaption>div:not([hidden]){display:flex;flex:none;align-items:center}
+.sq-gallery figcaption>span{overflow-wrap:anywhere;min-width:0}
+.sq-gallery button:first-child{font:700 15px/1 var(--font-ui)}
+.sq-gallery button:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:480px){
+  .sq-gallery figcaption{flex-wrap:wrap;gap:4px}
+  .sq-gallery figcaption>div{margin-left:auto}
+  .sq-gallery figcaption>span{flex:1 1 120px}
+}
