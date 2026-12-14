@@ -46,7 +46,12 @@ export function contentListing(kind, records, sourceMain='') {
   const cards=items.map(r=>{
     const d=r.live,link=pageLink(r.slug),image=d.cover?'<a class="thumb" href="'+link+'"><img src="'+esc(d.cover)+'" alt="'+esc(d.coverAlt||'')+'" loading="lazy"></a>':'';
     if(kind==='project') return '<article class="project-line"><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><div><p>'+esc(d.summary)+'</p><a href="'+link+'">Read more</a></div>'+image+'</article>';
-    if(kind==='author')return '<section class="person">'+image+'<div><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p><strong>'+esc(d.role)+'</strong></p><p>'+esc(d.summary)+'</p><a href="'+link+'">View profile</a></div></section>';
+    if(kind==='author'){
+      const role=String(d.role||'').trim();
+      const summary=String(d.summary||'').trim();
+      const summaryMarkup=summary&&summary!==role?'<p>'+esc(summary)+'</p>':'';
+      return '<section class="person">'+image+'<div><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p><strong>'+esc(role)+'</strong></p>'+summaryMarkup+'<a href="'+link+'">View profile</a></div></section>';
+    }
     return '<article class="entry managed-card">'+image+'<div><p class="meta">'+esc(d.date?dateLabel(d.date):d.eventStart||'')+'</p><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p>'+esc(d.summary)+'</p><a href="'+link+'">Read more</a></div></article>';
   }).join('');
   return '<main id="main" class="inside wrap layout-'+layout+'" tabindex="-1"><header class="interior-intro"><h1>'+heading+'</h1>'+(config.intro?'<p class="deck">'+esc(config.intro)+'</p>':'')+'</header>'+(cards||'<p>'+esc(config.emptyText||'No published '+(kind==='event'?'events':kind+'s')+' yet.')+'</p>')+'</main>';
