@@ -42,7 +42,7 @@ function footer(site){
  const copyright=site?.copyright?esc(site.copyright):'© '+new Date().getFullYear()+' '+name;
  return `<footer><div class="wrap footer-links">
  <div><strong>${name}</strong><p>${tagline}</p><p>${address}</p><a href="mailto:${email}">${email}</a>${site?.phone?'<p>'+esc(site.phone)+'</p>':''}</div>
- <div><h2>Explore</h2><a href="/library">Publications</a><a href="/projects">Projects</a><a href="/air-quality-map">Air quality map</a><a href="/about">About us</a></div>
+ <div><h2>Explore</h2><a href="/library">Publications</a><a href="/projects">Our work</a><a href="/air-quality-map">Air quality map</a><a href="/about">About us</a></div>
  <div data-editorial-links><h2>Get involved</h2><a href="/contact">Contact the team</a><a href="/portable-monitors">Borrow a monitor</a><a href="mailto:${email}?subject=Supporting%20Public%20Square">Support our work</a><a href="mailto:${email}?subject=Partnership%20enquiry">Partner with us</a></div>
  </div><div class="wrap footer-bottom"><small>${copyright}</small><div>${socials}</div></div></footer>`;
 }

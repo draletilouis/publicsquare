@@ -99,3 +99,7 @@
 .sq-topics a{font:500 15px/1.3 var(--font-ui);padding:8px 14px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;color:inherit}
 .sq-topics a:is(:hover,:focus-visible){border-color:var(--plum);color:var(--plum)}
 @media (max-width:600px){.sq-lede{font-size:17px}.sq-topics{margin-top:28px}}
+.sq-work .sq-grid article{display:flex;flex-direction:column}
+.sq-work .sq-grid svg{width:30px;height:30px;color:var(--plum);margin-bottom:16px}
+.sq-work .sq-question{margin:8px 0 10px;font-style:italic;color:var(--ink)}
+.sq-work .sq-grid .jump{margin-top:auto;padding-top:14px}

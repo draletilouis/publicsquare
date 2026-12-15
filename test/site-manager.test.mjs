@@ -166,14 +166,17 @@ test('homepage images have independent drafts, previews, publication and rollbac
  assert.equal(await render(),initial);
 });
 
-test('homepage shows only the three latest published projects in both layouts',async()=>{
+test('homepage Our work shows air quality and the won campaigns once, from live records, in both layouts',async()=>{
  const {homepage}=await import('../homepage.mjs');
- const rows=[1,4,2,3].map(i=>({slug:'sample-'+i,live:{kind:'project',title:'Sample '+i,date:'2026-01-0'+i,summary:'A & B'}}));
- rows.push({slug:'draft',live:null});
+ const rows=[1,2,3].map(i=>({slug:'air-'+i,live:{kind:'project',title:'Air '+i,topic:'air-quality',summary:''}}));
+ rows.push({slug:'utlheist',live:{kind:'project',title:'#UTLHeist',status:'Campaign won',summary:'Closed & won',date:'2026-12-12'}});
+ rows.push({slug:'justice-for-pensioners',live:null});
  for(const configured of [true,false]){
    const html=homepage('',rows,configured);
-   assert.deepEqual(html.match(/sample-\d/g),['sample-4','sample-3','sample-2']);
-   assert.ok(html.includes('A &amp; B'));
-   assert.ok(!homepage('',[],configured).includes('Latest projects'));
+   assert.ok(html.includes('3 projects measuring'));
+   assert.equal(html.match(/href="\/utlheist"/g).length,2,'title and action link only');
+   assert.ok(html.includes('Closed &amp; won'));
+   assert.ok(!html.includes('justice-for-pensioners'),'unpublished campaigns are left out');
+   for(const old of ['Our achievements','Latest projects','<h2>Projects</h2>'])assert.ok(!html.includes(old),old);
  }
 });

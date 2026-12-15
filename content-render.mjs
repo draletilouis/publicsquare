@@ -42,10 +42,10 @@ function projectGroups(items,cards){
   items.forEach((r,i)=>(r.live.topic==='air-quality'?air:other).push(cards[i]));
   if(!air.length||!other.length)return cards.join('');
   return '<section class="project-group" aria-labelledby="air-projects"><h2 id="air-projects" class="group-title">Air quality</h2><p class="group-intro">Monitoring, research and public campaigns on the air Kampala breathes. <a href="'+pageLink('air-quality-map')+'">Air quality map</a> · <a href="'+pageLink('bulletins')+'">Air quality bulletins</a></p>'+air.join('')+'</section>'
-    +'<section class="project-group" aria-labelledby="other-projects"><h2 id="other-projects" class="group-title">Other projects</h2>'+other.join('')+'</section>';
+    +'<section class="project-group" aria-labelledby="other-projects"><h2 id="other-projects" class="group-title">Campaigns and other work</h2>'+other.join('')+'</section>';
 }
 export function contentListing(kind, records, sourceMain='') {
-  const names={project:['Our projects','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};
+  const names={project:['Our work','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};
   const [defaultHeading,layout]=names[kind];
   const config=listingSettings(kind);
   const heading=config.heading?esc(config.heading):sourceMain.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1] || defaultHeading;

@@ -8,29 +8,29 @@ import {liveSite,modules} from './site-manager.mjs';
 import {topics} from './article-topics.mjs';
 
 const kindLabels={report:'Report',bulletin:'Bulletin',video:'Video'};
-// Publications already featured under "Our achievements" are not repeated further down the page.
-// The won campaigns already lead the page under "Our achievements", so the Projects section shows other work.
-const achievementProjects=['utlheist','justice-for-pensioners'];
+// Publications about the won campaigns are reached through their cards under "Our work", so they are not repeated below.
 const impactSlugs=['public-square-ea-statement-closing-the-utlheist-campaign','justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners'];
 
-const paths = [
- 'M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
- 'M20 3C20 16 18 21 7 18 2 7 12 6 20 3ZM3 22 15 10',
- 'M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14',
- 'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4'
-];
-const symbol = i => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`;
+const paths = {
+ building:'M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+ leaf:'M20 3C20 16 18 21 7 18 2 7 12 6 20 3ZM3 22 15 10',
+ scales:'M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0ZM17 7l-3 7a3 3 0 0 0 6 0Z'
+};
+const symbol = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 
-// The four focus areas keep their original descriptions. Each opens the articles filed under its closest topic,
-// so an area leads to all of its writing rather than to one hand-picked article.
-const areas=[
- ['Public accountability','How do public officials spend our money?','public-accountability'],
- ['Climate justice','What are we breathing on our daily journeys?','air-quality'],
- ['Civic education','How can more people shape public decisions?','political-civil-rights'],
- ['Entrepreneurship','Who benefits from state investment?','corporate-accountability']
-];
-function ourWork(){
- return `<section class="sq-section wrap"><div class="sq-row"><h2>Our work</h2></div><div class="sq-areas">${areas.map(([title,body,topic],i)=>`<a href="/articles?topic=${topic}">${symbol(i)}<h3>${title} <span aria-hidden="true">↗</span></h3><p>${body}</p></a>`).join('')}</div></section>`;
+// "Our work" is the single homepage section about what Public Square does: ongoing work and the campaigns it has won.
+// It replaces the separate themes, achievements and projects sections, which listed the same work three times.
+// Campaign cards take their text and date from the project record, so editors change them in the admin.
+const campaigns=[['utlheist','building','How do public officials spend our money?'],['justice-for-pensioners','scales','']];
+function ourWork(records){
+ const air=records.filter(r=>r.live?.kind==='project'&&r.live.topic==='air-quality').length;
+ const card=(icon,status,title,question,summary,when,href,action)=>`<article>${symbol(icon)}<small>${status}</small><h3><a href="${href}">${title}</a></h3>${question?`<p class="sq-question">${question}</p>`:''}<p>${summary}</p>${when?`<p class="sq-date"><time datetime="${esc(when)}">${date(when)}</time></p>`:''}<a class="jump" href="${href}">${action} <span aria-hidden="true">→</span></a></article>`;
+ const cards=[card('leaf','Ongoing','Air quality','What are we breathing on our daily journeys?',(air>1?air+' projects measuring':'Measuring')+' the air Kampala breathes with residents, universities and public screens, and taking the evidence to decision-makers.','','/projects#air-projects','See the air quality projects')];
+ for(const [slug,icon,question] of campaigns){
+   const r=records.find(x=>x.slug===slug&&x.live);if(!r)continue;
+   cards.push(card(icon,esc(r.live.status||'Campaign'),esc(r.live.title),question,esc(r.live.summary||''),listingDates(r).date,'/'+slug,'See the campaign'));
+ }
+ return `<section class="sq-section wrap sq-work"><div class="sq-row"><h2>Our work</h2>${link('projects','All our work')}</div><p class="sq-lede">Ongoing projects, and the campaigns we have won.</p><div class="sq-grid">${cards.join('')}</div></section>`;
 }
 
 function topicNames(){
@@ -38,18 +38,6 @@ function topicNames(){
  const terms=(liveSite('taxonomy')?.terms||[]).filter(t=>t.type==='category');
  if(terms.length){names.clear();for(const t of terms)names.set(t.slug,t.name);}
  return names;
-}
-
-// Projects are ongoing work in the field: shown with photographs and no dates, because they are not read once and finished.
-function projects(records){
- const items=records.filter(r=>r.live?.kind==='project' && !achievementProjects.includes(r.slug))
-   .sort((a,b)=>newestFirst(listingDates(a),listingDates(b))).slice(0,3);
- if(!items.length)return '';
- const cards=items.map(({slug,live:d})=>{
-   const image=d.cover?`<img loading="lazy" src="${esc(d.cover)}" alt="${esc(d.coverAlt && d.coverAlt!==d.title ? d.coverAlt : '')}">`:'';
-   return `<article><a class="sq-project" href="/${esc(slug)}">${image}<h3>${esc(d.title)}</h3></a>${d.summary?`<p>${esc(d.summary)}</p>`:''}</article>`;
- });
- return `<section class="sq-section wrap"><div class="sq-row"><h2>Projects</h2>${link('projects','All projects')}</div><p class="sq-lede">Long-running work on the ground: research partnerships, campaigns and community programmes you can join or follow.</p><div class="sq-grid">${cards.join('')}</div></section>`;
 }
 
 // Publications are things to read: text-only cards labelled by topic, with author and date as supporting detail.
@@ -78,13 +66,9 @@ const hero = gallery => `<section class="sq-hero"><div class="wrap">
  <figcaption><span aria-live="polite">${esc(gallery[0].caption)}</span><div hidden><button type="button" aria-label="Previous photograph">←</button><button type="button" aria-label="Next photograph">→</button></div></figcaption></figure>
  </div></section>`;
 const feature=photos=>`<section class="sq-feature wrap"><img loading="lazy" src="${esc(photos.feature)}" alt="${esc(photos.featureAlt)}"><div><div class="sq-kicker">Air is Life</div><h2 lang="lg">Empewo bwe bulamu</h2><p>What happens between one monitor and the next? Kampala residents carry portable sensors on school runs, market trips and walks to work to find out.</p><div class="sq-actions">${link('portable-monitors','Borrow a monitor','sq-btn')}${link('air-quality-map','Open map')}</div></div></section>`;
-const impact=`<section class="sq-section wrap"><div class="sq-row"><h2>Our achievements</h2>${link('articles','All articles')}</div><div class="sq-grid two">
- <article><small>Campaign won</small><h3>Uganda Telecom transaction</h3><p>Public Square closed #UTLHeist following a directive to terminate the transaction with Rowad Capital.</p><p class="sq-date"><time datetime="2026-12-12">12 Dec 2026</time></p>${link('utlheist','See the campaign')}</article>
- <article><small>Campaign won</small><h3>Justice for pensioners</h3><p>The Court of Appeal dismissed a bid for 20% of awards due to more than 1,600 former employees.</p><p class="sq-date"><time datetime="2026-12-05">5 Dec 2026</time></p>${link('justice-for-pensioners','See the campaign')}</article></div></section>`;
-
 export function homepage(main,records,configured){
  const photos=liveSite('photos')||modules.photos.defaults;
  // Preserve editorial selections and custom sections below the permanent introduction.
  const news=configured?main.replace(/^<main[^>]*>|<\/main>$/g,'').replaceAll('<h1','<h2').replaceAll('</h1>','</h2>').replaceAll('owino-market-in-central-kampala-seen-from-abo-214760dca.jpg','owino-small.webp'):publications(records,main);
- return `<main id="main" class="square" tabindex="-1">${hero(photos.gallery)}${ourWork()}${impact}${projects(records)}${feature(photos)}${news}</main>`;
+ return `<main id="main" class="square" tabindex="-1">${hero(photos.gallery)}${ourWork(records)}${feature(photos)}${news}</main>`;
 }
