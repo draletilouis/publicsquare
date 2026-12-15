@@ -12,7 +12,7 @@ const { db } = await import('../cms-db.mjs');
 const { wixSnapshot, reconcileWixSnapshot } = await import('../wix-reconcile.mjs');
 const { authorName, contentPage } = await import('../content-render.mjs');
 const { plainText } = await import('../rich-text.mjs');
-const { reconcileEditorialMetadata, articleCategories } = await import('../editorial-reconcile.mjs');
+const { reconcileEditorialMetadata, articleCategories, articleTopics } = await import('../editorial-reconcile.mjs');
 const { liveSite } = await import('../site-manager.mjs');
 const { contentListing } = await import('../content-render.mjs');
 after(async () => { db.close(); assert.ok(directory.startsWith(resolve(tmpdir()) + sep + 'psea-wix-test-')); await rm(directory, { recursive: true, force: true }); });
@@ -23,13 +23,14 @@ test('every article has its exact selectable author and a reviewed reusable cate
   const terms=new Set(liveSite('taxonomy').terms.filter(t=>t.type==='category').map(t=>t.slug));
   for(const article of articles){
     for(const data of [article.draft,article.live].filter(Boolean)){
-      assert.equal(data.topic,articleCategories[article.slug]);
+      assert.equal(data.topic,articleTopics[article.slug]);
       assert.ok(terms.has(data.topic),article.slug);
       const profile=records.find(r=>r.id===data.authorId&&r.kind==='author'&&r.live);
       assert.ok(profile, data.author);
       assert.equal(profile.live.bylineName||profile.live.title,data.author);
     }
   }
+  assert.deepEqual(liveSite('taxonomy').terms.filter(t=>t.type==='category').map(t=>t.name),['Public Accountability','Economic, Social & Cultural Rights','Corporate Accountability','Climate Change & the Environment','Political & Civil Rights Campaign','Air Quality Campaign','The Sunday Chat','Editorial']);
   const writers=records.filter(r=>r.kind==='author');
   assert.equal(writers.length,8);
   const team=contentListing('author',records);
@@ -39,13 +40,13 @@ test('every article has its exact selectable author and a reviewed reusable cate
 
 test('metadata reconciliation preserves subsequent editorial drafts and categories', async () => {
   const record=(await contentRecords()).find(r=>r.kind==='article');
-  const draft={...record.draft,title:'An unfinished editorial draft',topic:'society'};
+  const draft={...record.draft,title:'An unfinished editorial draft',topic:'editorial'};
   const edited=await saveContent({id:record.id,version:record.version,action:'save',draft},'test');
   reconcileEditorialMetadata();
   const after=(await contentRecords()).find(r=>r.id===record.id);
   assert.equal(after.version,edited.version);
   assert.equal(after.draft.title,draft.title);
-  assert.equal(after.draft.topic,'society');
+  assert.equal(after.draft.topic,'editorial');
   assert.equal(after.live.title,record.live.title);
   // Restore for source-inventory checks below.
   await saveContent({id:record.id,version:after.version,action:'save',draft:record.draft},'test');

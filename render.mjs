@@ -1,3 +1,4 @@
+import {listingDates} from './site-manager.mjs';
 import {publicationCopy} from './publication-copy.mjs';
 import {homepage} from './homepage.mjs';
 import {liveSite,listingSettings} from './site-manager.mjs';
@@ -65,12 +66,13 @@ export async function loadTemplates(override = null) {
     if(file==='air-archive.html')main=contentListing('bulletin',managed.filter(r=>r.live?.average),main);
     if(file==='morning-archive.html')main=contentListing('bulletin',managed.filter(r=>r.live?.kind==='bulletin'&&!r.live.average),main);
     if (file === "library.html") {
-      const entries=liveManaged.filter(r=>r.kind!=='author').map(r=>({key:r.slug,kind:{article:'Article',project:'Project',bulletin:'Bulletin',report:'Report',video:'Video',event:'Event'}[r.kind],title:r.live.title,byline:[authorName(r.live,managed),r.live.date&&dateLabelForLibrary(r.live.date)].filter(Boolean).join(', '),excerpt:r.live.summary}));
+      // Projects have their own section; the library holds only things to read or watch.
+      const entries=liveManaged.filter(r=>r.kind!=='author'&&r.kind!=='project').map(r=>({...listingDates(r),sortOrder:r.live.sortOrder,key:r.slug,kind:{article:'Article',project:'Project',bulletin:'Bulletin',report:'Report',video:'Video',event:'Event'}[r.kind],title:r.live.title,byline:[authorName(r.live,managed),r.live.date&&dateLabelForLibrary(r.live.date)].filter(Boolean).join(', '),excerpt:r.live.summary}));
       const config=listingSettings('library');
       if(config.heading)main=main.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/,()=>'<h1>'+escapeTitle(config.heading)+'</h1>');
       if(config.intro)main=main.replace('</header>',()=>'<p class="deck">'+escapeTitle(config.intro)+'</p></header>');
       if(config.emptyText)main=main.replace(/(<p id="nothing-found"[^>]*>)[\s\S]*?(<\/p>)/,(_,a,b)=>a+escapeTitle(config.emptyText)+b);
-      const catalogue = await libraryMarkup(originals.filter(f=>!managedSources.has(f.slice(0,-5))), content, entries);
+      const catalogue = await libraryMarkup(originals.filter(f=>!managedSources.has(f.slice(0,-5))), content, entries, config.sort);
       main = main.replace("{{formats}}", () => catalogue.formats).replace("{{records}}", () => catalogue.records);
     }
     if (main.includes('class="byline"')) {

@@ -1,3 +1,4 @@
+import {listingDates} from './site-manager.mjs';
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
 import { htmlEscape as esc, summaryRepeatsOpening } from './rich-text.mjs';
 import { dateLabel } from './editions.mjs';
@@ -34,22 +35,41 @@ export function contentPage(data, records=[]) {
   const tags=data.tags?'<nav class="article-tags" aria-label="Tags">'+data.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>'<a href="/pages/articles.html?q='+encodeURIComponent(t)+'">'+esc(liveSite('taxonomy')?.terms.find(term=>term.type==='tag'&&term.slug===t)?.name||t)+'</a>').join(' · ')+'</nav>':'';
   return {title:title+' | Public Square EA',main:'<main id="main" class="'+cls+'" tabindex="-1"><article class="'+(data.kind==='article'?'story':'managed-detail')+'">'+info+profile+'<h1>'+title+'</h1>'+deck+(metadata?'<p class="byline">'+byline+'</p>':'')+publicationShare+event+image+metric+'<div class="prose">'+data.bodyHtml+'</div>'+download+video+tags+(minutes>=5?publicationShare:'')+related+'</article><nav class="related"><a href="'+pageLink(back[0])+'">'+back[1]+'</a><a href="'+pageLink('library')+'">Research library</a></nav></main>'};
 }
+// Air quality is the largest body of work, so its projects come first under their own heading, with the map and
+// bulletins they produce. Every other project follows. Editors move a project between groups with its Topic field.
+function projectGroups(items,cards){
+  const air=[],other=[];
+  items.forEach((r,i)=>(r.live.topic==='air-quality'?air:other).push(cards[i]));
+  if(!air.length||!other.length)return cards.join('');
+  return '<section class="project-group" aria-labelledby="air-projects"><h2 id="air-projects" class="group-title">Air quality</h2><p class="group-intro">Monitoring, research and public campaigns on the air Kampala breathes. <a href="'+pageLink('air-quality-map')+'">Air quality map</a> · <a href="'+pageLink('bulletins')+'">Air quality bulletins</a></p>'+air.join('')+'</section>'
+    +'<section class="project-group" aria-labelledby="other-projects"><h2 id="other-projects" class="group-title">Campaigns and other work</h2>'+other.join('')+'</section>';
+}
 export function contentListing(kind, records, sourceMain='') {
-  const names={project:['Our projects','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};
+  const names={project:['Our work','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};
   const [defaultHeading,layout]=names[kind];
   const config=listingSettings(kind);
   const heading=config.heading?esc(config.heading):sourceMain.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1] || defaultHeading;
   const selected=records.filter(r=>r.live?.kind===kind && !(kind==='author' && r.live.contributorOnly));
-  const ordered=sortListing(selected.map(r=>({...r.live,id:r.id})),config.sort,kind==='project'||kind==='author'?'manual':'newest');
+  const ordered=sortListing(selected.map(r=>({...r.live,...listingDates(r),id:r.id})),config.sort,kind==='author'?'manual':'newest');
   const byId=new Map(selected.map(r=>[r.id,r]));
   const items=ordered.map(r=>byId.get(r.id));
   const cards=items.map(r=>{
     const d=r.live,link=pageLink(r.slug),image=d.cover?'<a class="thumb" href="'+link+'"><img src="'+esc(d.cover)+'" alt="'+esc(d.coverAlt||'')+'" loading="lazy"></a>':'';
     if(kind==='project') return '<article class="project-line"><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><div><p>'+esc(d.summary)+'</p><a href="'+link+'">Read more</a></div>'+image+'</article>';
-    if(kind==='author')return '<section class="person">'+image+'<div><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p><strong>'+esc(d.role)+'</strong></p><p>'+esc(d.summary)+'</p><a href="'+link+'">View profile</a></div></section>';
-    return '<article class="entry managed-card">'+image+'<div><p class="meta">'+esc(d.date?dateLabel(d.date):d.eventStart||'')+'</p><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p>'+esc(d.summary)+'</p><a href="'+link+'">Read more</a></div></article>';
-  }).join('');
-  return '<main id="main" class="inside wrap layout-'+layout+'" tabindex="-1"><header class="interior-intro"><h1>'+heading+'</h1>'+(config.intro?'<p class="deck">'+esc(config.intro)+'</p>':'')+'</header>'+(cards||'<p>'+esc(config.emptyText||'No published '+(kind==='event'?'events':kind+'s')+' yet.')+'</p>')+'</main>';
+    if(kind==='author'){
+      const role=String(d.role||'').trim();
+      const summary=String(d.summary||'').trim();
+      const summaryMarkup=summary&&summary!==role?'<p>'+esc(summary)+'</p>':'';
+      return '<section class="person">'+image+'<div><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p><strong>'+esc(role)+'</strong></p>'+summaryMarkup+'<a href="'+link+'">View profile</a></div></section>';
+    }
+    const when=d.date?dateLabel(d.date):d.eventStart||'';
+    // Events lead with their date; elsewhere the date follows the summary so an older piece isn't judged by its age first.
+    const meta=when?'<p class="meta">'+esc(when)+'</p>':'';
+    const lead=kind==='event'?meta:'',tail=kind==='event'?'':meta;
+    return '<article class="entry managed-card">'+image+'<div>'+lead+'<h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p>'+esc(d.summary)+'</p>'+tail+'<a href="'+link+'">Read more</a></div></article>';
+  });
+  const html=kind==='project'?projectGroups(items,cards):cards.join('');
+  return '<main id="main" class="inside wrap layout-'+layout+'" tabindex="-1"><header class="interior-intro"><h1>'+heading+'</h1>'+(config.intro?'<p class="deck">'+esc(config.intro)+'</p>':'')+'</header>'+(html||'<p>'+esc(config.emptyText||'No published '+(kind==='event'?'events':kind+'s')+' yet.')+'</p>')+'</main>';
 }
 export function refreshHomepage(main, records) {
   const stories=records.filter(r=>r.live?.kind==='article');

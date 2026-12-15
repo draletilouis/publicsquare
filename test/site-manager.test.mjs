@@ -10,6 +10,21 @@ const {contentRecords,saveContent}=await import('../content-store.mjs');
 const {accountAction,acceptAccess,usersList,enquiries,saveEnquiry,queueContent,runOperations,taskList,queueEnquiryMail,mailStatus}=await import('../admin-operations.mjs');
 const {db}=await import('../cms-db.mjs');
 const {htmlEscape}=await import('../rich-text.mjs');
+test('newest projects and library entries use live dates, then publication time',async()=>{
+ const {contentListing}=await import('../content-render.mjs');
+ const {libraryMarkup}=await import('../catalogue.mjs');
+ const {listingDates}=await import('../site-manager.mjs');
+ const rows=['Alpha','Bravo','Zulu'].map((title,i)=>({
+   id:title,slug:title.toLowerCase(),published:'2026-12-15T0'+i+':00:00Z',
+   live:{kind:'project',title,summary:'',date:i===0?'2025-01-01':i===1?'2026-12-15':'',sortOrder:i}
+ }));
+ const projects=contentListing('project',rows);
+ const library=await libraryMarkup([],null,rows.map(r=>({...listingDates(r),key:r.slug,title:r.live.title,kind:'Project'})));
+ for(const html of [projects,library.records]){
+   assert.deepEqual(html.match(/Zulu|Bravo|Alpha/g),['Zulu','Bravo','Alpha']);
+ }
+ assert.equal(listingDates({...rows[2],sourceKey:'legacy'}).date,'');
+});
 after(async()=>{db.close();assert.ok(dir.startsWith(resolve(tmpdir())+sep+'psea-site-test-'));await rm(dir,{recursive:true,force:true});});
 function publish(key,value){return saveSite({key,version:siteDocument(key).version,action:'publish',value},'owner@example.test');}
 test('settings drafts, previews, publishing and revisions update the rendered site safely',async()=>{
@@ -149,4 +164,19 @@ test('homepage images have independent drafts, previews, publication and rollbac
  assert.throws(()=>publish('photos',{...value,gallery:[{...value.gallery[0],alt:''}]}),/description/);
  saveSite({key:'photos',action:'unpublish',version:siteDocument('photos').version,value},'test');
  assert.equal(await render(),initial);
+});
+
+test('homepage Our work shows air quality and the won campaigns once, from live records, in both layouts',async()=>{
+ const {homepage}=await import('../homepage.mjs');
+ const rows=[1,2,3].map(i=>({slug:'air-'+i,live:{kind:'project',title:'Air '+i,topic:'air-quality',summary:''}}));
+ rows.push({slug:'utlheist',live:{kind:'project',title:'#UTLHeist',status:'Campaign won',summary:'Closed & won',date:'2026-12-12'}});
+ rows.push({slug:'justice-for-pensioners',live:null});
+ for(const configured of [true,false]){
+   const html=homepage('',rows,configured);
+   assert.ok(html.includes('3 projects measuring'));
+   assert.equal(html.match(/href="\/utlheist"/g).length,2,'title and action link only');
+   assert.ok(html.includes('Closed &amp; won'));
+   assert.ok(!html.includes('justice-for-pensioners'),'unpublished campaigns are left out');
+   for(const old of ['Our achievements','Latest projects','<h2>Projects</h2>'])assert.ok(!html.includes(old),old);
+ }
 });
