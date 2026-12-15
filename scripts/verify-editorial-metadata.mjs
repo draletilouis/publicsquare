@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { parse } from 'parse5';
 import { contentRecords } from '../content-store.mjs';
 import { authorName } from '../content-render.mjs';
-import { articleCategories } from '../editorial-reconcile.mjs';
+import { articleTopics as articleCategories } from '../editorial-reconcile.mjs';
 import { db } from '../cms-db.mjs';
 
 const records=await contentRecords(),articles=records.filter(r=>r.kind==='article'&&r.live),failures=[];

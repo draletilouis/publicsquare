@@ -1,3 +1,4 @@
+import {sortListing} from './site-manager.mjs';
 import { readFile } from "node:fs/promises";
 import { effectiveSource } from "./cms-content.mjs";
 
@@ -25,7 +26,7 @@ function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("{", "&#123;").replaceAll("}", "&#125;");
 }
 
-export async function libraryMarkup(files, directory, editions = []) {
+export async function libraryMarkup(files, directory, editions = [], order) {
   const records = await Promise.all(files.map(async file => {
     const key = file.slice(0, -5);
     if(editions.length && key==='videos')return null;
@@ -39,7 +40,7 @@ export async function libraryMarkup(files, directory, editions = []) {
     const excerpt = summary;
     return { key, kind, title, byline, excerpt };
   }));
-  const entries = records.filter(Boolean).concat(editions).sort((a, b) => a.title.localeCompare(b.title, "en"));
+  const entries = sortListing(records.filter(Boolean).concat(editions),order);
   const options = [...new Set(entries.map(item => item.kind))].sort();
   return {
     formats: options.map(format => '<option>' + format + '</option>').join(""),

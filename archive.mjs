@@ -1,3 +1,4 @@
+import {listingDates} from './site-manager.mjs';
 import excerpts from './archive-excerpts.json' with {type:'json'};
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
 import { readFile } from "node:fs/promises";
@@ -31,7 +32,7 @@ function storyCard(story,topicLabels=topics,featured=false) {
 
 export async function renderArchive(template, published, managed = null) {
   const imported = managed ? [] : JSON.parse(await readFile(new URL("./archive-stories.json", import.meta.url), "utf8"));
-  const additions = managed ? managed.filter(r=>r.live?.kind==='article').map(r=>({...r.live,key:r.slug,image:r.live.cover,author:authorName(r.live,managed),portrait:r.live.authorId && managed.find(a=>a.id===r.live.authorId&&a.live)?.live.cover})) : published.filter(record => record.live.type === "article").map(record => ({...record.live, key:keyOf(record)}));
+  const additions = managed ? managed.filter(r=>r.live?.kind==='article').map(r=>({...r.live,...listingDates(r),key:r.slug,image:r.live.cover,author:authorName(r.live,managed),portrait:r.live.authorId && managed.find(a=>a.id===r.live.authorId&&a.live)?.live.cover})) : published.filter(record => record.live.type === "article").map(record => ({...record.live, key:keyOf(record)}));
   const config=listingSettings('article');
   const stories = sortListing([...additions, ...imported],config.sort).map(forArchive);
   const feature = stories.slice(0,config.pageSize).find(story => story.image);

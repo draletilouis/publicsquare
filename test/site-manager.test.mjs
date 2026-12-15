@@ -10,6 +10,21 @@ const {contentRecords,saveContent}=await import('../content-store.mjs');
 const {accountAction,acceptAccess,usersList,enquiries,saveEnquiry,queueContent,runOperations,taskList,queueEnquiryMail,mailStatus}=await import('../admin-operations.mjs');
 const {db}=await import('../cms-db.mjs');
 const {htmlEscape}=await import('../rich-text.mjs');
+test('newest projects and library entries use live dates, then publication time',async()=>{
+ const {contentListing}=await import('../content-render.mjs');
+ const {libraryMarkup}=await import('../catalogue.mjs');
+ const {listingDates}=await import('../site-manager.mjs');
+ const rows=['Alpha','Bravo','Zulu'].map((title,i)=>({
+   id:title,slug:title.toLowerCase(),published:'2026-12-15T0'+i+':00:00Z',
+   live:{kind:'project',title,summary:'',date:i===0?'2025-01-01':i===1?'2026-12-15':'',sortOrder:i}
+ }));
+ const projects=contentListing('project',rows);
+ const library=await libraryMarkup([],null,rows.map(r=>({...listingDates(r),key:r.slug,title:r.live.title,kind:'Project'})));
+ for(const html of [projects,library.records]){
+   assert.deepEqual(html.match(/Zulu|Bravo|Alpha/g),['Zulu','Bravo','Alpha']);
+ }
+ assert.equal(listingDates({...rows[2],sourceKey:'legacy'}).date,'');
+});
 after(async()=>{db.close();assert.ok(dir.startsWith(resolve(tmpdir())+sep+'psea-site-test-'));await rm(dir,{recursive:true,force:true});});
 function publish(key,value){return saveSite({key,version:siteDocument(key).version,action:'publish',value},'owner@example.test');}
 test('settings drafts, previews, publishing and revisions update the rendered site safely',async()=>{
@@ -149,4 +164,16 @@ test('homepage images have independent drafts, previews, publication and rollbac
  assert.throws(()=>publish('photos',{...value,gallery:[{...value.gallery[0],alt:''}]}),/description/);
  saveSite({key:'photos',action:'unpublish',version:siteDocument('photos').version,value},'test');
  assert.equal(await render(),initial);
+});
+
+test('homepage shows only the three latest published projects in both layouts',async()=>{
+ const {homepage}=await import('../homepage.mjs');
+ const rows=[1,4,2,3].map(i=>({slug:'sample-'+i,live:{kind:'project',title:'Sample '+i,date:'2026-01-0'+i,summary:'A & B'}}));
+ rows.push({slug:'draft',live:null});
+ for(const configured of [true,false]){
+   const html=homepage('',rows,configured);
+   assert.deepEqual(html.match(/sample-\d/g),['sample-4','sample-3','sample-2']);
+   assert.ok(html.includes('A &amp; B'));
+   assert.ok(!homepage('',[],configured).includes('Latest projects'));
+ }
 });

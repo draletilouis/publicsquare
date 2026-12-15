@@ -31,8 +31,8 @@ test('detail pages show repeated introductions once while preserving rich text a
 test('Wix reconciliation preserves addresses and publishes the complete exported inventory',async()=>{
   const all=await contentRecords(),archive=JSON.parse(await readFile(new URL('../archive-stories.json',import.meta.url),'utf8'));
   assert.equal(all.filter(r=>r.kind==='article').length,43);
-  assert.equal(all.filter(r=>r.kind==='project').length,8);
-  assert.equal(all.filter(r=>r.kind==='project'&&r.live).length,8);
+  assert.equal(all.filter(r=>r.kind==='project').length,10,'8 imported projects plus the two won campaigns');
+  assert.equal(all.filter(r=>r.kind==='project'&&r.live).length,10);
   assert.equal(all.filter(r=>r.kind==='video').length,5);
   for(const story of archive)assert.ok(all.find(r=>r.slug===story.key && r.sourceKey===story.key && r.live.bodyHtml));
   for(const record of all)cleanContent(record.draft,!!record.live);
@@ -197,4 +197,14 @@ test('archive features one photo story and preserves editor changes to imported 
   assert.match(updated,/data-featured/);
   assert.match(updated,/Updated by the editor/);
   assert.match(updated,/market\.webp/);
+});
+
+test('projects page lists air quality projects first, then other projects, and the library holds no projects',async()=>{
+  const templates=await loadTemplates(),projects=await templates.render('projects.html'),library=await templates.render('library.html');
+  const air=projects.indexOf('id="air-projects"'),other=projects.indexOf('id="other-projects"');
+  assert.ok(air>0&&other>air,'air quality group comes before other projects');
+  assert.ok(projects.indexOf('UCAII')>air&&projects.indexOf('UCAII')<other);
+  for(const title of ['#UTLHeist','#JusticeForPensioners','Art &amp; Activism'])assert.ok(projects.indexOf(title)>other,title);
+  assert.ok(!library.includes('>Project<'),'projects are not listed as publications');
+  assert.ok(!projects.includes('Research library</a></div>'),'the Publications menu lists articles, reports and videos only');
 });

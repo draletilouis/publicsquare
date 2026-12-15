@@ -489,3 +489,8 @@ footer a:focus-visible{outline:3px solid #e5bbff}
  .footer-links>div:first-child{grid-column:1/-1}
 }
 @media(max-width:360px){footer .wrap.footer-links{grid-template-columns:1fr}}
+/* Projects page groups */
+.project-group+.project-group{margin-top:56px}
+.project-group .group-title{font:700 clamp(32px,3.4vw,42px)/1.1 "Public Square Playfair",Georgia,serif;margin:0 0 8px;padding-top:18px;border-top:3px solid var(--plum,#5b2a86)}
+.project-group .group-intro{font:16px/1.55 var(--font-ui);color:#5c525c;margin:0 0 12px;max-width:64ch}
+.project-group .group-intro a{font-weight:600}
