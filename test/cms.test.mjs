@@ -144,8 +144,25 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     const redirect=await request(legacy);assert.equal(redirect.status,301,legacy);assert.equal(redirect.headers.get('location'),target);
   }
   const home=(await request('/')).data;
+  assert.equal(home.match(/<meta name="description"/g)?.length,1);
+  assert.ok(home.includes('property="og:title"'));
+  if(mode==='production'){
+    const data=JSON.parse(home.split('<script type="application/ld+json">')[1].split('</script>')[0]);
+    assert.deepEqual(data['@graph'].map(x=>x['@type']),['Organization','WebSite']);
+    assert.equal(data['@graph'][1].url,base.replace('http:','https:')+'/');
+  }
   assert.ok(home.includes('href="/contact"'));assert.ok(home.includes('href="/"'));
   assert.ok(!/href="(?:\.\.\/|\/pages\/|pages\/)?[a-z0-9-]+\.html/.test(home),'homepage navigation and story cards use clean URLs');
+  for(const [legacy,current] of Object.entries({
+    '/contact-3':'/contact','/team-4':'/team','/news':'/projects',
+    '/news-bulletins':'/bulletins','/s-projects-side-by-side':'/about',
+    '/blog/categories/public-accountabilty':'/work-public-accountability'
+  })) {
+    const moved=await request(legacy+'?source=search');
+    assert.equal(moved.status,301);
+    assert.equal(moved.headers.get('location'),current+'?source=search');
+    assert.equal((await request(current)).status,200);
+  }
   const contact=await request('/contact');assert.equal(contact.status,200);assert.ok(contact.data.includes('/assets/site.css'));
   assert.equal((await request('/articles')).status,200);
   assert.equal((await request('/map')).status,200);
@@ -243,8 +260,8 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     assert.equal((await fetch(base+'/api/admin/pages')).status,401,'a warm inventory still requires authentication');
   } finally {external.close();}
   const seo=(await request('/api/admin/site/seo')).data;
-  assert.equal((await request('/api/admin/site/seo',{action:'publish',version:seo.version,value:{...seo.draft,pages:[{path:'/pages/about.html',noindex:true}],redirects:[{from:'/old-contact',to:'/pages/contact.html'}]}})).status,200);
-  assert.equal((await request('/old-contact')).headers.get('location'),'/contact');const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.ok(!sitemap.data.includes('/pages/'));assert.ok(!sitemap.data.includes('.html'));assert.ok(!sitemap.data.includes('/about</loc>'),'legacy noindex settings still match clean URLs');
+  assert.equal((await request('/api/admin/site/seo',{action:'publish',version:seo.version,value:{...seo.draft,pages:[{path:'/pages/about.html',noindex:true},{path:'/team',canonical:'https://example.org/team'}],redirects:[{from:'/events',to:'/contact'},{from:'/old-contact',to:'/pages/contact.html'}]}})).status,200);
+  assert.equal((await request('/old-contact')).headers.get('location'),'/contact');const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.doesNotMatch(sitemap.data,/\/(team|events)<\/loc>/);assert.match(sitemap.data,/\/contact<\/loc>/);assert.ok(!sitemap.data.includes('/pages/'));assert.ok(!sitemap.data.includes('.html'));assert.ok(!sitemap.data.includes('/about</loc>'),'legacy noindex settings still match clean URLs');
   assert.equal((await request('/api/inquiries',{name:'Inbox test',email:'sender@example.test',message:'An isolated contact enquiry.'})).status,201);
   const enquiries=(await request('/api/admin/enquiries')).data;assert.equal(enquiries.length,1);
   assert.equal((await request('/api/admin/enquiries',{id:enquiries[0].id,version:0,status:'handled',assignee:'owner',note:'Reviewed'})).status,200);

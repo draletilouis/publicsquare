@@ -90,13 +90,21 @@ const server = createServer(async (request, response) => {
     if(route==='/api/map-settings'&&request.method==='GET'){response.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(liveSite('map')||{}));return;}
     const redirectRule=liveSite('seo')?.redirects?.find(r=>r.from===route||cleanPublicUrl(r.from)===route);if(redirectRule&&['GET','HEAD'].includes(request.method)){const target=cleanPublicUrl(redirectRule.to,publicOrigin);if(target.split(/[?#]/)[0]!==route){response.writeHead(301,{Location:target}).end();return;}}
     if(route==='/robots.txt'&&['GET','HEAD'].includes(request.method)){const body='User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/admin/\nSitemap: '+originFor(request)+'/sitemap.xml\n';response.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'}).end(request.method==='HEAD'?undefined:body);return;}
-    if(route==='/sitemap.xml'&&['GET','HEAD'].includes(request.method)){const templates=await loadTemplates(),origin=originFor(request),seo=liveSite('seo');const urls=templates.files.map(f=>pagePath(f.slice(0,-5))).filter(path=>!seo?.pages?.find(p=>cleanPublicUrl(p.path)===path)?.noindex);const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+htmlEscape(origin+path)+'</loc></url>').join('')+'</urlset>';response.writeHead(200,{'Content-Type':'application/xml'}).end(request.method==='HEAD'?undefined:xml);return;}
+    if(route==='/sitemap.xml'&&['GET','HEAD'].includes(request.method)){const templates=await loadTemplates(),origin=originFor(request),seo=liveSite('seo');
+      const urls=templates.files.map(f=>pagePath(f.slice(0,-5))).filter(path=>{
+        const page=seo?.pages?.find(p=>cleanPublicUrl(p.path)===path);
+        if(page?.noindex)return false;
+        if(page?.canonical&&cleanPublicUrl(page.canonical,origin)!==origin+path)return false;
+        const rule=seo?.redirects?.find(r=>cleanPublicUrl(r.from)===path);
+        return !rule||cleanPublicUrl(rule.to,origin).split(/[?#]/)[0]===path;
+      });
+      const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+htmlEscape(origin+path)+'</loc></url>').join('')+'</urlset>';response.writeHead(200,{'Content-Type':'application/xml'}).end(request.method==='HEAD'?undefined:xml);return;}
     if (await handleAdmin(route, request, response)) return;
     if (await serveUpload(route, request, response)) return;
     if (await handleAirMap(route, request, response)) return;
     if (await handleEditor(route, request, response)) return;
     if(['GET','HEAD'].includes(request.method)) {
-      const staticAliases={'/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
+      const staticAliases={'/contact-3':'contact','/team-4':'team','/news':'projects','/news-bulletins':'bulletins','/s-projects-side-by-side':'about','/blog/categories/public-accountabilty':'work-public-accountability','/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
       const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+)|([a-z0-9-]+)(?:\.html|\/)?)$/);
       const slug=oldSlug?.[1] || oldSlug?.[2] || oldSlug?.[3];
       const redirect=slug && db.prepare('SELECT content_id FROM content_redirects WHERE slug = ?').get(slug);
