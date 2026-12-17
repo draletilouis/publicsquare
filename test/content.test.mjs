@@ -252,7 +252,8 @@ test('the Publications panel groups articles by thematic area, without counts, w
   const records=[1,2].map(i=>({slug:'a'+i,live:{kind:'article',title:'Air '+i,topic:'air-quality',date:'2026-12-0'+i}}))
     .concat({slug:'ed',live:{kind:'article',title:'Opinion & more',topic:'editorial',date:'2026-12-05'}});
   const html=widenMenus(menu,records);
-  const topics=html.match(/<div class="mega-topics">([\s\S]*?)<\/div>/)[1];
+  const topics=html.match(/<div class="mega-topics" role="group" aria-label="Thematic areas">([\s\S]*?)<\/div>/)[1];
+  assert.ok(!html.includes('>Thematic areas<'),'no visible Thematic areas label');
   assert.deepEqual([...topics.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]).slice(0,2),['Public Accountability','Economic, Social &amp; Cultural Rights'],'the thematic areas, in order');
   assert.equal(topics.match(/<strong>/g).length,8);
   assert.ok(!topics.includes('<small>'),'no article counts');
