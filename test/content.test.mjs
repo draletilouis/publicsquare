@@ -24,7 +24,7 @@ test('detail pages show repeated introductions once while preserving rich text a
   assert.ok(contentPage({...data,bodyHtml:'<h2>History &amp; identity matter.</h2><p>More news.</p>'}).main.includes('class="deck"'),'a matching heading is not an opening paragraph');
   const templates=await loadTemplates();
   const morning=await templates.render('morning-1.html');
-  assert.equal(morning.split('At the Jazz with Jajja youth townhall').length-1,1);
+  assert.equal(morning.split('</head>')[1].split('At the Jazz with Jajja youth townhall').length-1,1);
   assert.ok(morning.includes('Who Answers to Whom?'));
 });
 

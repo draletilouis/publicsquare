@@ -53,7 +53,41 @@ export function applySiteHtml(html,path,records){
  if(site?.email)html=html.replace(/(<a\b[^>]*\bhref=")mailto:info@publicsquareea\.org([^"\s]*)("[^>]*>)([\s\S]*?)(<\/a>)/gi,(_,start,suffix,end,label,close)=>start+'mailto:'+esc(encodeURIComponent(site.email).replace('%40','@'))+suffix+end+(label.trim()==='info@publicsquareea.org'?esc(site.email):label)+close);
  if(site?.name)html=html.replace(/<title>([\s\S]*?)<\/title>/,(_,title)=>'<title>'+title.replace(/Public Square EA/g,()=>esc(site.name))+'</title>');
  const taxonomy=liveSite('taxonomy');const item=records.find(r=>r.live&&'/'+r.slug===cleanPublicUrl(path));const related=(taxonomy?.relations||[]).filter(r=>r.source===item?.id).map(r=>records.find(i=>i.id===r.target&&i.live)).filter(Boolean);if(related.length)html=html.replace('</main>','<section class="wrap managed-related"><h2>Related publications</h2>'+cards(related)+'</section></main>');
- const seo=liveSite('seo');if(seo){const page=(seo.pages||[]).find(p=>cleanPublicUrl(p.path)===cleanPublicUrl(path))||{},description=page.description||seo.description,rawImage=page.image||seo.image,image=rawImage&&publicOrigin?new URL(rawImage,publicOrigin).href:rawImage,canonical=cleanPublicUrl(page.canonical||(publicOrigin?publicOrigin+cleanPublicUrl(path):''),publicOrigin),title=page.title||plainText(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]||'');const meta=(name,value,property=false)=>value?'<meta '+(property?'property':'name')+'="'+name+'" content="'+esc(value)+'">':'';const tags=meta('description',description)+meta('og:description',description,true)+meta('og:image',image,true)+meta('og:title',title,true)+meta('og:url',canonical,true)+meta('og:type',item?.kind==='article'?'article':'website',true)+meta('twitter:card','summary_large_image')+(canonical?'<link rel="canonical" href="'+esc(canonical)+'">':'')+(page.noindex?meta('robots','noindex, nofollow'):'');html=html.replace('</head>',tags+'</head>');if(page.title)html=html.replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(page.title)+'</title>');}
- else if(publicOrigin)html=html.replace('</head>','<link rel="canonical" href="'+esc(publicOrigin+cleanPublicUrl(path))+'"></head>');
+ const seo=liveSite('seo')||{};
+ const url=cleanPublicUrl(path);
+ const page=seo.pages?.find(p=>cleanPublicUrl(p.path)===url)||{};
+ const title=page.title||plainText(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
+ const name=site?.name||'Public Square EA';
+ const defaults={
+  '/':name+' is a non-partisan East African think tank working on public accountability, climate justice, civic education and entrepreneurship.',
+  '/contact':'Contact '+name+' with questions, media enquiries or proposals for collaboration in East Africa.',
+  '/articles':'Read analysis and commentary from '+name+' on governance, public policy, civic life and clean air in East Africa.',
+  '/reports':'Explore research reports and policy briefs from '+name+' on issues affecting East African communities.',
+  '/team':'Meet the people behind the research, advocacy and community projects at '+name+'.',
+  '/projects':'Explore the projects '+name+' runs with communities in East Africa, from air quality monitoring to civic education.'
+ };
+ const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||'';
+ const opening=()=>Array.from(main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi),m=>plainText(m[1])).find(p=>p.length>=65);
+ const summary=defaults[url]||item?.live?.summary||opening()||title+' — Research and perspectives from East Africa.';
+ const description=page.description||seo.description||(summary.length>165?summary.slice(0,162).replace(/\s+\S*$/,'')+'…':summary);
+ const rawImage=page.image||seo.image||item?.live?.cover||site?.logo||'/assets/images/public-square-logo.webp';
+ const image=publicOrigin?new URL(rawImage,publicOrigin).href:rawImage;
+ const canonical=cleanPublicUrl(page.canonical||(publicOrigin?publicOrigin+url:''),publicOrigin);
+ const meta=(key,value,property=false)=>value?'<meta '+(property?'property':'name')+'="'+key+'" content="'+esc(value)+'">':'';
+ let tags=meta('description',description)+meta('og:description',description,true)+meta('og:image',image,true)
+  +meta('og:title',title,true)+meta('og:url',canonical,true)+meta('og:site_name',name,true)
+  +meta('og:type',item?.live?.kind==='article'?'article':'website',true)
+  +meta('twitter:card',item?.live?.cover||page.image?'summary_large_image':'summary');
+ if(canonical)tags+='<link rel="canonical" href="'+esc(canonical)+'">';
+ if(page.noindex)tags+=meta('robots','noindex, nofollow');
+ if(url==='/'&&publicOrigin){
+  const home=publicOrigin+'/';
+  const publisher={'@type':'Organization','@id':home+'#organization',name,url:home};
+  const website={'@type':'WebSite',name,url:home,publisher:{'@id':publisher['@id']}};
+  const data=JSON.stringify({'@context':'https://schema.org','@graph':[publisher,website]}).replace(/</g,'\\u003c');
+  tags+='<script type="application/ld+json">'+data+'</script>';
+ }
+ html=html.replace('</head>',()=>tags+'</head>');
+ if(page.title)html=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+esc(page.title)+'</title>');
  return html;
 }
