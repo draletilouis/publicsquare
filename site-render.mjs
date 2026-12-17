@@ -4,6 +4,7 @@ import {publicOrigin} from './http-utils.mjs';
 import {liveSite,defaultSocials} from './site-manager.mjs';
 import {parseFragment} from 'parse5';
 import {cleanPublicUrl} from './public-urls.mjs';
+import {searchPolicy} from './search-index.mjs';
 
 // Use source locations so label edits preserve the existing homepage structure.
 export function homepageLabels(html,config=liveSite('home')){
@@ -79,7 +80,8 @@ export function applySiteHtml(html,path,records){
  const description=page.description||seo.description||(summary.length>165?summary.slice(0,162).replace(/\s+\S*$/,'')+'…':summary);
  const rawImage=page.image||seo.image||item?.live?.cover||site?.logo||'/assets/images/public-square-logo.webp';
  const image=publicOrigin?new URL(rawImage,publicOrigin).href:rawImage;
- const canonical=cleanPublicUrl(page.canonical||(publicOrigin?publicOrigin+url:''),publicOrigin);
+ const policy=searchPolicy(url,page),preferred=policy.canonical||url;
+ const canonical=cleanPublicUrl(preferred.startsWith('/')?(publicOrigin?publicOrigin+preferred:(policy.canonical?preferred:'')):preferred,publicOrigin);
  const meta=(key,value,property=false)=>value?'<meta '+(property?'property':'name')+'="'+key+'" content="'+esc(value)+'">':'';
  let tags=meta('description',description)+meta('og:description',description,true)+meta('og:image',image,true)
   +meta('og:title',title,true)+meta('og:url',canonical,true)+meta('og:site_name',name,true)
@@ -87,6 +89,7 @@ export function applySiteHtml(html,path,records){
   +meta('twitter:card',item?.live?.cover||page.image?'summary_large_image':'summary');
  if(canonical)tags+='<link rel="canonical" href="'+esc(canonical)+'">';
  if(page.noindex)tags+=meta('robots','noindex, nofollow');
+ else if(policy.noindex)tags+=meta('robots','noindex, follow');
  if(url==='/'&&publicOrigin){
   const home=publicOrigin+'/';
   const publisher={'@type':'Organization','@id':home+'#organization',name,url:home};
