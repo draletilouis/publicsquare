@@ -155,14 +155,15 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   assert.ok(!/href="(?:\.\.\/|\/pages\/|pages\/)?[a-z0-9-]+\.html/.test(home),'homepage navigation and story cards use clean URLs');
   for(const [legacy,current] of Object.entries({
     '/contact-3':'/contact','/team-4':'/team','/news':'/projects',
-    '/news-bulletins':'/bulletins','/s-projects-side-by-side':'/about',
-    '/blog/categories/public-accountabilty':'/work-public-accountability'
+    '/news-bulletins':'/bulletins','/s-projects-side-by-side':'/about'
   })) {
     const moved=await request(legacy+'?source=search');
     assert.equal(moved.status,301);
     assert.equal(moved.headers.get('location'),current+'?source=search');
     assert.equal((await request(current)).status,200);
   }
+  for(const removed of ['/blog/categories/public-accountabilty','/blog/categories/climate-justice','/blog/tags/cleanair','/blog/hashtags/utlheist','/blog/page/2']){const gone=await request(removed);assert.equal(gone.status,410,removed);assert.ok(gone.data.includes('href="/articles"'));}
+  assert.equal((await request('/blog')).headers.get('location'),'/articles');
   const contact=await request('/contact');assert.equal(contact.status,200);assert.ok(contact.data.includes('/assets/site.css'));
   assert.equal((await request('/articles')).status,200);
   assert.equal((await request('/map')).status,200);
