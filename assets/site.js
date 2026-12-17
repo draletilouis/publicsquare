@@ -20,6 +20,28 @@ document.addEventListener("keydown", event => {
 });
 
 
+// Top-menu dropdowns open on hover where there is a mouse, like the homepage's focus areas; a click or tap still
+// opens them everywhere. Groups inside the mobile menu are left to clicks.
+const canHover = matchMedia("(hover: hover) and (pointer: fine)");
+for (const group of document.querySelectorAll(".top details.group")) {
+  if (group.closest(".mobile")) continue;
+  let closing;
+  group.addEventListener("pointerenter", () => {
+    if (!canHover.matches) return;
+    clearTimeout(closing);
+    closeMenus(group);
+    group.open = true;
+  });
+  group.addEventListener("pointerleave", () => {
+    if (!canHover.matches) return;
+    closing = setTimeout(() => { group.open = false; }, 200);
+  });
+  // A click on a dropdown the pointer already opened keeps it open instead of closing it.
+  group.querySelector("summary").addEventListener("click", event => {
+    if (canHover.matches && group.open && event.detail > 0) event.preventDefault();
+  });
+}
+
 const shareButton = document.querySelector("[data-share]");
 if (shareButton) shareButton.addEventListener("click", async () => {
   const status = shareButton.parentElement.querySelector("[role=status]");
