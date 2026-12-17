@@ -4,8 +4,8 @@ export const topics = new Map([
   ["economic-social-cultural-rights", "Economic, Social & Cultural Rights"],
   ["corporate-accountability", "Corporate Accountability"],
   ["climate-environment", "Climate Change & the Environment"],
-  ["political-civil-rights", "Political & Civil Rights Campaign"],
-  ["air-quality", "Air Quality Campaign"],
+  ["political-civil-rights", "Political & Civil Rights"],
+  ["air-quality", "Air Quality"],
   ["sunday-chat", "The Sunday Chat"],
   ["editorial", "Editorial"]
 ]);

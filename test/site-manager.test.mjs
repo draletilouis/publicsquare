@@ -166,20 +166,17 @@ test('homepage images have independent drafts, previews, publication and rollbac
  assert.equal(await render(),initial);
 });
 
-test('homepage Our work groups live projects under the About focus areas, in both layouts',async()=>{
+test('homepage Our work links each About focus area to its own page, in both layouts',async()=>{
  const {homepage}=await import('../homepage.mjs');
  const rows=[1,2,3].map(i=>({slug:'air-'+i,live:{kind:'project',title:'Air '+i,topic:'air-quality',summary:''}}));
  rows.push({slug:'utlheist',live:{kind:'project',title:'#UTLHeist & co',topic:'corporate-accountability',status:'Campaign won',summary:'',date:'2026-12-12'}});
  rows.push({slug:'justice-for-pensioners',live:null});
  for(const configured of [true,false]){
    const html=homepage('',rows,configured);
-   const area=slug=>html.match(new RegExp('<details class="sq-area" id="work-'+slug+'">[\\s\\S]*?</details>'))[0];
-   assert.equal(html.match(/<details class="sq-area"/g).length,4,'one panel per About focus area');
-   assert.ok(area('climate-justice').includes('href="/air-2"'));
+   const areas=[...html.matchAll(/<a class="sq-area" id="work-([a-z-]+)" href="([^"]+)">/g)].map(m=>m[1]+' '+m[2]);
+   assert.deepEqual(areas,['public-accountability /work-public-accountability','climate-justice /work-climate-justice','civic-education /work-civic-education','entrepreneurship /work-entrepreneurship'],'each focus area links straight to its page');
+   assert.ok(!html.includes('<details class="sq-area"')&&!html.includes('sq-panel'),'no dropdown panels');
    assert.ok(!/\d+ projects?|Coming soon/.test(html),'no project counts');
-   assert.ok(area('public-accountability').includes('#UTLHeist &amp; co')&&area('public-accountability').includes('Campaign won'));
-   assert.ok(area('entrepreneurship').includes('class="sq-empty"'));
-   assert.ok(!html.includes('justice-for-pensioners'),'unpublished campaigns are left out');
    for(const old of ['Our achievements','Latest projects','<h2>Projects</h2>','All our work'])assert.ok(!html.includes(old),old);
  }
 });
