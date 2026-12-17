@@ -6,34 +6,37 @@ const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZo
 const link = (path,title,style='jump') => `<a class="${style}" href="/${path}">${title} <span aria-hidden="true">→</span></a>`;
 import {liveSite,modules} from './site-manager.mjs';
 import {topics} from './article-topics.mjs';
+import {focusAreas,focusAreaOf,areaPage} from './focus-areas.mjs';
 
 const kindLabels={report:'Report',bulletin:'Bulletin',video:'Video'};
 // Publications about the won campaigns are reached through their cards under "Our work", so they are not repeated below.
-const impactSlugs=['public-square-ea-statement-closing-the-utlheist-campaign','justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners'];
+export const impactSlugs=['public-square-ea-statement-closing-the-utlheist-campaign','justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners'];
 
 const paths = {
- building:'M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
  leaf:'M20 3C20 16 18 21 7 18 2 7 12 6 20 3ZM3 22 15 10',
- scales:'M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0ZM17 7l-3 7a3 3 0 0 0 6 0Z'
+ scales:'M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0ZM17 7l-3 7a3 3 0 0 0 6 0Z',
+ book:'M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2V5Zm0 15a2 2 0 0 0 2 2h14v-4M8 7h8',
+ bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z'
 };
 const symbol = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 
-// "Our work" is the single homepage section about what Public Square does: ongoing work and the campaigns it has won.
-// It replaces the separate themes, achievements and projects sections, which listed the same work three times.
-// Campaign cards take their text and date from the project record, so editors change them in the admin.
-const campaigns=[['utlheist','building','How do public officials spend our money?'],['justice-for-pensioners','scales','']];
+// "Our work" is the single homepage section about what Public Square does, grouped by the About page's focus areas.
+// Each area is a <details> panel: hovering opens it on devices with a mouse (homepage.js), and a click or tap
+// opens it everywhere else. Projects come from live records, so editors change them in the admin.
 function ourWork(records){
- const air=records.filter(r=>r.live?.kind==='project'&&r.live.topic==='air-quality').length;
- const card=(icon,status,title,question,summary,when,href,action)=>`<article>${symbol(icon)}<small>${status}</small><h3><a href="${href}">${title}</a></h3>${question?`<p class="sq-question">${question}</p>`:''}<p>${summary}</p>${when?`<p class="sq-date"><time datetime="${esc(when)}">${date(when)}</time></p>`:''}<a class="jump" href="${href}">${action} <span aria-hidden="true">→</span></a></article>`;
- const cards=[card('leaf','Ongoing','Air quality','What are we breathing on our daily journeys?',(air>1?air+' projects measuring':'Measuring')+' the air Kampala breathes with residents, universities and public screens, and taking the evidence to decision-makers.','','/projects#air-projects','See the air quality projects')];
- for(const [slug,icon,question] of campaigns){
-   const r=records.find(x=>x.slug===slug&&x.live);if(!r)continue;
-   cards.push(card(icon,esc(r.live.status||'Campaign'),esc(r.live.title),question,esc(r.live.summary||''),listingDates(r).date,'/'+slug,'See the campaign'));
- }
- return `<section class="sq-section wrap sq-work"><div class="sq-row"><h2>Our work</h2>${link('projects','All our work')}</div><p class="sq-lede">Ongoing projects, and the campaigns we have won.</p><div class="sq-grid">${cards.join('')}</div></section>`;
+ const projects=records.filter(r=>r.live?.kind==='project').sort((a,b)=>newestFirst(listingDates(a),listingDates(b)));
+ const item=r=>`<li><a href="/${esc(r.slug)}">${esc(r.live.title)}</a>${r.live.status&&r.live.status!=='undefined'?`<small>${esc(r.live.status)}</small>`:''}</li>`;
+ const areas=focusAreas.map(area=>{
+   const mine=projects.filter(r=>focusAreaOf(r.live.topic)===area);
+   const list=mine.length?`<ul>${mine.map(item).join('')}</ul>`:'<p class="sq-empty">Our projects in this area will be listed here.</p>';
+   const air=area.topics.includes('air-quality')&&mine.some(r=>r.live.topic==='air-quality')?' · <a href="/air-quality-map">Air quality map</a> · <a href="/bulletins">Bulletins</a>':'';
+   const extra=mine.length?`<p class="sq-more"><a href="/${areaPage(area)}">See this area</a>${air}</p>`:'';
+   return `<details class="sq-area" id="work-${area.slug}"><summary>${symbol(area.icon)}<h3>${esc(area.name)}</h3><span class="sq-desc">${esc(area.description)}</span><span class="sq-count">See projects</span></summary><div class="sq-panel">${list}${extra}</div></details>`;
+ });
+ return `<section class="sq-section wrap sq-work"><div class="sq-row"><h2>Our work</h2></div><p class="sq-lede">Our four focus areas. Hover over an area, or select it, to see its projects and campaigns.</p><div class="sq-areas-work">${areas.join('')}</div></section>`;
 }
 
-function topicNames(){
+export function topicNames(){
  const names=new Map(topics);
  const terms=(liveSite('taxonomy')?.terms||[]).filter(t=>t.type==='category');
  if(terms.length){names.clear();for(const t of terms)names.set(t.slug,t.name);}

@@ -166,17 +166,21 @@ test('homepage images have independent drafts, previews, publication and rollbac
  assert.equal(await render(),initial);
 });
 
-test('homepage Our work shows air quality and the won campaigns once, from live records, in both layouts',async()=>{
+test('homepage Our work groups live projects under the About focus areas, in both layouts',async()=>{
  const {homepage}=await import('../homepage.mjs');
  const rows=[1,2,3].map(i=>({slug:'air-'+i,live:{kind:'project',title:'Air '+i,topic:'air-quality',summary:''}}));
- rows.push({slug:'utlheist',live:{kind:'project',title:'#UTLHeist',status:'Campaign won',summary:'Closed & won',date:'2026-12-12'}});
+ rows.push({slug:'utlheist',live:{kind:'project',title:'#UTLHeist & co',topic:'corporate-accountability',status:'Campaign won',summary:'',date:'2026-12-12'}});
  rows.push({slug:'justice-for-pensioners',live:null});
  for(const configured of [true,false]){
    const html=homepage('',rows,configured);
-   assert.ok(html.includes('3 projects measuring'));
-   assert.equal(html.match(/href="\/utlheist"/g).length,2,'title and action link only');
-   assert.ok(html.includes('Closed &amp; won'));
+   const area=slug=>html.match(new RegExp('<details class="sq-area" id="work-'+slug+'">[\\s\\S]*?</details>'))[0];
+   assert.equal(html.match(/<details class="sq-area"/g).length,4,'one panel per About focus area');
+   assert.ok(area('climate-justice').includes('href="/air-2"'));
+   assert.ok(!/\d+ projects?|Coming soon/.test(html),'no project counts');
+   assert.ok(area('public-accountability').includes('#UTLHeist &amp; co')&&area('public-accountability').includes('Campaign won'));
+   assert.ok(area('entrepreneurship').includes('class="sq-empty"'));
    assert.ok(!html.includes('justice-for-pensioners'),'unpublished campaigns are left out');
-   for(const old of ['Our achievements','Latest projects','<h2>Projects</h2>'])assert.ok(!html.includes(old),old);
+   for(const old of ['Our achievements','Latest projects','<h2>Projects</h2>','All our work'])assert.ok(!html.includes(old),old);
  }
 });
+

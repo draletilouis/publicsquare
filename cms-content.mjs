@@ -1,4 +1,5 @@
 import { parse, parseFragment } from 'parse5';
+import { generatedPages } from './focus-areas.mjs';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { db, transaction, audit } from './cms-db.mjs';
@@ -72,7 +73,10 @@ export async function pageDetail(id) {
 }
 function validUrl(value, image, names) {
   if (/[\u0000-\u001f\\]/.test(value) || value.startsWith('//')) return false;
-  if (/^\{\{page:[a-z0-9-]+\}\}$/.test(value)) return !image && names.includes(value.slice(7, -2));
+  // A page link may point at a section of that page or carry a filter: {{page:projects}}#civic-education,
+  // {{page:articles}}?topic=air-quality.
+  const page = value.match(/^\{\{page:([a-z0-9-]+)\}\}(?:\?[a-z0-9-]+=[a-z0-9-]+)?(?:#[a-z0-9-]+)?$/);
+  if (page) return !image && names.includes(page[1]);
   if (value.startsWith('{{root}}')) return /^\{\{root\}\}assets\/[a-z0-9/_.-]+$/i.test(value) && !value.includes('..');
   if (/\{\{|\}\}/.test(value)) return false;
   if (/^https?:\/\//i.test(value)) { try { const url = new URL(value); return !url.username && !url.password; } catch { return false; } }
@@ -92,7 +96,7 @@ export async function savePage(id, input, actor) {
     values = JSON.parse(revision.values_json);
   }
   if (!values || typeof values !== 'object' || Array.isArray(values)) throw problem('Page fields are required.');
-  const names = await pageIds();
+  const names = [...await pageIds(), ...generatedPages];
   const clean = {};
   for (const [key, value] of Object.entries(values)) {
     const field = allowed.get(key);
@@ -121,7 +125,7 @@ export async function previewSource(id, values) {
   // Validation is also performed for previews, without touching the database.
   const fields = extract(source, id === 'site-layout');
   const clean = {};
-  const names = await pageIds();
+  const names = [...await pageIds(), ...generatedPages];
   for (const f of fields) if (Object.hasOwn(values || {}, f.id)) {
     const v = values[f.id];
     if (typeof v !== 'string' || v.length > 20000 || /\{\{|\}\}/.test(v) && !['href', 'src'].includes(f.kind)) throw problem('Invalid preview content.');

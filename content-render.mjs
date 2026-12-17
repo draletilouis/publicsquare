@@ -1,4 +1,5 @@
 import {listingDates} from './site-manager.mjs';
+import {focusAreas,focusAreaOf,areaPage} from './focus-areas.mjs';
 import {liveSite,listingSettings,sortListing} from './site-manager.mjs';
 import { htmlEscape as esc, summaryRepeatsOpening } from './rich-text.mjs';
 import { dateLabel } from './editions.mjs';
@@ -35,14 +36,35 @@ export function contentPage(data, records=[]) {
   const tags=data.tags?'<nav class="article-tags" aria-label="Tags">'+data.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>'<a href="/pages/articles.html?q='+encodeURIComponent(t)+'">'+esc(liveSite('taxonomy')?.terms.find(term=>term.type==='tag'&&term.slug===t)?.name||t)+'</a>').join(' · ')+'</nav>':'';
   return {title:title+' | Public Square EA',main:'<main id="main" class="'+cls+'" tabindex="-1"><article class="'+(data.kind==='article'?'story':'managed-detail')+'">'+info+profile+'<h1>'+title+'</h1>'+deck+(metadata?'<p class="byline">'+byline+'</p>':'')+publicationShare+event+image+metric+'<div class="prose">'+data.bodyHtml+'</div>'+download+video+tags+(minutes>=5?publicationShare:'')+related+'</article><nav class="related"><a href="'+pageLink(back[0])+'">'+back[1]+'</a><a href="'+pageLink('library')+'">Research library</a></nav></main>'};
 }
-// Air quality is the largest body of work, so its projects come first under their own heading, with the map and
-// bulletins they produce. Every other project follows. Editors move a project between groups with its Topic field.
+// Projects are grouped under the About page's four focus areas, in that order, by each project's Topic field.
+// Each group's heading opens that area's own page, which lists only its projects (areaListing below).
+const airLinks=()=>' <a href="'+pageLink('air-quality-map')+'">Air quality map</a> · <a href="'+pageLink('bulletins')+'">Air quality bulletins</a>';
+const hasAir=(area,items)=>area.topics.includes('air-quality')&&items.some(r=>r.live.topic==='air-quality');
+const emptyArea='<p class="group-empty">Our projects in this area will be listed here.</p>';
 function projectGroups(items,cards){
-  const air=[],other=[];
-  items.forEach((r,i)=>(r.live.topic==='air-quality'?air:other).push(cards[i]));
-  if(!air.length||!other.length)return cards.join('');
-  return '<section class="project-group" aria-labelledby="air-projects"><h2 id="air-projects" class="group-title">Air quality</h2><p class="group-intro">Monitoring, research and public campaigns on the air Kampala breathes. <a href="'+pageLink('air-quality-map')+'">Air quality map</a> · <a href="'+pageLink('bulletins')+'">Air quality bulletins</a></p>'+air.join('')+'</section>'
-    +'<section class="project-group" aria-labelledby="other-projects"><h2 id="other-projects" class="group-title">Campaigns and other work</h2>'+other.join('')+'</section>';
+  return focusAreas.map(area=>{
+    const mine=cards.filter((_,i)=>focusAreaOf(items[i].live.topic)===area);
+    return '<section class="project-group" id="'+area.slug+'" aria-labelledby="'+area.slug+'-title"><h2 id="'+area.slug+'-title" class="group-title"><a href="'+pageLink(areaPage(area))+'">'+esc(area.name)+'</a></h2><p class="group-intro">'+esc(area.description)+(hasAir(area,items)?airLinks():'')+'</p>'+(mine.length?mine.join(''):emptyArea)+'</section>';
+  }).join('');
+}
+const projectCard=r=>{const d=r.live,link=pageLink(r.slug),image=d.cover?'<a class="thumb" href="'+link+'"><img src="'+esc(d.cover)+'" alt="'+esc(d.coverAlt||'')+'" loading="lazy"></a>':'';
+  return '<article class="project-line"><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><div><p>'+esc(d.summary)+'</p><a href="'+link+'">Read more</a></div>'+image+'</article>';};
+// The Air quality page lists only the air quality projects. The top menu's "Air quality" dropdown already links
+// to the map, bulletins and articles, so the page does not repeat those links.
+export function airQualityListing(records){
+  const config=listingSettings('project');
+  const selected=records.filter(r=>r.live?.kind==='project'&&r.live.topic==='air-quality');
+  const byId=new Map(selected.map(r=>[r.id,r]));
+  const items=sortListing(selected.map(r=>({...r.live,...listingDates(r),id:r.id})),config.sort,'newest').map(r=>byId.get(r.id));
+  return {title:'Air quality projects | Public Square EA',main:'<main id="main" class="inside wrap layout-projects" tabindex="-1"><header class="interior-intro"><h1>Air quality projects</h1><p class="deck">We measure the air Kampala breathes with residents, universities and public screens, and take the evidence to decision-makers.</p></header>'+(items.length?items.map(projectCard).join(''):emptyArea)+'</main>'};
+}
+// One focus area's page: its name, the About page description and only its projects, in the Our work page's order.
+export function areaListing(area,records){
+  const config=listingSettings('project');
+  const selected=records.filter(r=>r.live?.kind==='project'&&focusAreaOf(r.live.topic)===area);
+  const byId=new Map(selected.map(r=>[r.id,r]));
+  const items=sortListing(selected.map(r=>({...r.live,...listingDates(r),id:r.id})),config.sort,'newest').map(r=>byId.get(r.id));
+  return {title:esc(area.name)+' | Public Square EA',main:'<main id="main" class="inside wrap layout-projects" tabindex="-1"><header class="interior-intro"><h1>'+esc(area.name)+'</h1><p class="deck">'+esc(area.about||area.description)+(hasAir(area,items)?airLinks():'')+'</p></header>'+(items.length?items.map(projectCard).join(''):emptyArea)+'</main>'};
 }
 export function contentListing(kind, records, sourceMain='') {
   const names={project:['Our work','projects'],report:['Reports & briefs','reports'],video:['Videos','videos'],event:['Events','events'],author:['Meet our team','team'],bulletin:['Bulletins','bulletins']};
@@ -55,7 +77,7 @@ export function contentListing(kind, records, sourceMain='') {
   const items=ordered.map(r=>byId.get(r.id));
   const cards=items.map(r=>{
     const d=r.live,link=pageLink(r.slug),image=d.cover?'<a class="thumb" href="'+link+'"><img src="'+esc(d.cover)+'" alt="'+esc(d.coverAlt||'')+'" loading="lazy"></a>':'';
-    if(kind==='project') return '<article class="project-line"><h2><a href="'+link+'">'+esc(d.title)+'</a></h2><div><p>'+esc(d.summary)+'</p><a href="'+link+'">Read more</a></div>'+image+'</article>';
+    if(kind==='project') return projectCard(r);
     if(kind==='author'){
       const role=String(d.role||'').trim();
       const summary=String(d.summary||'').trim();
@@ -68,7 +90,7 @@ export function contentListing(kind, records, sourceMain='') {
     const lead=kind==='event'?meta:'',tail=kind==='event'?'':meta;
     return '<article class="entry managed-card">'+image+'<div>'+lead+'<h2><a href="'+link+'">'+esc(d.title)+'</a></h2><p>'+esc(d.summary)+'</p>'+tail+'<a href="'+link+'">Read more</a></div></article>';
   });
-  const html=kind==='project'?projectGroups(items,cards):cards.join('');
+  const html=kind==='project'&&items.length?projectGroups(items,cards):cards.join('');
   return '<main id="main" class="inside wrap layout-'+layout+'" tabindex="-1"><header class="interior-intro"><h1>'+heading+'</h1>'+(config.intro?'<p class="deck">'+esc(config.intro)+'</p>':'')+'</header>'+(html||'<p>'+esc(config.emptyText||'No published '+(kind==='event'?'events':kind+'s')+' yet.')+'</p>')+'</main>';
 }
 export function refreshHomepage(main, records) {

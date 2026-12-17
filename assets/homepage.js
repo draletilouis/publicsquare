@@ -91,3 +91,32 @@ function startSlideshow(gallery, slides) {
   }
   setPlaying(playing);
 }
+
+// "Our work" focus areas open on hover where there is a mouse; a click, tap or Enter opens them everywhere.
+// Only one area is open at a time, so the panels never stack on top of each other.
+const areas = [...document.querySelectorAll('.sq-area')];
+const hover = matchMedia('(hover: hover) and (pointer: fine)');
+for (const area of areas) {
+  let closing;
+  area.addEventListener('toggle', () => {
+    if (area.open) for (const other of areas) if (other !== area) other.open = false;
+  });
+  area.addEventListener('pointerenter', () => {
+    if (!hover.matches) return;
+    clearTimeout(closing);
+    area.open = true;
+  });
+  area.addEventListener('pointerleave', () => {
+    if (!hover.matches) return;
+    closing = setTimeout(() => { area.open = false; }, 150);
+  });
+  // With hover, a click on the heading follows the hover state instead of closing the panel the pointer is over.
+  area.querySelector('summary').addEventListener('click', event => {
+    if (hover.matches && area.open && event.detail > 0) event.preventDefault();
+  });
+}
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const open = areas.find(area => area.open);
+  if (open) { open.open = false; open.querySelector('summary').focus(); }
+});

@@ -494,3 +494,47 @@ footer a:focus-visible{outline:3px solid #e5bbff}
 .project-group .group-title{font:700 clamp(32px,3.4vw,42px)/1.1 "Public Square Playfair",Georgia,serif;margin:0 0 8px;padding-top:18px;border-top:3px solid var(--plum,#5b2a86)}
 .project-group .group-intro{font:16px/1.55 var(--font-ui);color:#5c525c;margin:0 0 12px;max-width:64ch}
 .project-group .group-intro a{font-weight:600}
+.project-group{scroll-margin-top:110px}
+.project-group .group-empty{font:16px/1.55 var(--font-ui);color:#5c525c;margin:0;padding:20px 0;border-top:1px solid var(--line,#ddd)}
+/* Wide dropdown panels for "Our work" and "Air quality" (built by menu-panels.mjs): links with icons and
+   descriptions beside a featured card. */
+.top .mega>.mega-panel{left:auto;right:-16px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;width:600px;padding:14px;border:1px solid #e3dbe6;border-top:3px solid var(--plum,#5b2a86);border-radius:0 0 8px 8px;box-shadow:0 18px 40px #2013241f}
+.top .group.mega:not([open])>.mega-panel{display:none}
+.mega-links a{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:6px;color:inherit;text-decoration:none}
+.mega-links a:is(:hover,:focus-visible){background:#f6f1f8}
+.mega-icon{flex:none;width:22px;height:22px;margin-top:1px;color:var(--plum,#5b2a86)}
+.mega-links strong{display:block;font:600 15px/1.35 var(--font-ui)}
+.mega-links small{display:block;margin-top:2px;font:400 13px/1.45 var(--font-ui);color:#5c525c}
+.mega-links a:is(:hover,:focus-visible) strong{color:var(--plum,#5b2a86)}
+.mega-feature{display:flex;flex-direction:column;gap:6px;padding:16px;background:#f6f1f8;border-radius:6px;font:14px/1.45 var(--font-ui)}
+.mega-feature small{font:700 11px/1.4 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--plum,#5b2a86)}
+.mega-feature p{margin:0;color:#3a3140}
+.mega-feature .mega-figure{font:700 30px/1.1 var(--font-ui);color:var(--ink,#221c28);margin:2px 0}
+.mega-figure span{font-size:13px;font-weight:500;color:#5c525c}
+.mega-feature .mega-title{font-weight:700;font-size:16px;color:var(--ink,#221c28)}
+.top .mega-feature a{display:inline-block;margin-top:auto;padding:6px 0 0;font-weight:600;color:var(--plum,#5b2a86);text-decoration:none}
+.top .mega-feature a:is(:hover,:focus-visible){text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){.top .group.mega[open]>.mega-panel{animation:mega-in .16s ease-out}}
+@keyframes mega-in{from{opacity:0;transform:translateY(-4px)}}
+/* In the phone menu the panels are plain lists: icons and names only, no featured card. */
+.top .mobile .mega>.mega-panel{display:block;width:auto;padding:0 12px;border:0;box-shadow:none;animation:none}
+.top .mobile .group.mega:not([open])>.mega-panel{display:none}
+.top .mobile .mega-feature,.top .mobile .mega-links small{display:none}
+.top .mobile .mega-links a{display:flex;align-items:center;padding:10px 0;min-height:44px}
+/* Publications: the thematic areas in two columns, then the formats. The panel is wider than the others, so it is
+   placed against the header's right edge rather than under its own label, and never runs off the screen. */
+.top .bar{position:relative}
+.top .bar>nav .group.mega-pubs{position:static}
+.top .bar>nav .mega-pubs>.mega-panel{right:0;width:min(760px,100%);grid-template-columns:minmax(0,1fr) 220px}
+.mega-heading{margin:4px 12px 6px;font:700 11px/1.4 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--plum,#5b2a86)}
+.mega-topics{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;margin-bottom:10px}
+.mega-topics a{align-items:center}
+.mega-formats{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px 4px;padding-top:12px;border-top:1px solid #ece5ef}
+.top .mega-formats a{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid #dcd2e0;border-radius:999px;font:500 14px/1.3 var(--font-ui);color:inherit;text-decoration:none}
+.top .mega-formats a:is(:hover,:focus-visible){border-color:var(--plum,#5b2a86);color:var(--plum,#5b2a86);background:#f6f1f8}
+/* In the phone menu: one column of areas, no headings' extra space. */
+.top .mobile .mega-topics{grid-template-columns:1fr;margin:0}
+.top .mobile .mega-heading{margin:10px 0 2px}
+.top .mobile .mega-formats{margin:6px 0 10px;padding-top:10px}
+/* A div, not a nav: a phone-menu rule places every nav inside a dropdown as a floating panel. */
+.top .mobile .mega-formats a{display:inline-flex;min-height:40px;padding:6px 14px;font-size:15px}

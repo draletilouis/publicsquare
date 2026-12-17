@@ -199,12 +199,65 @@ test('archive features one photo story and preserves editor changes to imported 
   assert.match(updated,/market\.webp/);
 });
 
-test('projects page lists air quality projects first, then other projects, and the library holds no projects',async()=>{
-  const templates=await loadTemplates(),projects=await templates.render('projects.html'),library=await templates.render('library.html');
-  const air=projects.indexOf('id="air-projects"'),other=projects.indexOf('id="other-projects"');
-  assert.ok(air>0&&other>air,'air quality group comes before other projects');
-  assert.ok(projects.indexOf('UCAII')>air&&projects.indexOf('UCAII')<other);
-  for(const title of ['#UTLHeist','#JusticeForPensioners','Art &amp; Activism'])assert.ok(projects.indexOf(title)>other,title);
+test('projects page groups projects under the four About focus areas, and the library holds no projects',async()=>{
+  const templates=await loadTemplates(),full=await templates.render('projects.html'),library=await templates.render('library.html');
+  const body=html=>html.slice(html.indexOf('<main')),projects=body(full);
+  const at=['public-accountability','climate-justice','civic-education','entrepreneurship'].map(slug=>projects.indexOf('<section class="project-group" id="'+slug+'"'));
+  assert.ok(at[0]>0&&at.every((p,i)=>!i||p>at[i-1]),'all four areas, in the About page order');
+  for(const title of ['#UTLHeist','#JusticeForPensioners'])assert.ok(projects.indexOf(title)>at[0]&&projects.indexOf(title)<at[1],title);
+  assert.ok(projects.indexOf('UCAII')>at[1]&&projects.indexOf('UCAII')<at[2]);
+  assert.ok(projects.indexOf('Art &amp; Activism')>at[2]&&projects.indexOf('Art &amp; Activism')<at[3]);
+  assert.ok(projects.slice(at[3]).includes('class="group-empty"'),'an area without projects says so');
+  const menu=full.match(/<summary>Our work<\/summary><div class="submenu[^"]*"><div class="mega-links">([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replace(/^.*\//,'').replace('.html','')),['work-public-accountability','work-climate-justice','work-civic-education','work-entrepreneurship'],'the menu opens each area, with no "All our work" item');
+  const civic=body(await templates.render('work-civic-education.html')),air=body(await templates.render('work-climate-justice.html'));
+  assert.ok(civic.includes('<h1>Civic Education</h1>')&&civic.includes('Art &amp; Activism'));
+  for(const title of ['#UTLHeist','UCAII'])assert.ok(!civic.includes('>'+title),'an area page lists only its own projects: '+title);
+  assert.ok(air.includes('UCAII')&&!air.includes('Art &amp; Activism'));
+  assert.ok((await templates.render('work-entrepreneurship.html')).includes('class="group-empty"'));
   assert.ok(!library.includes('>Project<'),'projects are not listed as publications');
-  assert.ok(!projects.includes('Research library</a></div>'),'the Publications menu lists articles, reports and videos only');
+  assert.ok(!full.includes('Research library</a></div>'),'the Publications menu lists articles, reports and videos only');
+});
+
+test('the Air quality menu links the map, projects and bulletins, and the page lists only air projects',async()=>{
+  const templates=await loadTemplates(),full=await templates.render('air-quality.html'),page=full.slice(full.indexOf('<main'));
+  const menu=full.match(/<summary>Air quality<\/summary><div class="submenu[^"]*"><div class="mega-links">([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...menu.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),['Air quality map','Air quality projects','Weekly air bulletins']);
+  assert.ok(!full.includes('>Air quality map</a><details'),'the old standalone map link is gone');
+  assert.ok(page.includes('<h1>Air quality projects</h1>')&&page.includes('UCAII'));
+  assert.ok(!page.includes('air-links'),'the page does not repeat the menu as link cards');
+  assert.ok(!page.includes('Art &amp; Activism')&&!page.includes('#UTLHeist'),'only air quality projects are listed');
+});
+
+test('the top menu dropdowns open as wide panels with descriptions and a live featured card',async()=>{
+  const {widenMenus}=await import('../menu-panels.mjs');
+  const menu='<details class="group"><summary>Our work</summary><div class="submenu"><a href="/work-civic-education">Civic Education</a></div></details><details class="group"><summary>Air quality</summary><div class="submenu"><a href="/air-archive">Weekly air bulletins</a></div></details><details class="group"><summary>About</summary><div class="submenu"><a href="/team">Our team</a></div></details><details class="group"><summary>More</summary><div class="submenu"><a href="/x">X</a></div></details>';
+  const records=[{slug:'art',live:{kind:'project',title:'Art',topic:'political-civil-rights'}},
+    {slug:'won',live:{kind:'project',title:'#Won <b>',topic:'corporate-accountability',status:'Campaign won',summary:'Closed',date:'2026-12-01'}},
+    {slug:'old-air',live:{kind:'bulletin',title:'Old',average:'40.0',date:'2026-11-01',summary:'Reporting period: 1–7 Nov'}},
+    {slug:'new-air',live:{kind:'bulletin',title:'Air improves',average:'18.5',date:'2026-12-08',summary:'Reporting period: 1–7 December 2026'}}];
+  const html=widenMenus(menu,records);
+  assert.equal(html.match(/class="group mega"/g).length,3,'Our work, Air quality and About become wide panels');
+  assert.ok(html.includes('<summary>More</summary><div class="submenu"><a href="/x">X</a>'),'a dropdown added in the admin under another name is unchanged');
+  assert.ok(html.includes('The researchers, writers and organisers')&&html.includes('href="/contact"'),'About has descriptions and a contact card');
+  assert.ok(html.includes('<small>Young people in public debate</small>'),'area descriptions carry no project counts');
+  assert.ok(html.includes('#Won &lt;b&gt;')&&html.includes('href="/won"'),'the latest won campaign, escaped');
+  assert.ok(html.includes('18.5 <span>')&&html.includes('1–7 December 2026')&&!html.includes('40.0'),'the newest air bulletin');
+  assert.equal(widenMenus(menu,[]).match(/mega-feature/g).length,1,'without records only the About card, which needs none, is shown');
+});
+
+test('the Publications panel groups articles by thematic area, without counts, with formats and the latest article',async()=>{
+  const {widenMenus}=await import('../menu-panels.mjs');
+  const menu='<details class="group"><summary>Publications</summary><div class="submenu"><a href="/articles">Articles</a><a href="/videos">Videos</a></div></details>';
+  const records=[1,2].map(i=>({slug:'a'+i,live:{kind:'article',title:'Air '+i,topic:'air-quality',date:'2026-12-0'+i}}))
+    .concat({slug:'ed',live:{kind:'article',title:'Opinion & more',topic:'editorial',date:'2026-12-05'}});
+  const html=widenMenus(menu,records);
+  const topics=html.match(/<div class="mega-topics">([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...topics.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]).slice(0,2),['Public Accountability','Economic, Social &amp; Cultural Rights'],'the thematic areas, in order');
+  assert.equal(topics.match(/<strong>/g).length,8);
+  assert.ok(!topics.includes('<small>'),'no article counts');
+  assert.ok(html.includes('href="/articles?topic=air-quality"'),'an area opens its filtered articles');
+  assert.ok(html.includes('href="/library?q=Sunday%20Chat"'),'an area without articles opens a library search');
+  assert.ok(html.includes('<div class="mega-formats" role="group" aria-label="Publication formats"><a href="/articles">Articles</a><a href="/videos">Videos</a></div>'),'the menu links become the formats');
+  assert.ok(html.includes('Opinion &amp; more'),'the latest article, escaped');
 });

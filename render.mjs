@@ -11,7 +11,9 @@ import { keyOf, editionPage, libraryEntry, populate } from "./editions.mjs";
 import { icon } from "./icons.mjs";
 import { effectiveSource } from "./cms-content.mjs";
 import { contentRecords } from "./content-store.mjs";
-import { publicationShare, contentPage, contentListing, refreshHomepage, authorName } from "./content-render.mjs";
+import { publicationShare, contentPage, contentListing, areaListing, airQualityListing, refreshHomepage, authorName } from "./content-render.mjs";
+import { focusAreas, areaPage, generatedPages, airQualityPage } from "./focus-areas.mjs";
+import { widenMenus } from "./menu-panels.mjs";
 import {pagePath,rewritePublicLinks} from './public-urls.mjs';
 import {publicOrigin} from './http-utils.mjs';
 
@@ -38,7 +40,7 @@ export async function loadTemplates(override = null) {
   const liveManaged = managed.filter(r=>r.live);
   const published = (await records()).filter(r=>r.live).sort((a,b)=>b.live.date.localeCompare(a.live.date) || b.published.localeCompare(a.published));
   const editions = new Map(published.map(record=>[keyOf(record)+".html", record.live]));
-  const files = [...new Set([...originals.filter(f=>!managedSources.has(f.slice(0,-5))),...[...editions.keys()].filter(f=>!managedSources.has(f.slice(0,-5))),...liveManaged.map(r=>r.slug+'.html'),...custom.map(p=>p.slug+'.html'),...(liveSite('people')?.partners?.length?['partners.html']:[])])];
+  const files = [...new Set([...originals.filter(f=>!managedSources.has(f.slice(0,-5))),...[...editions.keys()].filter(f=>!managedSources.has(f.slice(0,-5))),...liveManaged.map(r=>r.slug+'.html'),...custom.map(p=>p.slug+'.html'),...(liveSite('people')?.partners?.length?['partners.html']:[]),...generatedPages.map(p=>p+'.html')])];
   const names = new Set([...originals.map(f=>f.slice(0,-5)),...files.map(file => file.slice(0, -5)),...managed.map(r=>r.slug)]);
   const aliases = new Map(managed.filter(r=>r.sourceKey).map(r=>[r.sourceKey,r.slug]));
   const baseLayout = await readFile(new URL("layout.html", project), "utf8");
@@ -48,6 +50,8 @@ export async function loadTemplates(override = null) {
     const item = liveManaged.find(r=>r.slug+'.html'===file);
     if (item) return format(contentPage({...item.live,id:item.id},managed),false,item.kind==='article'?'location':'',file);
     const customPage=custom.find(p=>p.slug+'.html'===file);if(customPage)return format({title:customPage.title,main:'<main id="main" class="inside wrap" tabindex="-1"><h1>'+escapeTitle(customPage.title)+'</h1>'+blockMarkup(customPage.blocks,managed)+'</main>'},false,'',file);
+    const area=focusAreas.find(a=>areaPage(a)+'.html'===file);if(area)return format(areaListing(area,managed),false,'',file);
+    if(file===airQualityPage+'.html')return format(airQualityListing(managed),false,'',file);
     if(file==='partners.html')return format({title:'Our partners',main:'<main id="main">'+partnerMarkup()+'</main>'},false,'',file);
     if (editions.has(file)) {
       const edition = editions.get(file);
@@ -109,7 +113,7 @@ export async function loadTemplates(override = null) {
         if (!names.has(name)) throw new Error("Unknown publication link: " + name);
         return pagePath(name);
       });
-    return rewritePublicLinks(applySiteHtml(formatted,home?'/':'/pages/'+file,managed),publicOrigin);
+    return rewritePublicLinks(widenMenus(applySiteHtml(formatted,home?'/':'/pages/'+file,managed),managed),publicOrigin);
   }
   return { files, render, preview: draft => format(draft.kind ? contentPage(publicationCopy(draft),managed) : editionPage(draft),false).replace("<head>",'<head><base href="/">') };
 }
