@@ -96,7 +96,7 @@ const server = createServer(async (request, response) => {
     if (await handleAirMap(route, request, response)) return;
     if (await handleEditor(route, request, response)) return;
     if(['GET','HEAD'].includes(request.method)) {
-      const staticAliases={'/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
+      const staticAliases={'/contact-3':'contact','/team-4':'team','/news':'projects','/news-bulletins':'bulletins','/s-projects-side-by-side':'about','/blog/categories/public-accountabilty':'work-public-accountability','/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
       const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+)|([a-z0-9-]+)(?:\.html|\/)?)$/);
       const slug=oldSlug?.[1] || oldSlug?.[2] || oldSlug?.[3];
       const redirect=slug && db.prepare('SELECT content_id FROM content_redirects WHERE slug = ?').get(slug);
