@@ -105,8 +105,10 @@ const server = createServer(async (request, response) => {
     if (await serveUpload(route, request, response)) return;
     if (await handleAirMap(route, request, response)) return;
     if (await handleEditor(route, request, response)) return;
+    // Wix blog listings (categories, tags, hashtags, pagination) no longer exist on this site.
+    if(['GET','HEAD'].includes(request.method)&&/^\/blog\/(?:categories|tags|hashtags|page)(?:\/|$)/.test(route)){response.writeHead(410,{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex'}).end(request.method==='HEAD'?undefined:'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page removed</title></head><body><h1>This page has been removed</h1><p>Browse <a href="/articles">all articles</a> or go to the <a href="/">homepage</a>.</p></body></html>');return;}
     if(['GET','HEAD'].includes(request.method)) {
-      const staticAliases={'/contact-3':'contact','/team-4':'team','/news':'projects','/news-bulletins':'bulletins','/s-projects-side-by-side':'about','/blog/categories/public-accountabilty':'work-public-accountability','/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
+      const staticAliases={'/contact-3':'contact','/team-4':'team','/news':'projects','/news-bulletins':'bulletins','/s-projects-side-by-side':'about','/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
       const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+)|([a-z0-9-]+)(?:\.html|\/)?)$/);
       const slug=oldSlug?.[1] || oldSlug?.[2] || oldSlug?.[3];
       const redirect=slug && db.prepare('SELECT content_id FROM content_redirects WHERE slug = ?').get(slug);
