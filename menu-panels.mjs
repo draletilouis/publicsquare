@@ -25,6 +25,7 @@ const paths = {
  megaphone:'M3 10v4h3l7 5V5L6 10H3Zm14-1a4 4 0 0 1 0 6',
  mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3',
  quote:'M7 7h4v4c0 3-1.5 5-4 6m6-10h4v4c0 3-1.5 5-4 6',
+ mail:'M3 6h18v12H3ZM3 7l9 6 9-6',
  arrow:'M5 12h14m-6-6 6 6-6 6'
 };
 const symbol = name => `<svg class="mega-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]||paths.arrow}"/></svg>`;
@@ -42,6 +43,7 @@ function destinations(){
  map.set('/videos',{icon:'video',text:'Talks, interviews and The Sunday Chat'});
  map.set('/about',{icon:'info',text:'Who we are and the areas we work in'});
  map.set('/team',{icon:'people',text:'The researchers, writers and organisers behind our work'});
+ map.set('/contact',{icon:'mail',text:'Send us a message or find our contact details'});
  return map;
 }
 
