@@ -30,7 +30,7 @@ test('every article has its exact selectable author and a reviewed reusable cate
       assert.equal(profile.live.bylineName||profile.live.title,data.author);
     }
   }
-  assert.deepEqual(liveSite('taxonomy').terms.filter(t=>t.type==='category').map(t=>t.name),['Public Accountability','Economic, Social & Cultural Rights','Corporate Accountability','Climate Change & the Environment','Political & Civil Rights Campaign','Air Quality Campaign','The Sunday Chat','Editorial']);
+  assert.deepEqual(liveSite('taxonomy').terms.filter(t=>t.type==='category').map(t=>t.name),['Public Accountability','Economic, Social & Cultural Rights','Corporate Accountability','Climate Change & the Environment','Political & Civil Rights','Air Quality','The Sunday Chat','Editorial']);
   const writers=records.filter(r=>r.kind==='author');
   assert.equal(writers.length,8);
   const team=contentListing('author',records);
