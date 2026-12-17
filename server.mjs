@@ -20,6 +20,7 @@ import { db } from './cms-db.mjs';
 import { handleAirMap } from './air-map-data.mjs';
 import { databaseCache } from './database-cache.mjs';
 import {pagePath,cleanPublicUrl} from './public-urls.mjs';
+import {searchPolicy} from './search-index.mjs';
 
 const port = Number(process.env.PORT || 4173);
 const types = {
@@ -93,8 +94,9 @@ const server = createServer(async (request, response) => {
     if(route==='/sitemap.xml'&&['GET','HEAD'].includes(request.method)){const templates=await loadTemplates(),origin=originFor(request),seo=liveSite('seo');
       const urls=templates.files.map(f=>pagePath(f.slice(0,-5))).filter(path=>{
         const page=seo?.pages?.find(p=>cleanPublicUrl(p.path)===path);
-        if(page?.noindex)return false;
-        if(page?.canonical&&cleanPublicUrl(page.canonical,origin)!==origin+path)return false;
+        const policy=searchPolicy(path,page);
+        if(policy.noindex)return false;
+        if(policy.canonical&&cleanPublicUrl(policy.canonical.startsWith('/')?origin+policy.canonical:policy.canonical,origin)!==origin+path)return false;
         const rule=seo?.redirects?.find(r=>cleanPublicUrl(r.from)===path);
         return !rule||cleanPublicUrl(rule.to,origin).split(/[?#]/)[0]===path;
       });
