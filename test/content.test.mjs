@@ -14,6 +14,21 @@ const {contentPage}=await import('../content-render.mjs');
 const {db}=await import('../cms-db.mjs');
 after(async()=>{db.close();assert.ok(directory.startsWith(resolve(tmpdir())+sep+'psea-content-test-'));await rm(directory,{recursive:true,force:true});});
 
+test('each public page has a unique description matching its social preview',async()=>{
+  const templates=await loadTemplates();
+  const seen=new Map();
+  for(const file of templates.files){
+    const html=await templates.render(file);
+    const descriptions=[...html.matchAll(/<meta name="description" content="([^"]+)"/g)];
+    assert.equal(descriptions.length,1,file);
+    const description=descriptions[0][1].trim();
+    assert.ok(description,file);
+    assert.equal(html.match(/<meta property="og:description" content="([^"]+)"/)?.[1],description,file);
+    assert.ok(!seen.has(description),file+' shares a description with '+seen.get(description));
+    seen.set(description,file);
+  }
+});
+
 test('detail pages show repeated introductions once while preserving rich text and distinct summaries',async()=>{
   const data={kind:'bulletin',title:'A bulletin',summary:'History & identity matter.',bodyHtml:'\n<!-- opening -->\n<p>History &amp; <strong>identity</strong>\u00a0matter.</p><h2>Next story</h2><p>More news.</p>'};
   const repeated=contentPage(data).main;

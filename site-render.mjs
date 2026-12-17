@@ -59,6 +59,13 @@ export function applySiteHtml(html,path,records){
  const title=page.title||plainText(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
  const name=site?.name||'Public Square EA';
  const defaults={
+  '/about':'Explore Public Square EA’s work on public accountability, climate justice, civic education and entrepreneurship across East Africa.',
+  '/videos':'Watch Public Square EA interviews and discussions on political participation in Uganda, the business of protest and the role of Parliament.',
+  '/bulletins':'Catch up on Morning Square news briefings and weekly reports tracking changes in Kampala’s air quality and fine particle pollution.',
+  '/morning-archive':'Browse past editions of Morning Square for brief accounts of the events, public statements and political debates making news in Uganda.',
+  '/library':'Search Public Square EA’s research library and filter results by format to find articles, reports, guides, data tools, videos and bulletins.',
+  '/the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-1':'Draleti Louis draws on childhood lessons about honesty to ask why Ugandans tolerate wrongdoing and what that tolerance costs society.',
+  '/the-cost-of-looking-away-how-tolerance-and-the-erosion-of-punishment-are-undoing-uganda-2':'In The Cost of Looking Away, Draleti Louis examines how a lack of consequences for misconduct erodes accountability in Uganda.',
   '/':name+' is a non-partisan East African think tank working on public accountability, climate justice, civic education and entrepreneurship.',
   '/contact':'Contact '+name+' with questions, media enquiries or proposals for collaboration in East Africa.',
   '/articles':'Read analysis and commentary from '+name+' on governance, public policy, civic life and clean air in East Africa.',
