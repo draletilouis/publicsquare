@@ -85,7 +85,7 @@ function publicationsPanel(links,records){
    return `<a href="${href}">${symbol(topicIcons[slug]||'article')}<span><strong>${esc(name)}</strong></span></a>`;
  }).join('');
  const formats=links.replace(/<a([^>]*?)href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g,(_,before,href,after,text)=>`<a${before}href="${href}"${after}>${text}</a>`);
- return `<details class="group mega mega-pubs"><summary>Publications</summary><div class="submenu mega-panel"><div class="mega-links"><p class="mega-heading">Thematic areas</p><div class="mega-topics">${areas}</div><p class="mega-heading">Formats</p><div class="mega-formats" role="group" aria-label="Publication formats">${formats}</div></div>${articleFeature(records)}</div></details>`;
+ return `<details class="group mega mega-pubs"><summary>Publications</summary><div class="submenu mega-panel"><div class="mega-links"><div class="mega-topics" role="group" aria-label="Thematic areas">${areas}</div><p class="mega-heading">Formats</p><div class="mega-formats" role="group" aria-label="Publication formats">${formats}</div></div>${articleFeature(records)}</div></details>`;
 }
 
 export function widenMenus(html,records){
