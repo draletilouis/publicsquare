@@ -169,6 +169,37 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   assert.equal((await request('/map')).status,200);
   assert.ok((await request('/air-quality-map')).data.includes('src="/map"'));
   if(mode==='production')assert.ok(contact.data.includes('rel="canonical" href="'+base.replace('http:','https:')+'/contact"'));
+  // Public assets can revalidate, but HTML, CMS data and drafts stay private.
+  assert.equal(contact.headers.get('cache-control'),'no-store');
+  const css = await fetch(base+'/assets/site.css');
+  assert.equal(css.status,200);
+  assert.match(css.headers.get('cache-control'),/must-revalidate/);
+  const tag = css.headers.get('etag');
+  assert.ok(tag);
+  await css.arrayBuffer();
+  const cached = await fetch(base+'/assets/site.css',{headers:{'If-None-Match':tag}});
+  assert.equal(cached.status,304);
+  assert.equal((await cached.arrayBuffer()).byteLength,0);
+  const manifest = await readFile(new URL('../web-images/manifest.json',import.meta.url),'utf8')
+    .then(JSON.parse).catch(error=>{if(error.code!=='ENOENT') throw error; return {};});
+  const [path] = Object.keys(manifest);
+  if (path) {
+    const source = await readFile(new URL('..'+path, import.meta.url));
+    const original = await fetch(base+path,{headers:{Accept:'image/webp'}});
+    assert.deepEqual(Buffer.from(await original.arrayBuffer()),source);
+    const headers = {Accept:'image/webp,image/*','Sec-Fetch-Dest':'image'};
+    const image = await fetch(base+path,{headers});
+    assert.equal(image.headers.get('content-type'),'image/webp');
+    assert.match(image.headers.get('vary'),/Sec-Fetch-Dest/);
+    assert.notEqual(image.headers.get('etag'),original.headers.get('etag'));
+    assert.ok((await image.arrayBuffer()).byteLength < source.length);
+    const conditionalImage = await fetch(base+path,{headers:{...headers,'If-None-Match':image.headers.get('etag')}});
+    assert.equal(conditionalImage.status,304);
+    const headImage = await fetch(base+path,{method:'HEAD',headers});
+    assert.equal(headImage.headers.get('content-length'),image.headers.get('content-length'));
+    const legacy = await fetch(base+path,{headers:{...headers,Accept:'image/webp;q=0, image/jpeg'}});
+    assert.deepEqual(Buffer.from(await legacy.arrayBuffer()),source);
+  }
   const head=await fetch(base+'/contact',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
   assert.equal((await request('/missing-public-page')).status,404);
   const mapData=await request('/api/air-map');assert.equal(mapData.status,200);assert.equal(mapData.data.collections[0].readings[0][0],0);

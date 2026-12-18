@@ -1,3 +1,4 @@
+import { serveAsset } from './public-assets.mjs';
 import {liveSite} from './site-manager.mjs';
 import {queueEnquiryMail,runOperations,recoverStaleMail} from './admin-operations.mjs';
 import {htmlEscape} from './rich-text.mjs';
@@ -131,6 +132,10 @@ const server = createServer(async (request, response) => {
       body = await cachedPage('html:'+page,async()=>(await loadTemplates()).render(page));
       type = types[".html"];
     } else if (route === '/map' || /^\/assets\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.[a-z0-9]+$/i.test(route)) {
+      const assetType = types[extname(route)];
+      if (route.startsWith('/assets/') && assetType && !assetType.startsWith('text/')) {
+        return await serveAsset(route, request, response, assetType);
+      }
       body = await readFile(new URL(route==='/map'?'map/index.html':route.slice(1), project));
       type = types[route==='/map'?'.html':extname(route)];
     }
@@ -147,6 +152,12 @@ const server = createServer(async (request, response) => {
         body = page ? await cachedPage('gzip:'+page+':'+createHash('sha256').update(source).digest('hex'),()=>compress(source)) : await compress(source);
         response.setHeader("Content-Encoding", "gzip");
       }
+    }
+    if (route.startsWith('/assets/') && !type.startsWith('text/html')) {
+      const tag = '"' + createHash('sha256').update(body).digest('hex') + '"';
+      response.setHeader('ETag', tag);
+      response.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      if (request.headers['if-none-match'] === tag) return response.writeHead(304).end();
     }
     response.writeHead(200, { "Content-Type": type, "Content-Length": Buffer.byteLength(body) });
     response.end(request.method === "HEAD" ? undefined : body);
