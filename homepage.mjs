@@ -6,26 +6,10 @@ const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZo
 const link = (path,title,style='jump') => `<a class="${style}" href="/${path}">${title} <span aria-hidden="true">→</span></a>`;
 import {liveSite,modules} from './site-manager.mjs';
 import {topics} from './article-topics.mjs';
-import {focusAreas,areaPage} from './focus-areas.mjs';
 
 const kindLabels={report:'Report',bulletin:'Bulletin',video:'Video'};
-// Publications about the won campaigns are reached through their cards under "Our work", so they are not repeated below.
+// Statements closing the won campaigns are kept out of the homepage's latest publications.
 export const impactSlugs=['public-square-ea-statement-closing-the-utlheist-campaign','justiceforpensioners-concludes-in-success-for-more-than-1-600-pensioners'];
-
-const paths = {
- leaf:'M20 3C20 16 18 21 7 18 2 7 12 6 20 3ZM3 22 15 10',
- scales:'M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0ZM17 7l-3 7a3 3 0 0 0 6 0Z',
- book:'M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2V5Zm0 15a2 2 0 0 0 2 2h14v-4M8 7h8',
- bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z'
-};
-const symbol = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
-
-// "Our work" is the single homepage section about what Public Square does: the About page's four focus areas,
-// each a link straight to its own page of projects.
-function ourWork(){
- const areas=focusAreas.map(area=>`<a class="sq-area" id="work-${area.slug}" href="/${areaPage(area)}">${symbol(area.icon)}<h3>${esc(area.name)}</h3><span class="sq-desc">${esc(area.description)}</span><span class="sq-count">See projects <span aria-hidden="true">→</span></span></a>`);
- return `<section class="sq-section wrap sq-work"><div class="sq-row"><h2>Our work</h2></div><p class="sq-lede">Our four focus areas. Select one to see its projects and campaigns.</p><div class="sq-areas-work">${areas.join('')}</div></section>`;
-}
 
 export function topicNames(){
  const names=new Map(topics);
@@ -64,5 +48,5 @@ export function homepage(main,records,configured){
  const photos=liveSite('photos')||modules.photos.defaults;
  // Preserve editorial selections and custom sections below the permanent introduction.
  const news=configured?main.replace(/^<main[^>]*>|<\/main>$/g,'').replaceAll('<h1','<h2').replaceAll('</h1>','</h2>').replaceAll('owino-market-in-central-kampala-seen-from-abo-214760dca.jpg','owino-small.webp'):publications(records,main);
- return `<main id="main" class="square" tabindex="-1">${hero(photos.gallery)}${ourWork()}${feature(photos)}${news}</main>`;
+ return `<main id="main" class="square" tabindex="-1">${hero(photos.gallery)}${feature(photos)}${news}</main>`;
 }

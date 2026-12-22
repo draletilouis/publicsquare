@@ -99,29 +99,3 @@
 .sq-topics a{font:500 15px/1.3 var(--font-ui);padding:8px 14px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;color:inherit}
 .sq-topics a:is(:hover,:focus-visible){border-color:var(--plum);color:var(--plum)}
 @media (max-width:600px){.sq-lede{font-size:17px}.sq-topics{margin-top:28px}}
-/* "Our work": the About page's four focus areas, each a link to its own page of projects. */
-.sq-areas-work{display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px}
-.sq-area{display:flex;flex-direction:column;padding:0 26px 6px;border-left:1px solid var(--rule);color:inherit;text-decoration:none}
-.sq-area:first-child{padding-left:0;border:0}
-.sq-area:focus-visible{outline:3px solid var(--plum);outline-offset:4px;border-radius:4px}
-.sq-area svg{width:32px;height:32px;color:var(--plum);margin-bottom:16px;flex:none}
-.sq-area h3{font:680 22px/1.25 var(--font-ui);letter-spacing:-.025em}
-.sq-area:is(:hover,:focus-visible){text-decoration:none}
-.sq-area:is(:hover,:focus-visible) h3{color:var(--plum)}
-.sq-desc{display:block;font-weight:400;margin:10px 0 16px;color:#514b54}
-.sq-count{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font:700 13px/1.45 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--plum)}
-.sq-count span{font-size:16px;letter-spacing:0;transition:transform .2s}
-.sq-area:is(:hover,:focus-visible) .sq-count span{transform:translateX(4px)}
-@media(max-width:1100px){
- .sq-areas-work{grid-template-columns:1fr 1fr;gap:30px 0}
- .sq-area:nth-child(3){padding-left:0;border:0}
-}
-/* On narrow screens the areas stack, each a full-width row. */
-@media(max-width:700px){
- .sq-areas-work{grid-template-columns:1fr;gap:0;margin-top:26px}
- .sq-area,.sq-area:nth-child(3){display:grid;grid-template-columns:28px 1fr;gap:6px 12px;padding:20px 0;border:0;border-top:1px solid var(--rule)}
- .sq-area:first-child{padding-top:0;border:0}
- .sq-area svg{width:28px;height:28px;margin:0}
- .sq-area h3{font-size:20px}
- .sq-desc,.sq-count{grid-column:2}.sq-desc{margin:0 0 6px;font-size:17px}
-}

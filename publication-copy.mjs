@@ -40,5 +40,11 @@ export function publicationCopy(data) {
       .replace('Average PM2.5 in Kampala for 23–29 November 2026, up 26% compared with 16–22 November.', 'Kampala’s average PM2.5 concentration for 23–29 November 2026 rose 26% compared with 16–22 November.')
       .replace('<strong>23.0 µg/m³</strong>','').replace('Source: modelled Open-Meteo estimates.','');
   }
-  return {...data,summary,bodyHtml};
+  const copy={...data,summary,bodyHtml};
+  if(data.slug==='video-activism-or-career'||data.slug==='video-the-ship-is-sinking'){
+    for(const field of ['summary','bodyHtml','coverAlt']){
+      if(copy[field]) copy[field]=copy[field].replaceAll(/\bTrevor Moli\b/g,'Trevor Mukholi');
+    }
+  }
+  return copy;
 }
