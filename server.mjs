@@ -65,6 +65,29 @@ async function saveInquiry(request, response) {
   return reply(201, "Your enquiry has been received by Public Square EA.");
 }
 
+function missingPage(request,response,status=404){
+  const heading=status===410?'This page has been retired':'Page not found';
+  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex"><title>${heading} | Public Square EA</title>
+    <link rel="stylesheet" href="/assets/site.css"></head>
+    <body><main class="wrap inside"><p><a href="/">Public Square EA</a></p><h1>${heading}</h1>
+    <p>Search the <a href="/library">research library</a> or browse <a href="/articles">all articles</a>.</p>
+    <p>Explore <a href="/projects">our projects</a>, meet <a href="/team">the team</a> or
+    <a href="/contact">contact us</a> for help finding a publication.</p></main></body></html>`;
+  response.writeHead(status,{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex'});
+  response.end(request.method==='HEAD'?undefined:html);
+}
+
+const legacyProjects=new Map([
+  ['kampala-breathes-campaign','kampala-breathes'],
+  ['the-kampala-airwatch-project','kampala-airwatch'],
+  ['the-portable-monitor-borrowing-programme','portable-monitors'],
+  ['airtrack-premium-uganda-pilot','airtrack-premium-uganda-pilot'],
+  ['art-and-activism','art-and-activism'],
+  ['greenlyf-network-mubs-collaboration','greenlyf-mubs']
+]);
+
 const server = createServer(async (request, response) => {
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -107,14 +130,19 @@ const server = createServer(async (request, response) => {
     if (await handleAirMap(route, request, response)) return;
     if (await handleEditor(route, request, response)) return;
     // Wix blog listings (categories, tags, hashtags, pagination) no longer exist on this site.
-    if(['GET','HEAD'].includes(request.method)&&/^\/blog\/(?:categories|tags|hashtags|page)(?:\/|$)/.test(route)){response.writeHead(410,{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex'}).end(request.method==='HEAD'?undefined:'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page removed</title></head><body><h1>This page has been removed</h1><p>Browse <a href="/articles">all articles</a> or go to the <a href="/">homepage</a>.</p></body></html>');return;}
+    if(['GET','HEAD'].includes(request.method)&&(
+      /^\/blog\/(?:categories|tags|hashtags|page)(?:\/|$)/.test(route)||
+      /^\/members-area\/[^/]+\/profile\/?$/.test(route)
+    ))return missingPage(request,response,410);
     if(['GET','HEAD'].includes(request.method)) {
       const staticAliases={'/contact-3':'contact','/team-4':'team','/news':'projects','/news-bulletins':'bulletins','/s-projects-side-by-side':'about','/blog':'articles','/reports-and-briefs':'reports','/our-team':'team','/about-public-square':'about'};
-      const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+)|([a-z0-9-]+)(?:\.html|\/)?)$/);
-      const slug=oldSlug?.[1] || oldSlug?.[2] || oldSlug?.[3];
+      const oldSlug=route.match(/^\/(?:pages\/([a-z0-9-]+)\.html|post\/([a-z0-9-]+)\/?|([a-z0-9-]+)(?:\.html|\/)?)$/);
+      const projectKey=route.match(/^\/news\/([a-z0-9-]+)\.?\/?$/)?.[1];
+      const slug=legacyProjects.get(projectKey)||oldSlug?.[1]||oldSlug?.[2]||oldSlug?.[3];
       const redirect=slug && db.prepare('SELECT content_id FROM content_redirects WHERE slug = ?').get(slug);
       const item=slug && db.prepare('SELECT slug FROM content_records WHERE live IS NOT NULL AND (id=? OR source_key=? OR slug=?) ORDER BY updated DESC LIMIT 1').get(redirect?.content_id||null,slug,slug);
-      const target=route==='/map/index.html'?'/map':staticAliases[route]?pagePath(staticAliases[route]):slug?pagePath(item?.slug||slug):null;
+      const alias=staticAliases[route.replace(/\/$/,'')];
+      const target=route==='/map/index.html'?'/map':alias?pagePath(alias):slug?pagePath(item?.slug||slug):null;
       if(target&&target!==route){response.writeHead(301,{Location:target+new URL(request.url,'http://localhost').search}).end();return;}
     }
     if (request.method === "POST" && route === "/api/inquiries") {
@@ -140,6 +168,7 @@ const server = createServer(async (request, response) => {
       type = types[route==='/map'?'.html':extname(route)];
     }
     if (body == null || !type) {
+      if(!/^\/(assets|api|admin|media)(\/|$)/.test(route))return missingPage(request,response);
       response.writeHead(404).end("Page not found");
       return;
     }
