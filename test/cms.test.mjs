@@ -172,6 +172,12 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   assert.equal((await request('/blog')).headers.get('location'),'/articles');
   const contact=await request('/contact');assert.equal(contact.status,200);assert.ok(contact.data.includes('/assets/site.css'));
   assert.equal((await request('/articles')).status,200);
+  const sheets=await request('/fact-sheets');
+  assert.equal(sheets.status,200);
+  assert.match(sheets.data,/<h1>Fact Sheets<\/h1>/);
+  assert.match(sheets.data,/href="\/assets\/images\/images-2266aab3d.png" download=/);
+  assert.match((await request('/air-data-guide')).data,/href="\/fact-sheets"/);
+  assert.equal((await request('/assets/images/images-2266aab3d.png')).headers.get('content-type'),'image/png');
   assert.equal((await request('/map')).status,200);
   assert.ok((await request('/air-quality-map')).data.includes('src="/map"'));
   if(mode==='production')assert.ok(contact.data.includes('rel="canonical" href="'+base.replace('http:','https:')+'/contact"'));
