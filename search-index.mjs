@@ -22,7 +22,11 @@ exclude('Video stub that links out to YouTube; /videos is the indexed listing', 
 ]);
 exclude('Empty listing', ['/events']);
 exclude('Listing with a single bulletin that is indexed at /weekly-air', ['/air-archive']);
-exclude('Author page without a biography', ['/author-public-square']);
+exclude('Author listing without a biography', [
+  '/author-public-square', '/author-draleti-louis', '/author-joe-m-watema',
+  '/author-pamoja-public-square-ea', '/author-owomugisha-julian-tabaro'
+]);
+exclude('Short listing already covered by the bulletin hub', ['/morning-archive']);
 
 // Near-identical editions: index the primary one only.
 const canonicals = new Map([

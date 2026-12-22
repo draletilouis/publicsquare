@@ -154,7 +154,13 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
   assert.ok(home.includes('href="/contact"'));assert.ok(home.includes('href="/"'));
   assert.ok(!/href="(?:\.\.\/|\/pages\/|pages\/)?[a-z0-9-]+\.html/.test(home),'homepage navigation and story cards use clean URLs');
   for(const [legacy,current] of Object.entries({
-    '/contact-3':'/contact','/team-4':'/team','/news':'/projects',
+    '/news/kampala-breathes-campaign.':'/kampala-breathes',
+    '/news/the-kampala-airwatch-project/':'/kampala-airwatch',
+    '/news/the-portable-monitor-borrowing-programme':'/portable-monitors',
+    '/news/airtrack-premium-uganda-pilot':'/airtrack-premium-uganda-pilot',
+    '/news/art-and-activism':'/art-and-activism',
+    '/news/greenlyf-network-mubs-collaboration':'/greenlyf-mubs',
+    '/team-4/':'/team','/contact-3':'/contact','/team-4':'/team','/news':'/projects',
     '/news-bulletins':'/bulletins','/s-projects-side-by-side':'/about'
   })) {
     const moved=await request(legacy+'?source=search');
@@ -201,7 +207,19 @@ for(const mode of ['development','production'])test('HTTP admin workflow protect
     assert.deepEqual(Buffer.from(await legacy.arrayBuffer()),source);
   }
   const head=await fetch(base+'/contact',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
-  assert.equal((await request('/missing-public-page')).status,404);
+  for(const [path,status] of [['/missing-public-page',404],['/news/nonexistent',404],['/members-area/old/profile',410]]){
+    const missing=await request(path);
+    assert.equal(missing.status,status);
+    assert.match(missing.data,/href="\/team"/);
+    assert.equal(missing.headers.get('x-robots-tag'),'noindex');
+  }
+  assert.doesNotMatch((await request('/about')).data,/href="\/events"/);
+  const publicMap=(await request('/sitemap.xml')).data;
+  for(const path of ['/morning-archive','/author-draleti-louis','/author-joe-m-watema','/author-owomugisha-julian-tabaro','/author-pamoja-public-square-ea']){
+    assert.ok(!publicMap.includes(path+'</loc>'));
+    assert.match((await request(path)).data,/content="noindex, follow"/);
+  }
+  assert.match(publicMap,/\/author-asiimwe-benedicta<\/loc>/);
   const mapData=await request('/api/air-map');assert.equal(mapData.status,200);assert.equal(mapData.data.collections[0].readings[0][0],0);
   assert.equal((await request('/api/air-map',{})).status,405);
   const download=await request('/api/air-map/download/sample.csv');assert.equal(download.status,200);assert.ok(download.data.includes("'=test"));

@@ -62,7 +62,11 @@ export async function loadTemplates(override = null) {
     const parts = source.match(/^<!-- (.*?) -->\s*([\s\S]+)$/);
     if (!parts) throw new Error("Missing page title in " + file);
     const home = file === "index.html";
-    let main = populate(file,parts[2].trim(),published);
+    let markup=parts[2].trim();
+    if(file==='about.html'&&!managed.some(r=>r.live?.kind==='event')){
+      markup=markup.replace('<p><a href="{{page:events}}">Events</a></p>','');
+    }
+    let main = populate(file,markup,published);
     if (file === "articles.html") main = await renderArchive(main,published,managed);
     if (file === "index.html") main = homepageLabels(managedHomepage(managed)||refreshHomepage(main,managed));
     const listingKinds = {'projects.html':'project','reports.html':'report','videos.html':'video','events.html':'event','team.html':'author','bulletins.html':'bulletin'};
