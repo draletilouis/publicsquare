@@ -424,6 +424,12 @@ footer [data-editorial-links]>a:last-child[href='/editor/'] { display:block; fon
 .story .prose { max-width:none; }
 .story .byline { border:0; padding:0; }
 .story .prose h2,.story .prose h3 { font-family:'Public Square Playfair',Georgia,serif; }
+/* Section headings step down from the 32–40px article title. */
+main .story .prose h2 { font-size:clamp(23px,2.2vw,28px); line-height:1.3; margin:40px 0 12px; }
+main .story .prose h3 { font-size:clamp(20px,1.8vw,23px); line-height:1.35; margin:30px 0 10px; }
+main .story .prose h4 { font-size:clamp(18px,1.6vw,20px); line-height:1.4; margin:26px 0 8px; }
+main .story .prose :is(h2,h3)+:is(h3,h4) { margin-top:14px; }
+main .story .prose>:is(h2,h3,h4):first-child { margin-top:0; }
 .article-links { display:block; }
 .article-tools { font:13px/1.5 var(--font-ui); }
 .reader-note { font-size:15px; }
