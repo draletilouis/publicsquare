@@ -7,7 +7,7 @@ import { effectiveSource } from './cms-content.mjs';
 import { importedBody, sanitizeHtml, plainText, safeUrl, findNode, attr, hasClass } from './rich-text.mjs';
 import {pagePath,reservedSlugs} from './public-urls.mjs';
 import { reconcileWixSnapshot } from './wix-reconcile.mjs';
-import { reconcileEditorialMetadata, reassignArticleTopics, groupProjects } from './editorial-reconcile.mjs';
+import { reconcileEditorialMetadata, reassignArticleTopics, groupProjects, publishCourtFeesEditorial } from './editorial-reconcile.mjs';
 
 export const kinds = ['article','project','bulletin','report','video','event','author'];
 const root = new URL('./', import.meta.url);
@@ -95,7 +95,7 @@ export async function saveContent(input, actor) {
   });
   return contentDetail(id);
 }
-export function ensureContent() { return migrating ||= migrateLocal().then(queueProjectDrafts).then(repairInitialVideo).then(importExistingTags).then(reconcileWixSnapshot).then(reconcileEditorialMetadata).then(reassignArticleTopics).then(groupProjects).catch(e=>{migrating=null;throw e;}); }
+export function ensureContent() { return migrating ||= migrateLocal().then(queueProjectDrafts).then(repairInitialVideo).then(importExistingTags).then(reconcileWixSnapshot).then(reconcileEditorialMetadata).then(reassignArticleTopics).then(groupProjects).then(publishCourtFeesEditorial).catch(e=>{migrating=null;throw e;}); }
 async function importExistingTags(){
   if(db.prepare('SELECT id FROM migrations WHERE id = ?').get('structured-tags-v1'))return;
   for(const row of db.prepare("SELECT * FROM content_records WHERE kind='article' AND version=1 AND source_key IS NOT NULL").all()){

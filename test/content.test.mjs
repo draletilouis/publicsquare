@@ -8,6 +8,7 @@ import {resolve,sep} from 'node:path';
 const directory=await mkdtemp(resolve(tmpdir(),'psea-content-test-'));
 process.env.CMS_DATA_DIR=directory;
 const {contentRecords,contentDetail,saveContent,cleanContent,ensureContent}=await import('../content-store.mjs');
+const {publishCourtFeesEditorial}=await import('../editorial-reconcile.mjs');
 const {loadTemplates}=await import('../render.mjs');
 const {sanitizeHtml}=await import('../rich-text.mjs');
 const {contentPage}=await import('../content-render.mjs');
@@ -45,7 +46,7 @@ test('detail pages show repeated introductions once while preserving rich text a
 
 test('Wix reconciliation preserves addresses and publishes the complete exported inventory',async()=>{
   const all=await contentRecords(),archive=JSON.parse(await readFile(new URL('../archive-stories.json',import.meta.url),'utf8'));
-  assert.equal(all.filter(r=>r.kind==='article').length,43);
+  assert.equal(all.filter(r=>r.kind==='article').length,44,'43 imported articles plus the court fees editorial');
   assert.equal(all.filter(r=>r.kind==='project').length,10,'8 imported projects plus the two won campaigns');
   assert.equal(all.filter(r=>r.kind==='project'&&r.live).length,10);
   assert.equal(all.filter(r=>r.kind==='video').length,5);
@@ -53,6 +54,19 @@ test('Wix reconciliation preserves addresses and publishes the complete exported
   for(const record of all)cleanContent(record.draft,!!record.live);
   assert.ok(all.find(r=>r.slug==='ucaii').live.bodyHtml);
   const before=all.length;await ensureContent();assert.equal((await contentRecords()).length,before);
+});
+
+test('the court fees editorial publishes once under Editorial with the Public Square byline',async()=>{
+  const slug='justice-at-a-premium-why-raising-court-fees-in-a-clogged-system-shuts-out-the-poor';
+  const record=(await contentRecords()).find(r=>r.slug===slug);
+  assert.equal(record.live.topic,'editorial');
+  assert.equal(record.live.author,'Public Square');
+  assert.ok(record.live.bodyHtml.includes('href="https://x.com/JudiciaryUG/status/2136088433756103151"'));
+  const edited=await saveContent({id:record.id,version:record.version,action:'publish',draft:{...record.draft,title:'An editor’s correction'}},'test');
+  publishCourtFeesEditorial();
+  const after=await contentDetail(record.id);
+  assert.equal(after.version,edited.version);
+  assert.equal(after.live.title,'An editor’s correction');
 });
 
 test('all rendered publications use clean public links, including imported content',async()=>{
