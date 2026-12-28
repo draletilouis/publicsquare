@@ -46,7 +46,7 @@ test('detail pages show repeated introductions once while preserving rich text a
 
 test('Wix reconciliation preserves addresses and publishes the complete exported inventory',async()=>{
   const all=await contentRecords(),archive=JSON.parse(await readFile(new URL('../archive-stories.json',import.meta.url),'utf8'));
-  assert.equal(all.filter(r=>r.kind==='article').length,44,'43 imported articles plus the court fees editorial');
+  assert.equal(all.filter(r=>r.kind==='article').length,45,'43 imported articles plus two editorials');
   assert.equal(all.filter(r=>r.kind==='project').length,10,'8 imported projects plus the two won campaigns');
   assert.equal(all.filter(r=>r.kind==='project'&&r.live).length,10);
   assert.equal(all.filter(r=>r.kind==='video').length,5);
@@ -54,6 +54,33 @@ test('Wix reconciliation preserves addresses and publishes the complete exported
   for(const record of all)cleanContent(record.draft,!!record.live);
   assert.ok(all.find(r=>r.slug==='ucaii').live.bodyHtml);
   const before=all.length;await ensureContent();assert.equal((await contentRecords()).length,before);
+});
+
+test('the Sifuna editorial has one credited cover, five headings and a stable publication',async()=>{
+  const {publishSifunaEditorial}=await import('../editorial-reconcile.mjs');
+  const slug='would-an-edwin-sifuna-presidency-cause-meaningful-change-for-kampala';
+  const {id,live,version}=(await contentRecords()).find(r=>r.slug===slug);
+  assert.equal(live.author,'Public Square');
+  assert.equal(live.topic,'editorial');
+  assert.equal(live.date,'2026-12-28');
+  assert.equal(live.cover,'/assets/images/edwin-sifuna-2024.jpg');
+  assert.equal((await readFile(new URL('..'+live.cover,import.meta.url))).readUInt16BE(),0xffd8);
+  const templates=await loadTemplates(),html=await templates.render(slug+'.html');
+  assert.ok(html.includes('<h1>'+live.title+'</h1>'));
+  assert.equal(html.split('src="'+live.cover+'"').length-1,1);
+  assert.ok(html.includes('alt="'+live.coverAlt+'"'));
+  assert.match(html,/og:image" content="[^"]*edwin-sifuna-2024.jpg"/);
+  assert.match(html,/<figcaption>[^<]*<a [^>]+>LuffyDe/);
+  assert.equal(live.bodyHtml.match(/<h2>/g).length,5);
+  assert.ok(live.bodyHtml.endsWith('postponed forever.</p>'));
+  assert.ok((await templates.render('articles.html')).includes('/'+slug));
+  const edited=await saveContent({id,version,action:'save',draft:{...live,title:'Revised draft'}},'test');
+  publishSifunaEditorial();
+  const updated=await contentDetail(id);
+  assert.equal(updated.version,edited.version);
+  assert.equal(updated.draft.title,'Revised draft');
+  assert.equal(updated.live.title,live.title);
+  assert.equal((await contentRecords()).filter(r=>r.slug===slug).length,1);
 });
 
 test('the court fees editorial publishes once under Editorial with the Public Square byline',async()=>{
