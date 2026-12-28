@@ -24,7 +24,9 @@ test('every article has its exact selectable author and a reviewed reusable cate
   for(const article of articles){
     for(const data of [article.draft,article.live].filter(Boolean)){
       // Articles written after the import have no entry in the reviewed topic snapshot.
-      assert.equal(data.topic,articleTopics[article.slug]||(article.slug.startsWith('justice-at-a-premium-')?'editorial':undefined));
+      const editorial=['justice-at-a-premium-why-raising-court-fees-in-a-clogged-system-shuts-out-the-poor',
+        'would-an-edwin-sifuna-presidency-cause-meaningful-change-for-kampala'].includes(article.slug);
+      assert.equal(data.topic,editorial?'editorial':articleTopics[article.slug]);
       assert.ok(terms.has(data.topic),article.slug);
       const profile=records.find(r=>r.id===data.authorId&&r.kind==='author'&&r.live);
       assert.ok(profile, data.author);

@@ -137,23 +137,41 @@ export function groupProjects() {
   });
 }
 
-// 2026-12-26: publish the court fees editorial once. Later CMS edits, or an existing record at this address, are left alone.
-const courtFeesMigration = 'court-fees-editorial-2026-12-26-v1';
 export function publishCourtFeesEditorial() {
-  if (db.prepare('SELECT id FROM migrations WHERE id=?').get(courtFeesMigration)) return;
-  const slug='justice-at-a-premium-why-raising-court-fees-in-a-clogged-system-shuts-out-the-poor', author='Public Square';
-  const bodyHtml=sanitizeHtml(readFileSync(new URL('./content-snapshots/court-fees-editorial-2026-12-26.html', import.meta.url), 'utf8').trim());
+  publishEditorial('court-fees-editorial-2026-12-26', {
+    slug:'justice-at-a-premium-why-raising-court-fees-in-a-clogged-system-shuts-out-the-poor',
+    title:'Justice at a Premium: Why Raising Court Fees in a Clogged System Shuts Out the Poor',
+    summary:'New court fees took effect on 4 December 2026. What they cost ordinary Ugandans, and three reforms to keep justice within reach.',
+    date:'2026-12-26'
+  });
+}
+
+export function publishSifunaEditorial() {
+  publishEditorial('sifuna-kampala-2026-12-28', {
+    slug:'would-an-edwin-sifuna-presidency-cause-meaningful-change-for-kampala',
+    title:'Would an Edwin Sifuna Presidency Cause Meaningful Change for Kampala?',
+    summary:"Long before Nairobi Senator Edwin Sifuna began drawing crowds ahead of Kenya's August 2027 election his story began in Western Kenya.",
+    date:'2026-12-28',
+    cover:'/assets/images/edwin-sifuna-2024.jpg',
+    coverAlt:'Edwin Sifuna speaking into a handheld microphone at an outdoor event in 2024.'
+  });
+}
+
+// Publish each snapshot once. Respect existing slugs and later CMS edits or unpublishing.
+function publishEditorial(snapshot, {slug,title,summary,date,cover='',coverAlt=''}) {
+  const migrationId=snapshot+'-v1', author='Public Square';
+  if (db.prepare('SELECT id FROM migrations WHERE id=?').get(migrationId)) return;
+  const bodyHtml=sanitizeHtml(readFileSync(new URL('./content-snapshots/'+snapshot+'.html', import.meta.url), 'utf8').trim());
   const now = new Date().toISOString();
   transaction(() => {
     if (!db.prepare('SELECT id FROM content_records WHERE slug=?').get(slug)) {
       const profile=db.prepare("SELECT id,live FROM content_records WHERE kind='author' AND live IS NOT NULL").all().find(r=>{const p=JSON.parse(r.live);return (p.bylineName||p.title)===author;});
-      const id=randomUUID(),json=JSON.stringify({kind:'article',slug,title:'Justice at a Premium: Why Raising Court Fees in a Clogged System Shuts Out the Poor',
-        summary:'New court fees took effect on 4 December 2026. What they cost ordinary Ugandans, and three reforms to keep justice within reach.',
-        bodyHtml,author,authorId:profile?.id||'',date:'2026-12-26',topic:'editorial',tags:'',cover:'',coverAlt:'',sortOrder:0});
+      const id=randomUUID(),json=JSON.stringify({kind:'article',slug,title,summary,
+        bodyHtml,author,authorId:profile?.id||'',date,topic:'editorial',tags:'',cover,coverAlt,sortOrder:0});
       db.prepare('INSERT INTO content_records(id,kind,slug,source_key,draft,live,version,updated,published) VALUES (?,?,?,?,?,?,?,?,?)').run(id,'article',slug,null,json,json,1,now,now);
       db.prepare('INSERT INTO content_revisions(content_id,version,draft,action,actor,created) VALUES (?,?,?,?,?,?)').run(id,1,json,'publish',actor,now);
       audit(actor,'content.publish',id);
     }
-    db.prepare('INSERT INTO migrations(id,created) VALUES (?,?)').run(courtFeesMigration,now);
+    db.prepare('INSERT INTO migrations(id,created) VALUES (?,?)').run(migrationId,now);
   });
 }
