@@ -147,13 +147,39 @@ export function publishCourtFeesEditorial() {
 }
 
 export function publishSifunaEditorial() {
+  const slug='would-an-edwin-sifuna-presidency-cause-meaningful-change-for-kampala';
   publishEditorial('sifuna-kampala-2026-12-28', {
-    slug:'would-an-edwin-sifuna-presidency-cause-meaningful-change-for-kampala',
+    slug,
     title:'Would an Edwin Sifuna Presidency Cause Meaningful Change for Kampala?',
     summary:"Long before Nairobi Senator Edwin Sifuna began drawing crowds ahead of Kenya's August 2027 election his story began in Western Kenya.",
     date:'2026-12-28',
     cover:'/assets/images/edwin-sifuna-2024.jpg',
     coverAlt:'Edwin Sifuna speaking into a handheld microphone at an outdoor event in 2024.'
+  });
+  // Apply the revised introduction once, retaining the record ID, views and publication date.
+  const migrationId='sifuna-kampala-2026-12-28-v2';
+  if (db.prepare('SELECT id FROM migrations WHERE id=?').get(migrationId)) return;
+  const summary="Nairobi Senator Edwin Sifuna, the leading opposition presidential contender in Kenya's August 2027 election, represents a sharp break from the politics of tribal kingpins and political dynasties.";
+  const second="That positioning gives him a strong platform to rally younger Kenyans angry with their country\u2019s tribal and dynastic politics. Even against incumbent President William Ruto, who rose to the presidency in 2022 on a hustler narrative without a political family backing, Sifuna emerges looking more statesmanly.";
+  const original=readFileSync(new URL('./content-snapshots/sifuna-kampala-2026-12-28.html',import.meta.url),'utf8');
+  const bodyHtml=sanitizeHtml(original.trim()
+    .replace(/<p>Long before[^<]+<\/p>/, '<p>'+summary+'</p>\n\n<p>'+second+'</p>')
+    .replace('Kakamega and William Ruto','Kakamega and Ruto')
+    .replace('TheWhat Coalition','The Coalition'));
+  const now=new Date().toISOString();
+  transaction(()=>{
+    const row=db.prepare("SELECT id,version,live,draft FROM content_records WHERE kind='article' AND slug=? AND live IS NOT NULL").get(slug);
+    if (row) {
+      const live=JSON.stringify({...JSON.parse(row.live),summary,bodyHtml});
+      if (live!==row.live) {
+        const draft=row.draft===row.live ? live : row.draft;
+        const version=row.version+1;
+        db.prepare('UPDATE content_records SET draft=?,live=?,version=?,updated=? WHERE id=?').run(draft,live,version,now,row.id);
+        db.prepare('INSERT INTO content_revisions(content_id,version,draft,action,actor,created) VALUES (?,?,?,?,?,?)').run(row.id,version,live,'publish',actor,now);
+        audit(actor,'content.publish',row.id);
+      }
+    }
+    db.prepare('INSERT INTO migrations(id,created) VALUES (?,?)').run(migrationId,now);
   });
 }
 
