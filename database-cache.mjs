@@ -1,3 +1,4 @@
+import {viewWrites} from './article-views.mjs';
 import {db} from './cms-db.mjs';
 import {production} from './http-utils.mjs';
 
@@ -5,7 +6,7 @@ import {production} from './http-utils.mjs';
 // connections (including server-side recovery tools). No stale-content time window.
 const localChanges=db.prepare('SELECT total_changes() AS value');
 const externalChanges=db.prepare('PRAGMA data_version');
-const stamp=()=>localChanges.get().value+':'+externalChanges.get().data_version;
+const stamp=()=>(localChanges.get().value-viewWrites)+':'+externalChanges.get().data_version;
 
 export function databaseCache({enabled=production,maxEntries=128,maxBytes=32*1024*1024}={}) {
   let version,bytes=0;

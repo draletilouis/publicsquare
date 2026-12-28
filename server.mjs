@@ -1,3 +1,4 @@
+import { handleViews } from './article-views.mjs';
 import { serveAsset } from './public-assets.mjs';
 import {liveSite} from './site-manager.mjs';
 import {queueEnquiryMail,runOperations,recoverStaleMail} from './admin-operations.mjs';
@@ -112,6 +113,7 @@ const server = createServer(async (request, response) => {
       response.writeHead(403).end();
       return;
     }
+    if (route==='/api/article-views' || route.startsWith('/api/article-views/')) return handleViews(route,request,response);
     if(route==='/api/map-settings'&&request.method==='GET'){response.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(liveSite('map')||{}));return;}
     const redirectRule=liveSite('seo')?.redirects?.find(r=>r.from===route||cleanPublicUrl(r.from)===route);if(redirectRule&&['GET','HEAD'].includes(request.method)){const target=cleanPublicUrl(redirectRule.to,publicOrigin);if(target.split(/[?#]/)[0]!==route){response.writeHead(301,{Location:target}).end();return;}}
     if(route==='/robots.txt'&&['GET','HEAD'].includes(request.method)){const body='User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/admin/\nSitemap: '+originFor(request)+'/sitemap.xml\n';response.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'}).end(request.method==='HEAD'?undefined:body);return;}
