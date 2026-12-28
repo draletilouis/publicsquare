@@ -26,7 +26,7 @@ function storyCard(story,topicLabels=topics,featured=false) {
   return '<article class="feed-item" ' + (featured ? 'data-featured ' : '') + 'data-topic="' + esc(story.topic || "uncategorised") + '" data-tags="'+esc(story.tags||'')+'">' + thumb +
     '<div class="feed-copy"><p class="archive-topic">' + topic + '</p><h2><a href="' + href + '">' + esc(story.title) + '</a></h2>' +
     '<div class="feed-author">' + (story.portrait ? image(story.portrait) : "") +
-    '<small><span class="archive-author">' + esc(story.author) + '</span>, <time datetime="' + esc(story.date) + '">' + dateLabel(story.date) + '</time>'+(story.bodyHtml?' · <span class="reading-time" title="Estimated reading time">'+readingLabel(story.bodyHtml)+'</span>':'')+'</small></div>' +
+    '<small><span class="archive-author">' + esc(story.author) + '</span>, <time datetime="' + esc(story.date) + '">' + dateLabel(story.date) + '</time>'+(story.bodyHtml?' · <span class="reading-time" title="Estimated reading time">'+readingLabel(story.bodyHtml)+'</span>':'')+'<span hidden data-view-count="'+esc(story.key)+'"></span></small></div>' +
     '<p>' + esc(story.summary) + '</p></div></article>';
 }
 
